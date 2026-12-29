@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { musicModel, videoModels } from '#work';
+import { musicModel, videoModels, workflow } from '#work';
 import { approval, brief, review, script } from '../data/process';
 import coffeeScene from '../assets/graph/coffee-3d-scene.jpg';
 import pitchersScene from '../assets/graph/pitchers-3d-scene.jpg';
@@ -10,6 +10,7 @@ import sketch from '../assets/graph/motion-1-sketch.jpg';
 import render from '../assets/graph/motion-2-render.jpg';
 import steam from '../assets/graph/motion-3-steam.jpg';
 import Graph from './Graph.astro';
+import Workflow from './Workflow.astro';
 
 const photo = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
 const motion = [
@@ -62,7 +63,7 @@ const linked = [...videoModels, ...(musicModel ? [musicModel] : [])].filter((too
       </table>
     </li>
 
-    <li class="step narrow">
+    <li class:list={['step', 'narrow', { 'scene-step': workflow }]}>
       <h3>3D scene</h3>
       <p>
         An agent builds the scene in Blender with a Python script, from the shop photo, anew for every product. The shape
@@ -74,13 +75,14 @@ const linked = [...videoModels, ...(musicModel ? [musicModel] : [])].filter((too
       </div>
     </li>
 
-    <li class="step wide">
+    <li class:list={['step', 'wide', { 'photo-step': workflow }]}>
       <h3>Photo</h3>
       <p>
         FLUX 3 Klein runs in ComfyUI. The scene gives the layout and the light, the shop photo gives the product. The
         next product needs a new photo, a new scene and two new texts.
       </p>
       <Graph />
+      {workflow && <Workflow workflow={workflow} />}
     </li>
 
     <li class="step narrow">

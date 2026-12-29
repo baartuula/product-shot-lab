@@ -17,17 +17,17 @@ Pierwszy build robi zdjęcia w wielu szerokościach (na 2 rdzeniach ok. 3 min). 
 
 ## Testy w przeglądarce (MacBook)
 
-Jedno polecenie, w folderze repozytorium:
+Przeglądarki do testów (Chromium i WebKit) pobiera osobne polecenie `npm run test:przegladarki`, a samo uruchomienie testów niczego nie pobiera.
 
 ```bash
 npm ci && WYNIKI="$PWD/wyniki" npm run test:e2e
 ```
 
-Samo pobiera Chromium i WebKit, buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. W WebKit idą tylko testy filmów (`tests/e2e/films.spec.ts`). Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
+Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. W WebKit idą tylko testy filmów (`tests/e2e/films.spec.ts`). Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
 
 - `hero-1440.png`, `hero-390.png`: pierwszy ekran,
 - `strona-1440.png`, `strona-390.png`: cała strona,
-- `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu i muzyką,
+- `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i grafiką testową w miejscu workflow,
 - `wynik.json` oraz `szczegoly/` ze śladami nieudanych testów.
 
 Dane próbne są w `tests/fixtures/` i trafiają tylko do `dist-probne/`.
@@ -83,6 +83,27 @@ Koszt filmu dopisz do `filmCosts` w `src/data/numbers.ts`. Strona sama policzy s
 Bez pola `film` na stronie nic o filmie nie widać, a samo zdjęcie dostaje szeroki rząd z tekstem obok. Produkt z filmem ma własny rząd. Przy pionowym zdjęciu tekst stoi od 1200 px obok, a nie pod spodem, żeby rząd nie był wyższy od innych. Film startuje wyciszony, gdy jest w kadrze. Gra najwyżej jeden naraz. Plakat to natywny `poster` w `<video>`: jest jeden element, który nie zmienia miejsca, rozmiaru ani widoczności, bo Safari na Macu narysowało film pół kadru obok plakatu z osobnej warstwy. Stan: poprawione, niepotwierdzone w prawdziwym Safari. Testy mierzą tylko położenie, więc samego błędu rysowania nie wykryją.
 
 Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`, z linkiem do licencji w `licenceUrl`. Gdy ma wartość `undefined`, strona nic o muzyce nie mówi. Drogi powstania filmów opisuje krok "Motion" w `src/components/HowItWorks.astro`.
+
+## Prawdziwy workflow z ComfyUI
+
+Miejsce jest pod krokiem "4. Photo" na całą szerokość strony. Dopóki `workflow` w `src/data/work.ts` ma wartość `undefined`, na stronie nic o nim nie widać. Bierz tylko oczyszczone pliki z `portfolio/graf/strona/`, nie z `portfolio/graf/`. Zrzut powinien mieć co najmniej 2688 px szerokości, żeby był ostry na ekranach Retina.
+
+1. Włóż zrzuty i JSON do `src/assets/workflow/`.
+2. W `src/data/work.ts` dodaj importy i wpis:
+
+```ts
+import workflowShot from '../assets/workflow/graph.png';
+import workflowFile from '../assets/workflow/workflow.json?url&no-inline';
+
+export const workflow: Workflow | undefined = {
+  shots: [{ src: workflowShot, alt: 'What the screenshot shows, in one sentence.' }],
+  file: workflowFile,
+  fileName: 'product-shot-workflow.json',
+  note: 'What this graph is and what it made.',
+};
+```
+
+Test szuka w JSON-ie ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zabezpieczenie, nie zamiast czyszczenia.
 
 ## Kto zatwierdził wyniki
 

@@ -89,6 +89,25 @@ test('films, music and new products show up only when they are in the data', () 
   }
 });
 
+test('the ComfyUI workflow shows up only when it is in the data', () => {
+  const none = /workflow: Workflow \| undefined = undefined;/.test(readFileSync('src/data/work.ts', 'utf8'));
+  const jsons = files('dist').filter((f) => f.endsWith('.json'));
+  assert.equal(pages.dist.querySelectorAll('[data-workflow]').length, none ? 0 : 1);
+  if (none) {
+    assert.deepEqual(jsons, []);
+    assert.equal(pages.dist.querySelectorAll('dialog, [download]').length, 0);
+  }
+  for (const f of jsons) {
+    const json = readFileSync(`dist/${f}`, 'utf8');
+    JSON.parse(json);
+    assert.doesNotMatch(json, /\/home\/|\/Users\/|api_?key|[\w.]+@[\w-]+\.\w+|emagine|klarvia/i, `${f}: use the cleaned file`);
+  }
+  const box = pages['dist-probne'].querySelector('.photo-step [data-workflow]');
+  assert.match(box.querySelector('a[download]').getAttribute('href'), /\.json$/);
+  assert.equal(box.querySelector('a[data-enlarge]').getAttribute('href'), box.querySelector('dialog img').getAttribute('src'));
+  assert.equal(box.querySelector('dialog').getAttribute('open'), undefined);
+});
+
 test('the notes under the films say what is a render and what a model added', () => {
   const note = (name) => pages.dist.querySelectorAll('.product').find((p) => name.test(p.querySelector('h3').text)).querySelector('.film-note').text;
   for (const name of [/lamp/i, /oil/i]) assert.match(note(name), /3D render from Blender, not video from a generative model/);

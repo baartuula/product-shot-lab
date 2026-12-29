@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { headerContrast } from './contrast';
-import { edge, introDone, TEST_DATA } from './helpers';
+import { edge, finger, introDone, TEST_DATA } from './helpers';
 
 const phone = () => test.info().project.name === '390';
 
@@ -146,23 +146,6 @@ test('mouse drags the edge', async ({ page }) => {
   expect((await edge(page)).h).toBeCloseTo(595, 0);
 });
 
-/** One finger on the photo. After every step the page draws a frame, as with a real finger. */
-async function finger(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  return async (from: [number, number], to: [number, number], steps: number) => {
-    const start = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, from);
-    expect(start, 'the finger starts on the photo').toBe('grab');
-    await send('touchStart', ...from);
-    for (let i = 1; i <= steps; i += 1) {
-      await send('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-    }
-    await send('touchEnd');
-  };
-}
-
 /** Moves a finger up the photo by 370 px. The browser has to take the gesture over and scroll. */
 async function scrollsByFinger(page: Page, move: Awaited<ReturnType<typeof finger>>) {
   await page.evaluate(() => {
@@ -187,7 +170,7 @@ test('a finger drags the edge sideways and still scrolls the page', async ({ pag
   test.skip(!phone(), 'phone only');
   await page.goto('/');
   await introDone(page);
-  const move = await finger(page);
+  const move = await finger(page, '.grab');
   await move([200, 300], [100, 300], 10);
   expect((await edge(page)).h).toBeLessThan(400);
   expect(await page.evaluate(() => scrollY)).toBe(0);
@@ -198,7 +181,7 @@ test('a finger scrolls the page from the photo without touching the edge first',
   test.skip(!phone(), 'phone only');
   await page.goto('/');
   await introDone(page);
-  await scrollsByFinger(page, await finger(page));
+  await scrollsByFinger(page, await finger(page, '.grab'));
 });
 
 test.describe('reduced motion', () => {

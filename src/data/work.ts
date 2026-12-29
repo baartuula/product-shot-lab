@@ -1,4 +1,4 @@
-import type { FilmTool, Product } from './types';
+import type { FilmTool, Product, Workflow } from './types';
 
 import coffeeAd from '../assets/work/coffee-ad.jpg';
 import coffeeOriginal from '../assets/work/coffee-original.jpg';
@@ -114,3 +114,6 @@ export const musicModel: FilmTool | undefined = {
   licence: 'MIT',
   licenceUrl: 'https://github.com/ace-step/ACE-Step-1.5/blob/main/LICENSE',
 };
+
+/** The real ComfyUI workflow. While it is undefined, the page shows nothing about it. How to add it: README.md. */
+export const workflow: Workflow | undefined = undefined;

@@ -10,7 +10,7 @@ for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as con
     await introDone(page);
     if (name === 'strona') await page.screenshot({ path: `${OUT}/hero-${info.project.name}.png` });
     await loadAll(page);
-    const empty = await page.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.alt));
+    const empty = await page.evaluate(() => [...document.images].filter((i) => !i.closest('dialog') && !i.naturalWidth).map((i) => i.alt));
     expect(empty).toEqual([]);
     await page.screenshot({ path: `${OUT}/${name}-${info.project.name}.png`, fullPage: true });
 
@@ -19,7 +19,7 @@ for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as con
       // body clips, so look for boxes that stick out instead of a scrollbar.
       const out = await page.evaluate(() =>
         [...document.querySelectorAll('main *, .hero-text *, .bar *, .footer *')]
-          .filter((el) => !el.closest('svg, .sr') && el.getClientRects().length)
+          .filter((el) => !el.closest('svg, .sr') && !el.parentElement!.closest('.slide') && el.getClientRects().length)
           .filter((el) => el.getBoundingClientRect().right > innerWidth + 1 || el.getBoundingClientRect().left < -1)
           .map((el) => `${el.tagName}.${el.className}`),
       );

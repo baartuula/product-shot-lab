@@ -32,6 +32,18 @@ export interface Product {
   job: { credits: string; seconds: string; reviews: string };
 }
 
+/** The real workflow, shown in step 4. */
+export interface Workflow {
+  /** Cleaned screenshots of the graph, at least 2688 px wide. */
+  shots: Shot[];
+  /** Address of the cleaned file. Import it with `?url&no-inline`. */
+  file: string;
+  /** Name of the downloaded file. */
+  fileName: string;
+  /** What the graph is and what it made, in one or two sentences. */
+  note: string;
+}
+
 /** A model or tool used to make the films. It also shows up in the licence list. */
 export interface FilmTool {
   name: string;
