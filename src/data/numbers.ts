@@ -13,20 +13,21 @@ export const coffeeVersions = [
 export const sharedEarlierCredits = 82.9;
 
 /**
- * Everything paid for the films, also for a film that is no longer on the page. The Blender renders cost nothing.
+ * Everything paid for the films on the page. The Blender renders, the editing and the sound effects cost nothing.
  * The music came from two jobs (2.85 + 3.73), and the reports do not split that by track.
  */
 export const filmCosts = [
   { credits: 23.46, what: 'the steam clip in the coffee film' },
-  { credits: 6.58, what: 'four music tracks (one was for a film that is no longer here)' },
+  { credits: 6.6, what: 'the moving lemons and cloth in the pitchers film' },
+  { credits: 6.58, what: 'four music tracks' },
 ];
 
 export const licences = [
   { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use of images, below 5 million USD yearly revenue, affiliates included' },
   { name: 'Qwen3-VL 4B', use: 'reads the prompt', licence: 'Apache 2.0' },
   { name: 'FLUX.2 VAE', use: 'encodes and decodes the image', licence: 'Apache 2.0, according to its author' },
-  { name: 'lightx2v LoRA for Wan 2.2', use: 'makes the steam clip in 4 steps', licence: 'Apache 2.0' },
-  { name: 'UMT5-XXL', use: 'reads the prompt for the steam clip', licence: 'Apache 2.0' },
+  { name: 'lightx2v LoRA for Wan 2.2', use: 'makes both Wan clips in 4 steps', licence: 'Apache 2.0' },
+  { name: 'UMT5-XXL', use: 'reads the prompts for both Wan clips', licence: 'Apache 2.0' },
   { name: 'Wan 2.1 VAE', use: 'encodes and decodes the video frames', licence: 'Apache 2.0' },
   { name: 'BiRefNet', use: 'cuts out the product', licence: 'MIT' },
   { name: 'TRELLIS.2', use: 'made the 3D shape of the pitchers', licence: 'MIT' },

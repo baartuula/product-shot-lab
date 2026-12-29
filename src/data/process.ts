@@ -36,10 +36,10 @@ export const script = [
 
 /**
  * Who sets the criteria and who approved the results. The only sentence on the page about approval,
- * shown in step 5. A new film, such as one of the pitchers, goes on the page only after Bartosz approves it.
- * The number of films changes here too, or the sentence stops being true.
+ * shown in step 5. It says "visuals" on purpose: the music of the films is not approved yet.
+ * A new film goes on the page only after Bartosz approves it, and then the number of films changes here too.
  */
-export const approval = 'Bartosz sets the criteria and approved all four photos and all three films.';
+export const approval = 'Bartosz sets the criteria and approved all four photos and the visuals of all four films.';
 
 export const review = {
   quote: 'Distorted white charging symbol, changed arcs and centre icon.',

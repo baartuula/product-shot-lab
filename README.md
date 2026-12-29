@@ -58,7 +58,7 @@ ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
 
 `-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 6 MB, dźwięku i `faststart`. Test w przeglądarce sam obejmuje każdy film z danych.
 
-Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy plakat i na nim link do pliku MP4. Osoba z ograniczonym ruchem zobaczy plakat do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, lampka: 2.0 s):
+Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy plakat i na nim link do pliku MP4. Osoba z ograniczonym ruchem zobaczy plakat do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, lampka: 2.0 s, dzbanki: 2.29 s):
 
 ```bash
 ffmpeg -ss 0.7 -i src/assets/films/coffee.mp4 -frames:v 1 -update 1 -q:v 2 src/assets/films/coffee.jpg
@@ -107,7 +107,7 @@ Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na 
 
 ## Kto zatwierdził wyniki
 
-Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i trzy filmy. Nowy film (np. dzbanków) wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
+Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i obraz wszystkich czterech filmów. Słowo "visuals" jest celowe, bo muzyka nie jest jeszcze zatwierdzona. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
 
 ## O Bartoszu i kontakt
 
@@ -152,13 +152,15 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
 | Fragment scenariusza filmu kawy, plan 9 s | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |
-| Muzyka: 4 utwory, 6.58 kredytu (2.85 + 3.73), w tym jeden do zdjętego filmu dzbanków; raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersz 03:13 |
+| Muzyka: 4 utwory, 6.58 kredytu (2.85 + 3.73); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersz 03:13 |
 | Film kawy: 6 s, render do 2.75 s | `portfolio/filmy/kawa.mp4`, `strona/film-kawa-zlecenie.md` |
 | Film kawy: ujęcie z parą 23.46 kredytu | `wideo/klip-1/raport.md` |
 | Film kawy: render za 0 kredytów, krótsze zwolnienie, słońce od pierwszej klatki | `wideo/dynamiczne/poprawki-2.md`, `wideo/dynamiczne/poprawki-3.md` |
 | Film kawy: realizm 4/5 i 4/5, ruch 3/5 i 2/5, wysoki lot ziaren, skrócone zbliżenie | `noc/BUDZET.md`, wiersz 03:31; `wideo/dynamiczne/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Film olejku: render z Blendera, 0 kredytów, 4.67 s | `noc/BUDZET.md`, wiersze 04:31 i 04:36; `noc/olejek-dzwiek.md` |
-| Praca nad filmami razem: 30.04 kredytu (para 23.46 + muzyka 6.58 + rendery 0) | suma wierszy o parze i muzyce w tej tabeli |
+| Film dzbanków: ze zdjęcia, Wan 2.2 z LoRA lightx2v (4 kroki), klip odwrócony, dzbanki wklejone ze zdjęcia, 6.6 kredytu, 4.5 s | `wideo/reszta/dzbanki-wan/` (`README.md`, `koszt.md`, `skladanie.py`, `graf-wan-i2v.json`), `portfolio/filmy/dzbanki.mp4` |
+| Film dzbanków: pierwsza wersja, render z Blendera, odpadła | `noc/BUDZET.md`, wiersz 07:30 |
+| Praca nad filmami razem: 36.64 kredytu (para 23.46 + klip dzbanków 6.6 + muzyka 6.58 + rendery 0) | suma wierszy o parze, dzbankach i muzyce w tej tabeli |
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |

@@ -52,7 +52,7 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /There are three films on this page\. The film work cost 30\.04 credits in total: 23\.46 for the steam clip in the coffee film and 6\.58 for four music tracks \(one was for a film that is no longer here\)\./);
+  assert.match(text, /There are four films on this page\. The film work cost 36\.64 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 6\.58 for four music tracks\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
   assert.equal(text.match(/overnight|approved/g)?.length ?? 0, approval.match(/overnight|approved/g)?.length ?? 0, 'no other text about approval');
@@ -157,6 +157,7 @@ test('the notes under the films say what is a render and what a model added', ()
   const note = (name) => pages.dist.querySelectorAll('.product').find((p) => name.test(p.querySelector('h3').text)).querySelector('.film-note').text;
   for (const name of [/lamp/i, /oil/i]) assert.match(note(name), /3D render from Blender, not video from a generative model/);
   assert.match(note(/coffee/i), /3D render from Blender.*Wan 2\.2 added only the steam.*not from the video model/);
+  assert.match(note(/pitchers/i), /FLUX 3 Klein photo, not a 3D render.*Wan 2\.2 moved the lemons and the cloth.*backwards.*pitchers from the photo/);
 });
 
 test('films are light, start before they are fully loaded, and have sound', () => {

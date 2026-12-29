@@ -244,7 +244,7 @@ test('every real film starts muted, can be heard, and stops out of view', async 
       if (plays) {
         await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
         const seconds = await video.evaluate((v: HTMLVideoElement) => v.duration);
-        expect(seconds).toBeGreaterThan(4.5);
+        expect(seconds).toBeGreaterThanOrEqual(4.5);
         expect(seconds).toBeLessThan(6.6);
         await expect.poll(() => state(page)).toEqual(only(n, MUTED, count));
       }

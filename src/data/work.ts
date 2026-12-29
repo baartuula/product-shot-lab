@@ -10,6 +10,8 @@ import coffeeFilm from '../assets/films/coffee.mp4';
 import coffeePoster from '../assets/films/coffee.jpg';
 import oilFilm from '../assets/films/oil.mp4';
 import oilPoster from '../assets/films/oil.jpg';
+import pitchersFilm from '../assets/films/pitchers.mp4';
+import pitchersPoster from '../assets/films/pitchers.jpg';
 import lampFilm from '../assets/films/lamp.mp4';
 import lampPoster from '../assets/films/lamp.jpg';
 import lampAd from '../assets/work/lamp-ad.jpg';
@@ -81,6 +83,13 @@ export const products: Product[] = [
       { src: pitchersRejected, alt: 'Pitchers take that was not kept: the shadow under them looks artificial.' },
     ],
     note: 'No lettering here, so the pattern had to hold: eight rows on each pitcher. The colours came out darker than in the shop photo.',
+    film: {
+      src: pitchersFilm,
+      poster: pitchersPoster,
+      alt: 'Film: a linen cloth slides in from the left and two lemons roll in and stop beside the pitchers, which stand still.',
+      madeWith:
+        'Made from the FLUX 3 Klein photo, not a 3D render. Wan 2.2 moved the lemons and the cloth. A script played that clip backwards, so it ends on the photo, and put the pitchers from the photo on top.',
+    },
     job: { credits: '7.58', seconds: '27.7', reviews: 'Both AI reviewers failed it. Bartosz kept it.' },
   },
   {
@@ -111,7 +120,7 @@ export const products: Product[] = [
 
 /** Models used for the films. Shown in step 6 and in the licence list. */
 export const videoModels: FilmTool[] = [
-  { name: 'Wan 2.2 I2V', use: 'makes the steam clip', licence: 'Apache 2.0' },
+  { name: 'Wan 2.2 I2V', use: 'makes the steam for the coffee and moves the lemons and the cloth around the pitchers', licence: 'Apache 2.0' },
 ];
 
 /** The model that made the music. While it is undefined, the page says nothing about music. */
