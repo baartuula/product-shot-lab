@@ -45,7 +45,9 @@ test('nothing lies over the links and the buttons of the steps', async ({ page }
       all.flatMap((el) => {
         el.scrollIntoView({ block: 'center', behavior: 'instant' });
         const { left, top, right, bottom } = el.getBoundingClientRect();
-        const [from, to] = [Math.max(left, 0) + 4, Math.min(right, innerWidth) - 4];
+        // On a phone the big graph is wider than the box it slides in. Only the part inside that box can be touched.
+        const frame = el.closest('.slide')?.getBoundingClientRect() ?? { left: 0, right: innerWidth };
+        const [from, to] = [Math.max(left, frame.left) + 4, Math.min(right, frame.right) - 4];
         return [from, (from + to) / 2, to].flatMap((x) => {
           const hit = document.elementFromPoint(x, (top + bottom) / 2);
           return el.contains(hit) ? [] : [`${el.textContent!.trim()} at ${Math.round(x)}: ${hit?.tagName}.${hit?.className}`];
@@ -67,7 +69,8 @@ test('click or Enter enlarges it, Escape or Close goes back to the same place', 
   await link(page).click();
   await expect(dialog(page)).toBeVisible();
   const picture = dialog(page).getByRole('img');
-  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(3200);
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(4800);
+  // Shown at two thirds of the file.
   expect((await picture.boundingBox())!.width).toBe(3200);
   await page.keyboard.press('Escape');
   await closed(place);
