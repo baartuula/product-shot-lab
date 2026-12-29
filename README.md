@@ -26,6 +26,7 @@ npm ci && WYNIKI="$PWD/wyniki" npm run test:e2e
 Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. W WebKit idą tylko testy filmów (`tests/e2e/films.spec.ts`). Na Macu nie ma WebKita, więc testy puszczamy tam w samym Chromium: `npm run test:e2e -- --project=1440 --project=390`. Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
 
 - `hero-1440.png`, `hero-390.png`, `hero-660.png` (390x660, telefon z paskami przeglądarki): pierwszy ekran,
+- `local-1440.png`, `local-390.png`, `local-oil-*.png`: porównanie chmury i MacBooka,
 - `series-320.png` do `series-1440.png`: sekcja z serią,
 - `strona-1440.png`, `strona-390.png`: cała strona,
 - `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
@@ -106,6 +107,12 @@ Przełącznik to zwykłe pola wyboru i CSS, bez JavaScriptu. Zdjęcia niewybrany
 
 Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na stronie nic o nim nie widać. Wypełnij je dopiero po pomiarze i popraw test w `tests/static.test.mjs`.
 
+## Chmura i MacBook
+
+Sekcja to `src/components/Local.astro`, suwak `src/scripts/local.ts`, a czasy, koszty i sprzęt są tylko w `src/data/local.ts`. Po nowym pomiarze popraw liczby i zdania `measured` w tym pliku oraz w teście w `tests/static.test.mjs`. Pole `macFilm` czeka na film z MacBooka: dopóki ma wartość `undefined`, na stronie nic o nim nie widać.
+
+Obrazy w `src/assets/local/` to surowe wyniki zapisane tak samo po obu stronach: WebP, jakość 92, 1440x1440. Olejek jest przycięty do 912x1620 od y=400. Tło po bokach olejku to gradient w kolorach brzegów zdjęcia. Bez JavaScriptu oba zdjęcia stoją obok siebie. Test dostępności używa `axe-core` (tylko do testów, nie trafia na stronę).
+
 ## Seria 6 produktów
 
 Sekcja to `src/components/Series.astro`, dane i sumy są w `src/data/series.ts`. Blok "What the series cost" w Numbers liczy się z tych samych danych. Bez JavaScriptu.
@@ -181,6 +188,8 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |
 | Porównanie modeli: oceny, kredyty, kiedy użyć, ograniczenia | `benchmark/summary.md`, dane surowe `benchmark/wyniki.csv` |
+| Chmura i MacBook: czasy, koszty, seedy, wersje modelu (int8, bf16) | `strona/chmura-mac-zlecenie.md`, `mac/README.md`; chmura zmierzona na olejku: `portfolio/olejek/raport.md` (zadanie z dwoma ujęciami) |
+| Chmura i MacBook: obrazy | `proba/v13/g2.png`, `portfolio/dzbanki/g2.png`, `portfolio/lampka/g1.png`, `portfolio/olejek/g1.png`; `mac/wyniki/`, `portfolio/olejek/mac-flux3/run1-s4101_00001_.png` |
 | Seria: kolejność, werdykty, powody, kredyty (razem 27.35), 20-39 s, ocena "usable" | `seria/runs/series-1/report.csv`, `seria/runs/series-1/look.json` |
 | Seria: naprawa druku za 0 kredytów, 5 z 6, druga próba donicy 4.13 | `seria/runs/series-1-repair/README.md` |
 | Seria: kontrola 3 z 62, 0 z 36, 16 z 36, zabezpieczenia | `seria/README.md` |

@@ -23,6 +23,7 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
     "node-html-parser": "^9.0.25",
     "typescript": "^6.0.3"
   }

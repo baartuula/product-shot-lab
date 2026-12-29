@@ -1222,6 +1222,221 @@ html:has(.full[open]) {
   }
 }
 
+/* ---------- Cloud or MacBook ---------- */
+.local .scope {
+  margin-bottom: 32px;
+}
+.local-grid {
+  display: grid;
+  grid-template: 'box picker' auto 'box facts' 1fr / minmax(0, min(760px, 57%)) minmax(0, 1fr);
+  gap: 28px 48px;
+}
+.local-picker {
+  grid-area: picker;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.local-picker label {
+  position: relative;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.local-picker img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin-bottom: 6px;
+}
+.local-picker label:hover span {
+  text-decoration: underline;
+}
+.local-picker label:has(:checked) {
+  font-weight: 700;
+}
+.local-picker label:has(:checked) img {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink);
+}
+.local-picker label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
+}
+.local-box {
+  grid-area: box;
+}
+.local-pair {
+  position: relative;
+  display: grid;
+}
+.local-pair + .local-pair {
+  margin-top: 24px;
+}
+.local-pair img {
+  width: 100%;
+}
+.local-pair figcaption {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+}
+/* Without JavaScript both photos stand side by side and there is no slider. */
+.local-pair figure {
+  position: relative;
+}
+html:not(.js) .local-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+html:not(.js) .local-pair :is(.local-slider, .local-pull, .local-line, .local-knob) {
+  display: none;
+}
+@supports selector(:has(a)) {
+  .local-pair {
+    display: none;
+  }
+  .local-pair + .local-pair {
+    margin-top: 0;
+  }
+  .local:has([value='coffee']:checked) [data-pair='coffee'],
+  .local:has([value='oil']:checked) [data-pair='oil'],
+  .local:has([value='pitchers']:checked) [data-pair='pitchers'],
+  .local:has([value='lamp']:checked) [data-pair='lamp'] {
+    display: grid;
+  }
+  /* One square for all four products, so the page never jumps. */
+  .js .local-box {
+    align-self: start;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    aspect-ratio: 1;
+  }
+  /* The upright photo leaves room at the sides: its own wall and stone go on there. */
+  .js .local:has([value='oil']:checked) .local-box {
+    background:
+      linear-gradient(#bbc0b5, #b7bbb0 60%, #d2cbc5 60%, #dcd6d2) left / 50% 100% no-repeat,
+      linear-gradient(#82887d, #7b7f75 60%, #c4beb9 60%, #c0b7af) right / 50% 100% no-repeat;
+  }
+}
+.js .local-pair {
+  --at: 50%;
+  width: calc(var(--a) * 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.js .local-pair figure, .js .local-pull {
+  position: static;
+  grid-area: 1 / 1;
+}
+.js .local-cloud picture {
+  position: relative;
+  z-index: 1;
+  clip-path: inset(0 calc(100% - var(--at)) 0 0);
+}
+.js .local-pair figcaption {
+  z-index: 2;
+}
+.js .local-mac figcaption {
+  left: auto;
+  right: 10px;
+}
+.local-pull {
+  z-index: 3;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.local-line {
+  position: absolute;
+  inset: 0 auto 0 var(--at);
+  z-index: 2;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  pointer-events: none;
+}
+.local-knob, input.local-slider {
+  position: absolute;
+  top: 50%;
+  left: clamp(26px, var(--at), 100% - 26px);
+  z-index: 4;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  pointer-events: none;
+}
+input.local-slider {
+  opacity: 0;
+}
+.local-knob {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 14px #1f171255;
+}
+input.local-slider:focus-visible ~ .local-knob {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.local-facts {
+  grid-area: facts;
+}
+.local-facts table {
+  font-size: 16px;
+}
+.local-facts thead th {
+  font-size: 18px;
+}
+.local-facts thead td {
+  border-top: 0;
+}
+.local-facts tbody tr:nth-child(-n + 2) td {
+  font-size: 18px;
+  font-weight: 700;
+}
+.local-facts ul {
+  margin: 16px 0 0;
+  padding-left: 1.1em;
+}
+.local-facts li + li {
+  margin-top: 4px;
+}
+.local-film {
+  max-width: 560px;
+  margin-top: 32px;
+}
+.local-film video {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 899px) {
+  .local-grid {
+    grid-template: 'picker' 'box' 'facts' / minmax(0, 1fr);
+    gap: 20px;
+  }
+  .local-picker {
+    max-width: none;
+    gap: 8px;
+  }
+}
+
 /* ---------- Series ---------- */
 .series .scope {
   margin-bottom: 16px;

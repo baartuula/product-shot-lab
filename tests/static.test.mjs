@@ -67,6 +67,7 @@ test('about: the agreed bio, nothing about contact or a CV', () => {
     pages.dist.querySelector('#about .bio').text,
     'I build image and video workflows with ComfyUI, Blender and Python, working together with AI agents. My background is biomedical engineering, software testing and nine years of managing teams, so I care about accuracy, repeatability and cost as much as about the picture.',
   );
+  assert.equal(pages.dist.querySelector('#about .lead').text.replace(/\s+/g, ' ').trim(), 'In this project I chose from the results and set the limits for quality and cost.');
   assert.equal(pages.dist.querySelectorAll('#about a, #about button').length, 0);
   assert.doesNotMatch(html, /to fill in|mailto:|tel:|#contact|get in touch/i);
   assert.doesNotMatch(html, /\bcontact\b|\bCV\b/i);
@@ -159,12 +160,47 @@ test('model benchmark: numbers as in summary.md, no row without a measurement', 
   }
 });
 
+test('cloud or MacBook: four pairs, numbers only from the data file', () => {
+  const section = pages.dist.querySelector('#local');
+  const flat = (el) => el.text.replace(/\s+/g, ' ').trim();
+  const text = flat(section);
+  const data = readFileSync('src/data/local.ts', 'utf8');
+  const pairs = section.querySelectorAll('.local-pair');
+  assert.deepEqual(pairs.map((p) => p.getAttribute('data-pair')), ['coffee', 'oil', 'pitchers', 'lamp']);
+  assert.deepEqual(section.querySelectorAll('input[type=radio]').map((i) => i.getAttribute('value')), pairs.map((p) => p.getAttribute('data-pair')));
+  for (const pair of pairs) {
+    const [cloud, mac, ...rest] = pair.querySelectorAll('img');
+    assert.equal(rest.length, 0);
+    assert.match(cloud.getAttribute('alt'), /^Made in the cloud: /);
+    assert.match(mac.getAttribute('alt'), /^Made on a MacBook: /);
+    assert.deepEqual(['width', 'height', 'sizes'].map((a) => cloud.getAttribute(a)), ['width', 'height', 'sizes'].map((a) => mac.getAttribute(a)));
+    assert.deepEqual(pair.querySelectorAll('figcaption').map(flat), ['Cloud', 'MacBook']);
+    const slider = pair.querySelector('input[type=range]');
+    assert.ok(pair.querySelector(`label[for=${slider.id}]`).text.length > 10);
+    assert.equal(slider.getAttribute('aria-valuetext'), '50% cloud, 50% MacBook');
+  }
+  for (const img of section.querySelectorAll('img')) assert.equal(img.getAttribute('loading'), 'lazy');
+
+  const cells = section.querySelectorAll('tbody tr').map((row) => row.querySelectorAll('th, td').map(flat));
+  assert.deepEqual(cells.slice(0, 2), [
+    ['Time per image', 'about 15 s of GPU time', 'about 12-13 minutes'],
+    ['Cost per image', 'about 4 credits', '0 credits'],
+  ]);
+  for (const cell of cells.flatMap((row) => row.slice(1))) assert.ok(data.includes(`'${cell}'`), cell);
+  const component = readFileSync('src/components/Local.astro', 'utf8');
+  assert.doesNotMatch(component, /12-13|15 s|M3 Max|int8|bf16|0 credits|4 credits/, 'the numbers live in src/data/local.ts');
+  for (const words of ['measured on the eucalyptus oil. They are not a mean', 'first measurement', 'do not come from the hardware alone', 'These are raw results']) assert.ok(text.includes(words), words);
+  assert.doesNotMatch(text, /identical|no difference|times faster|times slower/i);
+  assert.equal(section.querySelectorAll('video').length, 0, 'no film until it is in the data');
+});
+
 test('series: six products as in report.csv, the planter as a failure', () => {
   const section = pages.dist.querySelector('#series');
   const flat = (el) => el.text.replace(/\s+/g, ' ').trim();
   const text = flat(section);
   const order = pages.dist.querySelectorAll('main > section').map((s) => s.id);
-  assert.equal(order.indexOf('series'), order.indexOf('benchmark') + 1);
+  assert.equal(order.indexOf('local'), order.indexOf('benchmark') + 1);
+  assert.equal(order.indexOf('series'), order.indexOf('local') + 1);
   assert.equal(order.indexOf('numbers'), order.indexOf('series') + 1);
   assert.ok(read('dist').includes('<code>python run_series.py --limit 70 --run runs/&lt;name&gt;</code>'), 'the command');
   assert.deepEqual(section.querySelectorAll('.score div').map((d) => [flat(d.querySelector('dd')), flat(d.querySelector('dt'))]), [

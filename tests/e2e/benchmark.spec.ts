@@ -11,7 +11,7 @@ async function shows(page: Page, id: string) {
 async function choose(page: Page, name: string) {
   if (phone()) await label(page, name).tap();
   else await label(page, name).click();
-  await expect(page.getByRole('radio', { name })).toBeChecked();
+  await expect(page.locator('.benchmark').getByRole('radio', { name })).toBeChecked();
 }
 /** Waits until all six photos of the chosen product are there. */
 const ready = (page: Page, id: string) =>
@@ -61,10 +61,10 @@ for (const [id, name] of SETS) {
 
 test('the arrow keys change the product and the focus is visible', async ({ page }) => {
   await open(page);
-  await page.getByRole('radio', { name: 'Eucalyptus oil' }).focus();
+  await page.locator('.benchmark').getByRole('radio', { name: 'Eucalyptus oil' }).focus();
   for (const [id, name] of [...SETS.slice(1), SETS[0]]) {
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('radio', { name })).toBeFocused();
+    await expect(page.locator('.benchmark').getByRole('radio', { name })).toBeFocused();
     await shows(page, id);
     await expect(label(page, name)).toHaveCSS('outline-style', 'solid');
   }
