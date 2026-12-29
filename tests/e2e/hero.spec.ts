@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { headerContrast } from './contrast';
-import { edge, finger, introDone, TEST_DATA } from './helpers';
+import { edge, finger, introDone, OUT, TEST_DATA } from './helpers';
 
 const phone = () => test.info().project.name === '390';
 
@@ -33,6 +33,24 @@ test('both photos stay aligned at every width', async ({ page }) => {
     }
     await expect(page.locator('.hero-text .button'), `${width}: button on the first screen`).toBeInViewport({ ratio: 1 });
   }
+});
+
+test('the button fits on a phone screen shortened by the bars of the browser', async ({ page }) => {
+  test.skip(!phone(), 'phone only');
+  await page.setViewportSize({ width: 390, height: 660 });
+  await page.goto('/');
+  await introDone(page);
+  const button = page.locator('.hero-text .button');
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const [lead, link, by, spec] = await Promise.all(
+    ['.lead', '.button', '.by', '.spec'].map(async (s) => (await page.locator(`.hero-text ${s}`).boundingBox())!),
+  );
+  expect(link!.y).toBeGreaterThanOrEqual(lead!.y + lead!.height);
+  expect(by!.y).toBeGreaterThanOrEqual(link!.y + link!.height);
+  expect(spec!.y).toBeGreaterThanOrEqual(by!.y + by!.height);
+  await expect(page.locator('.by')).toBeVisible();
+  await expect(page.locator('.spec')).toBeVisible();
+  await page.screenshot({ path: `${OUT}/hero-660.png` });
 });
 
 test('the header stays readable wherever the edge stands', async ({ page }) => {

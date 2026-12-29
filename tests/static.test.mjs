@@ -148,6 +148,55 @@ test('model benchmark: numbers as in summary.md, no row without a measurement', 
   }
 });
 
+test('series: six products as in report.csv, the planter as a failure', () => {
+  const section = pages.dist.querySelector('#series');
+  const flat = (el) => el.text.replace(/\s+/g, ' ').trim();
+  const text = flat(section);
+  const order = pages.dist.querySelectorAll('main > section').map((s) => s.id);
+  assert.equal(order.indexOf('series'), order.indexOf('benchmark') + 1);
+  assert.equal(order.indexOf('numbers'), order.indexOf('series') + 1);
+  assert.ok(read('dist').includes('<code>python run_series.py --limit 70 --run runs/&lt;name&gt;</code>'), 'the command');
+  assert.deepEqual(section.querySelectorAll('.score div').map((d) => [flat(d.querySelector('dd')), flat(d.querySelector('dt'))]), [
+    ['2 of 6', 'usable straight away'],
+    ['5 of 6', 'usable after print repair'],
+  ]);
+
+  // Copied from runs/series-1/report.csv and runs/series-1-repair/README.md.
+  const cards = section.querySelectorAll('.card');
+  assert.deepEqual(cards.map((card) => [card.getAttribute('data-series'), ...card.querySelectorAll('.result strong, .result span, .cost').map(flat)]), [
+    ['tea-box', 'Usable', 'Checker: passed', '5.19 credits'],
+    ['laundry-detergent', 'Usable after repair', 'Checker: needs review', '4.68 credits'],
+    ['hand-soap', 'Usable after repair', 'Checker: needs review', '4.15 credits'],
+    ['planter', 'Failure: not usable', 'Checker: passed', '4.21 credits + 4.13 for the second shot'],
+    ['dutch-oven', 'Usable after repair', 'Checker: rejected', '4.91 credits'],
+    ['vase', 'Usable', 'Checker: passed', '4.21 credits'],
+  ]);
+  const labels = cards.map((card) => card.querySelectorAll('figcaption').map(flat));
+  const repaired = ['Shop photo', 'Automatic', 'After repair', 'Before, enlarged', 'After, enlarged'];
+  const second = ['Shop photo', 'First shot', 'Second shot', 'First shot, enlarged', 'Second shot, enlarged'];
+  assert.deepEqual(labels, [repaired.slice(0, 2), repaired, repaired, second, repaired, repaired.slice(0, 2)]);
+  assert.deepEqual(section.querySelectorAll('.failure').map((card) => card.getAttribute('data-series')), ['planter']);
+  assert.match(flat(cards[3]), /does not compare surface texture.*weaker but still there.*passed it again/);
+  assert.match(flat(cards[2]), /pictograms are still slightly simplified/);
+
+  for (const words of [
+    'An AI assistant judged what is usable, not Bartosz.',
+    'The series cost 27.35 credits and the second shot of the planter 4.13, together 31.48. The print repair cost 0 credits. One job took 20-39 s.',
+    'edited shop photos of these six products, not on pictures from the model. It passed 3 of 62 bad ones. It rejected none of the 36 good ones, but sent 16 of them to a person.',
+    'hard credit limit, resumes after a break and never writes the API key to a file or a log',
+  ]) assert.ok(text.includes(words), words);
+  assert.equal(section.querySelectorAll('details, script, input').length, 0, 'everything is visible, without JavaScript');
+  for (const img of section.querySelectorAll('img')) assert.equal(img.getAttribute('loading'), 'lazy');
+
+  assert.match(flat(pages.dist.querySelector('#numbers')), /What the series cost\s*The six products of the series cost 27\.35 credits and the second shot of the planter 4\.13, together 31\.48\. The takes counted above do not include them\./);
+  assert.match(flat(pages.dist.querySelector('.footer')), /six photos of the series also got a new background and light, and on three of them the print was partly put back/);
+});
+
+test('phone: the button stands right after the description', () => {
+  const order = pages.dist.querySelector('.hero-text').childNodes.filter((n) => n.tagName).map((n) => n.classNames || n.tagName);
+  assert.deepEqual(order, ['H1', 'lead', 'button', 'by', 'spec']);
+});
+
 test('without a graph in the data nothing stands in its place', () => {
   const steps = pages['dist-probne'].querySelectorAll('.step');
   assert.ok(steps[3].querySelector('[data-workflow]'));

@@ -25,7 +25,8 @@ npm ci && WYNIKI="$PWD/wyniki" npm run test:e2e
 
 Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. W WebKit idą tylko testy filmów (`tests/e2e/films.spec.ts`). Na Macu nie ma WebKita, więc testy puszczamy tam w samym Chromium: `npm run test:e2e -- --project=1440 --project=390`. Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
 
-- `hero-1440.png`, `hero-390.png`: pierwszy ekran,
+- `hero-1440.png`, `hero-390.png`, `hero-660.png` (390x660, telefon z paskami przeglądarki): pierwszy ekran,
+- `series-320.png` do `series-1440.png`: sekcja z serią,
 - `strona-1440.png`, `strona-390.png`: cała strona,
 - `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
 - `wynik.json` oraz `szczegoly/` ze śladami nieudanych testów.
@@ -105,9 +106,17 @@ Przełącznik to zwykłe pola wyboru i CSS, bez JavaScriptu. Zdjęcia niewybrany
 
 Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na stronie nic o nim nie widać. Wypełnij je dopiero po pomiarze i popraw test w `tests/static.test.mjs`.
 
+## Seria 6 produktów
+
+Sekcja to `src/components/Series.astro`, dane i sumy są w `src/data/series.ts`. Blok "What the series cost" w Numbers liczy się z tych samych danych. Bez JavaScriptu.
+
+Obrazy w `src/assets/series/` to WebP z folderu `seria`: `-shop` (zdjęcie ze sklepu, 720 px), `-first` (wynik automatu, 1024 px), `-second` (po naprawie, a przy donicy druga próba) i `-zoom` (powiększenie). Powiększenia są wycięte z PNG 1440 px i powiększone do 4 razy (Lanczos, najwyżej 960 px), więc są tak ostre, jak pozwala oryginał. Wycinki jako część ramki produktu z maski (lewo, góra, prawo, dół): detergent .235 .775 .575 .832, mydło .70 .818 .905 .915, donica .1 .3 .55 .5, garnek .435 .015 .56 .07. To ciaśniejsze fragmenty tych samych miejsc co w `seria/repair/sheet.py`, żeby druk dało się czytać na telefonie.
+
+Ocenę "usable" wystawił asystent AI, nie Bartosz, i strona ma to mówić. Donica zostaje porażką.
+
 ## Kto zatwierdził wyniki
 
-Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i cztery filmy. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
+Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i cztery filmy głównych produktów. Serii 6 produktów to nie dotyczy. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
 
 ## O Bartoszu i kontakt
 
@@ -127,6 +136,12 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Butelka | 71WNNejOi1L | B00MHX0EFE | 365 Everyday Value |
 | Dzbanki | 81xTOG+Ce9L | B07HSK2H7M | Rivet |
 | Lampka | 71L0IBlk8KL | B07B4ZFBWP | Stone & Beam |
+| Seria: herbata | 81E6iYfP8-L | B07CN8JW1P | Solimo |
+| Seria: detergent | 61Du5OT8HtL | B07WYZK26R | Solimo |
+| Seria: mydło | 71Ig84WjBpL | B074HBVVYM | 365 Everyday Value |
+| Seria: donica | 81Xd7uhweZL | B07QD6Z6NZ | Rivet |
+| Seria: garnek | 81+j6pcisSL | B073Q9VDCS | AmazonBasics |
+| Seria: wazon | 81GQWzDxMlL | B078JMJC49 | Rivet |
 
 ## Skąd są liczby
 
@@ -166,4 +181,7 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |
 | Porównanie modeli: oceny, kredyty, kiedy użyć, ograniczenia | `benchmark/summary.md`, dane surowe `benchmark/wyniki.csv` |
+| Seria: kolejność, werdykty, powody, kredyty (razem 27.35), 20-39 s, ocena "usable" | `seria/runs/series-1/report.csv`, `seria/runs/series-1/look.json` |
+| Seria: naprawa druku za 0 kredytów, 5 z 6, druga próba donicy 4.13 | `seria/runs/series-1-repair/README.md` |
+| Seria: kontrola 3 z 62, 0 z 36, 16 z 36, zabezpieczenia | `seria/README.md` |
 | Licencje, w tym LoRA lightx2v, UMT5-XXL i Wan 2.1 VAE | `portfolio/graf/licencje.md`, `licencje.md`, muzyka `noc/plan-klipow.md` |

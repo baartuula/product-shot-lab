@@ -1,0 +1,93 @@
+---
+import { Picture } from 'astro:assets';
+import {
+  checker, command, jobSeconds, picture, secondShotCredits, series, seriesCredits, seriesTotal, usableAfterRepair, usableStraight,
+  type SeriesProduct,
+} from '../data/series';
+
+// Without fallbackFormat Astro makes a heavy PNG fallback from every WebP source.
+const lazy = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], fallbackFormat: 'jpg' as const, loading: 'lazy' as const };
+// Three cards in a row from 1200 px, two from 700 px, then one.
+const share = (part: number) =>
+  `(min-width: 1200px) ${Math.round(30 * part)}vw, (min-width: 700px) ${Math.round(47 * part)}vw, ${Math.round(92 * part)}vw`;
+const shots = (p: SeriesProduct) => [
+  { file: `${p.id}-shop`, label: 'Shop photo', alt: `Shop photo: ${p.name}.` },
+  { file: `${p.id}-first`, label: p.second?.label === 'Second shot' ? 'First shot' : 'Automatic', alt: `${p.name}, straight from the automation.` },
+  ...(p.second ? [{ file: `${p.id}-second`, label: p.second.label, alt: `${p.name}, ${p.second.label.toLowerCase()}.` }] : []),
+];
+const result = (p: SeriesProduct) => (p.usable ? 'Usable' : p.usableAfter ? 'Usable after repair' : 'Failure: not usable');
+const cost = (p: SeriesProduct) =>
+  `${p.credits.toFixed(2)} credits` + (p.second?.credits ? ` + ${p.second.credits.toFixed(2)} for the second shot` : '');
+---
+
+<section class="series" id="series" aria-labelledby="series-title">
+  <h2 id="series-title">Six products, one command.</h2>
+  <p class="scope">One command turns shop photos into ad shots, checks each one and records its cost.</p>
+  <pre class="command"><code>{command}</code></pre>
+
+  <dl class="score">
+    <div><dt>usable straight away</dt><dd>{usableStraight} of {series.length}</dd></div>
+    <div><dt>usable after print repair</dt><dd>{usableAfterRepair} of {series.length}</dd></div>
+  </dl>
+  <p class="judge">
+    <strong>An AI assistant judged what is usable, not Bartosz.</strong> It compared each picture with the shop photo. The
+    checker is a separate script. It still asks for a review of all three repaired pictures.
+  </p>
+
+  <div class="cards">
+    {series.map((p) => (
+      <article class:list={['card', { failure: !p.usableAfter }]} data-series={p.id}>
+        <h3>{p.name}</h3>
+        <p class="result"><strong>{result(p)}</strong><span>Checker: {p.verdict}</span></p>
+        <div class="shots" style={`--n:${shots(p).length}`}>
+          {shots(p).map((shot) => (
+            <figure>
+              <Picture src={picture(shot.file)} alt={shot.alt} widths={[160, 320, 480, 640]} sizes={share(1 / shots(p).length)} {...lazy} />
+              <figcaption>{shot.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        {p.second && (
+          <div class:list={['zooms', p.detailShape]}>
+            {[['first', p.second.label === 'Second shot' ? 'First shot, enlarged' : 'Before, enlarged'], ['second', p.second.label === 'Second shot' ? 'Second shot, enlarged' : 'After, enlarged']].map(([file, label]) => (
+              <figure>
+                <Picture
+                  src={picture(`${p.id}-${file}-zoom`)}
+                  alt={`${label}: ${p.detail}.`}
+                  widths={[320, 480, 640, 960]}
+                  sizes={share(p.detailShape === 'square' ? 0.5 : 1)}
+                  quality={85}
+                  {...lazy}
+                />
+                <figcaption>{label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        <p>{p.reason}</p>
+        <p class="cost">{cost(p)}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="facts">
+    <div>
+      <h3>Cost</h3>
+      <p>
+        The series cost {seriesCredits.toFixed(2)} credits and the second shot of the planter {secondShotCredits.toFixed(2)},
+        together {seriesTotal.toFixed(2)}. The print repair cost 0 credits. One job took {jobSeconds} s.
+      </p>
+    </div>
+    <div>
+      <h3>How sure is the checker?</h3>
+      <p>
+        We tested it on edited shop photos of these six products, not on pictures from the model. It passed {checker.badPassed} of {checker.bad} bad
+        ones. It rejected {checker.goodRejected || 'none'} of the {checker.good} good ones, but sent {checker.goodToReview} of them to a person.
+      </p>
+    </div>
+    <div>
+      <h3>Safeguards</h3>
+      <p>The script has a hard credit limit, resumes after a break and never writes the API key to a file or a log.</p>
+    </div>
+  </div>
+</section>

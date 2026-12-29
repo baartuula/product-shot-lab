@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import { musicModel, products, videoModels } from '#work';
 import { coffeeVersions, filmCosts, licences, sharedEarlierCredits } from '../data/numbers';
+import { secondShotCredits, seriesCredits, seriesTotal } from '../data/series';
 import type { FilmTool } from '../data/types';
 import { inWords, ratio } from '../lib/rows';
 import Licence from './Licence.astro';
@@ -31,7 +32,7 @@ const crosses = ['M8 10 94 92M92 6 6 96', 'M6 14 92 88M95 10 10 92', 'M10 8 90 9
 <section class="numbers" id="numbers" aria-labelledby="numbers-title">
   <h2 id="numbers-title">{inWords(takes)} takes. {inWords(kept)} kept.</h2>
   <p class="scope">
-    This counts the last finished job for each of the {inWords(kept).toLowerCase()} products, two takes per job. Earlier
+    This counts the last finished job for each of the {inWords(kept).toLowerCase()} products at the top of the page, two takes per job. Earlier
     tests cost extra. Red frame: kept. Crossed out: not kept.
   </p>
 
@@ -92,6 +93,11 @@ const crosses = ['M8 10 94 92M92 6 6 96', 'M6 14 92 88M95 10 10 92', 'M10 8 90 9
           </p>
         </>
       )}
+      <h3 class="next">What the series cost</h3>
+      <p>
+        The six products of the series cost {seriesCredits.toFixed(2)} credits and the second shot of the planter {secondShotCredits.toFixed(2)},
+        together {seriesTotal.toFixed(2)}. The takes counted above do not include them.
+      </p>
     </div>
     <div>
       <h3>Models and licences</h3>
