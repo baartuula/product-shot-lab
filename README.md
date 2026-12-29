@@ -154,4 +154,4 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |
-| Licencje | `portfolio/graf/licencje.md`, `licencje.md`, muzyka `noc/plan-klipow.md` |
+| Licencje, w tym LoRA lightx2v, UMT5-XXL i Wan 2.1 VAE | `portfolio/graf/licencje.md`, `licencje.md`, muzyka `noc/plan-klipow.md` |
