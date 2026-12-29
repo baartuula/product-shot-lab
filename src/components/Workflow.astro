@@ -1,0 +1,45 @@
+---
+import type { Workflow } from '../data/types';
+import { ratio } from '../lib/rows';
+import Enlarge from './Enlarge.astro';
+
+interface Props {
+  workflow: Workflow;
+  /** A smaller picture with the text beside it. */
+  compact?: boolean;
+}
+const { workflow, compact = false } = Astro.props;
+const { main, details = [] } = workflow;
+/** Height of the main picture on a phone, where it slides sideways. */
+const phone = compact ? 300 : 420;
+const wide = compact ? '(min-width: 1180px) 61vw, (min-width: 900px) 94vw' : '(min-width: 900px) 94vw';
+---
+
+<div class:list={['workflow', { compact }]} data-workflow>
+  <div class="workflow-text">
+    <h4>{workflow.title}</h4>
+    <p>{workflow.note}</p>
+  </div>
+  <div class="workflow-shots">
+    <div class="slide" style={`--phone:${phone}px`}>
+      <Enlarge shot={main} widths={[720, 1080, 1440, 2160, 2880]} sizes={`${wide}, ${Math.ceil(phone * ratio(main.src))}px`} />
+    </div>
+    {details.length > 0 && (
+      <div class="details">
+        {details.map((shot) => (
+          <div>
+            <Enlarge shot={shot} widths={[240, 480, 900, 1350]} sizes="31vw" />
+            <p>{shot.name}</p>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+  <div class="workflow-foot">
+    <a class="button" href={workflow.file} download={workflow.fileName}>Download this graph (JSON)</a>
+    <p>
+      The file has no photos in it, so you pick your own after opening it. Select a picture here to enlarge
+      it.<span class="slide-hint"> Slide the big one sideways to see the rest.</span>
+    </p>
+  </div>
+</div>

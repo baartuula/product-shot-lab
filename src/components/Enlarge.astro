@@ -1,0 +1,34 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import type { NamedShot } from '../data/types';
+
+interface Props {
+  shot: NamedShot;
+  /** Widths of the light files for the page. */
+  widths: number[];
+  sizes: string;
+}
+const { shot, widths, sizes } = Astro.props;
+const full = await getImage({ src: shot.src, format: 'webp', quality: 80 });
+// The screenshots are very dense, so two thirds of a file pixel is a readable size on the screen.
+const [width, height] = [shot.src.width, shot.src.height].map((n) => Math.round((n * 2) / 3));
+---
+
+{/* Without JavaScript the link simply opens the picture. */}
+<a href={full.src} data-enlarge>
+  <span class="sr">Enlarge: </span>
+  <Picture src={shot.src} alt={shot.alt} {widths} {sizes} formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" />
+</a>
+{/* The full file loads only when the dialog opens: a lazy picture in a closed dialog is not on the screen. */}
+<dialog class="full" aria-label={`Full size: ${shot.name}`}>
+  <form method="dialog">
+    <button class="button">Close</button>
+  </form>
+  <div class="full-area" role="region" aria-label="Picture, scrolls in every direction" tabindex="0">
+    <img src={full.src} alt={shot.alt} {width} {height} loading="lazy" />
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/enlarge';
+</script>

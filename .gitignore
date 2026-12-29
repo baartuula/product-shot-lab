@@ -1,4 +1,8 @@
 node_modules/
 dist/
+dist-probne/
 .astro/
 .DS_Store
+wyniki/
+test-results/
+playwright-report/

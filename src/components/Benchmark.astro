@@ -1,0 +1,81 @@
+---
+import { Picture } from 'astro:assets';
+import { macbook, models, picture, sets, type BenchmarkRow } from '../data/benchmark';
+
+const rows: BenchmarkRow[] = [...models, ...(macbook ? [macbook] : [])];
+const columns = ['Realism', 'Product fidelity', 'Layout', 'Credits per image', 'Licence', 'When to use'];
+const both = (scores: [string, string]) => scores.join(' / ');
+const cells = (row: BenchmarkRow) => [both(row.realism), both(row.fidelity), both(row.layout), row.credits, row.licence, row.use];
+const small = { widths: [120, 240, 360], sizes: '(min-width: 900px) 9vw, 22vw', formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
+---
+
+<section class="benchmark" id="benchmark" aria-labelledby="benchmark-title">
+  <h2 id="benchmark-title">Model benchmark.</h2>
+  <p class="scope">Four models got the same shop photo, 3D scene and prompt for each product. Pick a product to compare the results.</p>
+
+  {/* Plain radio buttons and CSS, so it works without JavaScript. A browser does not load lazy photos of a hidden set. */}
+  <fieldset class="picker">
+    <legend class="sr">Product</legend>
+    {sets.map((set, i) => (
+      <label><input class="sr" type="radio" name="benchmark" value={set.id} checked={i === 0} />{set.name}</label>
+    ))}
+  </fieldset>
+
+  <div class="sets">
+    {sets.map((set) => (
+      <div class="set" role="group" aria-label={set.name} data-set={set.id}>
+        <div class="given">
+          <figure><Picture src={set.original} alt={`Shop photo given to the models: ${set.name}.`} {...small} /><figcaption>Shop photo</figcaption></figure>
+          <figure><Picture src={picture(`${set.id}-scene`)} alt={`3D scene given to the models: ${set.name}.`} {...small} /><figcaption>3D scene</figcaption></figure>
+        </div>
+        {models.map((model) => (
+          <figure>
+            <Picture
+              src={picture(`${set.id}-${model.id}`)}
+              alt={`${set.name}, made by ${model.name}.`}
+              widths={[240, 360, 540, 720]}
+              sizes="(min-width: 900px) 21vw, 46vw"
+              formats={['avif', 'webp']}
+              loading="lazy"
+            />
+            <figcaption>{model.name}</figcaption>
+          </figure>
+        ))}
+      </div>
+    ))}
+  </div>
+  <p class="small">The FLUX 3 images here are raw, before any lettering repair, so they can differ from the photos higher up the page.</p>
+
+  <div class="reading">
+    <p id="benchmark-scores">
+      Two AI judges scored every image from 1 to 5 without seeing the model names. The table shows the mean of the four
+      products: <strong>GPT first, Gemini second</strong>.
+    </p>
+    <ul>
+      <li>One image per model and product, so these are observations, not statistics.</li>
+      <li>The scores come from AI judges, not from a person.</li>
+      <li>The prompts were refined earlier on FLUX 3, which favours it.</li>
+      <li>The Gemini judge comes from the same vendor as Nano Banana 3.</li>
+      <li>Nano Banana 3 ran at 1024 px, the others at 1440 px. All were compared at 1024 px.</li>
+      <li>The cost of FLUX 3 was measured once. For three products, the costs of Qwen and FLUX.2 are averages of one job with three images.</li>
+    </ul>
+  </div>
+  {/* The roles keep it a table for screen readers when the rows turn into blocks on a phone. */}
+  <table role="table" aria-labelledby="benchmark-title" aria-describedby="benchmark-scores">
+    <thead role="rowgroup">
+      <tr role="row"><th role="columnheader" scope="col">Model</th>{columns.map((name) => <th role="columnheader" scope="col">{name}</th>)}</tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map((row) => (
+        <tr role="row">
+          <th role="rowheader" scope="row">{row.name}</th>
+          {cells(row).map((text, i) => <td role="cell" data-label={columns[i]}>{text}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  import '../scripts/keys';
+</script>

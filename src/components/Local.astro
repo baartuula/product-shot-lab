@@ -1,0 +1,130 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { clipNotes, clips, cloud, mac, measured, pairs, picture, type Clip, type Route } from '../data/local';
+import { ratio } from '../lib/rows';
+
+const rows: [string, keyof Route][] = [['Time per image', 'time'], ['Cost per image', 'cost'], ['Runs on', 'runsOn'], ['Model file', 'model']];
+// The same settings for both sides, so that no difference comes from compression.
+const large = { widths: [480, 720, 960, 1200, 1440], formats: ['avif', 'webp'] as ('avif' | 'webp')[], fallbackFormat: 'jpg' as const, loading: 'lazy' as const };
+// A number and its unit stay in one line.
+const together = (text: string) => text.replace(/(\d) (?=(GB|s)\b)/g, '$1\u00a0');
+const sides = [['cloud', cloud], ['mac', mac]] as const;
+
+const clipRows: [string, keyof Clip][] = [['Time for the clip', 'time'], ['Cost of the clip', 'cost'], ['Model', 'model'], ['Size and length', 'size']];
+const films = await Promise.all(
+  sides.map(async ([side, route]) => {
+    const still = picture(clips[side].poster);
+    return { side, name: route.name, clip: clips[side], still, poster: await getImage({ src: still, format: 'webp' }) };
+  }),
+);
+---
+
+<section class="local" id="local" aria-labelledby="local-title">
+  <h2 id="local-title">Same workflow, cloud or MacBook.</h2>
+  <p class="scope">
+    For photos, the same ComfyUI workflow runs in the cloud and on a MacBook, so the choice is time or cost.
+    For film, I compared two different models, and the results differ in quality.
+  </p>
+
+  <div class="local-grid">
+    {/* Radio buttons and CSS, as in the benchmark. A browser does not load lazy photos of a hidden product. */}
+    <fieldset class="local-picker">
+      <legend class="sr">Product to compare</legend>
+      {pairs.map((p, i) => (
+        <label>
+          <input class="sr" type="radio" name="local" value={p.id} checked={i === 0} aria-label={p.name} />
+          <Picture src={picture(`${p.id}-cloud`)} alt={`Small photo: ${p.name}.`} widths={[120, 240]} sizes="120px" formats={['avif', 'webp']} fallbackFormat="jpg" loading="lazy" />
+          <span>{p.name}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    <div class="local-box">
+      {pairs.map((p) => {
+        const a = Math.min(1, ratio(picture(`${p.id}-cloud`)));
+        return (
+          <div class="local-pair" data-pair={p.id} style={`--a:${a.toFixed(4)}`}>
+            {sides.map(([side, route]) => (
+              <figure class={`local-${side}`}>
+                <Picture
+                  src={picture(`${p.id}-${side}`)}
+                  alt={`${side === 'cloud' ? 'Made in the cloud' : 'Made on a MacBook'}: ${p.shows}.`}
+                  sizes={`(min-width: 900px) min(${Math.ceil(57 * a)}vw, ${Math.ceil(760 * a)}px), ${Math.ceil(100 * a)}vw`}
+                  draggable="false"
+                  {...large}
+                />
+                <figcaption>{route.name}</figcaption>
+              </figure>
+            ))}
+            <div class="local-pull"></div>
+            <label class="sr local-slider" for={`local-${p.id}`}>Compare cloud and MacBook: {p.name}</label>
+            <input class="local-slider" id={`local-${p.id}`} type="range" min="0" max="100" step="2" value="50" aria-valuetext="50% cloud, 50% MacBook" />
+            <span class="local-line" aria-hidden="true"></span>
+            <span class="local-knob" aria-hidden="true">
+              <svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 2 2 8l6 6M18 2l6 6-6 6"></path></svg>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+
+    <div class="local-facts">
+      <table>
+        <thead><tr><td></td><th scope="col">{cloud.name}</th><th scope="col">{mac.name}</th></tr></thead>
+        <tbody>
+          {rows.map(([label, key]) => <tr><th scope="row">{label}</th><td>{together(cloud[key])}</td><td>{together(mac[key])}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <ul class="local-notes small">
+      <li>{measured}</li>
+      <li>Both sides used FLUX 3 Klein with the same scene, prompt and seed. The model files differ ({cloud.model} and {mac.model}), so small differences do not come from the hardware alone.</li>
+      <li>These are raw results. In the gallery the coffee also has a lettering repair and the lamp a repaired charging symbol.</li>
+    </ul>
+  </div>
+
+  <div class="steam">
+    <h3>For film, the choice is quality.</h3>
+    <p class="steam-text">
+      With photos the results are almost the same. With film the quality differs: the larger model in the cloud made
+      clear steam above the mug, the smaller one on the MacBook made almost none. That is why I make the AI clips for
+      product films in the cloud.
+    </p>
+    <div class="steam-grid">
+      {/* Not [data-film]: this pair never starts on its own. See src/scripts/steam.ts. */}
+      <div class="steam-films" data-steam>
+        <div class="steam-pair">
+          {films.map(({ side, name, clip, still, poster }) => (
+            <figure class={`steam-${side}`}>
+              <p class="sr">{side === 'cloud' ? 'Film made in the cloud' : 'Film made on a MacBook'}: {clip.shows}.</p>
+              <video muted playsinline preload="none" width={still.width} height={still.height} poster={poster.src} data-src={clip.src} aria-hidden="true" tabindex="-1"></video>
+              <figcaption>{name}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <noscript>
+          <p class="steam-links">{films.map(({ name, clip }) => <a class="tap" href={clip.src}>Watch the {name} film (MP4)</a>)}</p>
+        </noscript>
+        <button class="button" type="button" hidden><span data-steam-word>Play</span> both films</button>
+        <p class="small" role="status"></p>
+      </div>
+      <div class="steam-facts">
+        <table>
+          <thead><tr><td></td><th scope="col">{cloud.name}</th><th scope="col">{mac.name}</th></tr></thead>
+          <tbody>
+            {clipRows.map(([label, key]) => <tr><th scope="row">{label}</th><td>{together(clips.cloud[key])}</td><td>{together(clips.mac[key])}</td></tr>)}
+          </tbody>
+        </table>
+        <ul class="small">
+          {clipNotes.map((note) => <li>{note}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/keys';
+  import '../scripts/local';
+  import '../scripts/steam';
+</script>

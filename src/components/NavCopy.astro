@@ -1,0 +1,14 @@
+---
+// The words of the header that the edge can cross. The dark copy lies on the shop
+// photo and the white one on the ad shot, cut by the same edge. The real link and
+// the real menu button lie on top with transparent text, so that they are read once.
+interface Props {
+  tone: 'dark' | 'light';
+}
+const { tone } = Astro.props;
+---
+
+<div class={`bar-copy ${tone}`} aria-hidden="true">
+  <span class="logo">Product Shot Lab</span>
+  <span class="menu-word">Menu</span>
+</div>

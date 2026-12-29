@@ -1,0 +1,152 @@
+---
+import { Picture } from 'astro:assets';
+import { musicModel, videoModels, workflows } from '#work';
+import { approval, brief, review, script } from '../data/process';
+import coffeeScene from '../assets/graph/coffee-3d-scene.jpg';
+import pitchersScene from '../assets/graph/pitchers-3d-scene.jpg';
+import before from '../assets/graph/lamp-symbol-before.jpg';
+import after from '../assets/graph/lamp-symbol-after.jpg';
+import sketch from '../assets/graph/motion-1-sketch.jpg';
+import render from '../assets/graph/motion-2-render.jpg';
+import steam from '../assets/graph/motion-3-steam.jpg';
+import Graph from './Graph.astro';
+import Workflow from './Workflow.astro';
+
+const photo = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
+const motion = [
+  { src: sketch, alt: 'First Blender sketch: a plain mug and a clump of beans next to the bag that has just landed.', name: 'First sketch' },
+  { src: render, alt: 'The same moment in the finished film: single beans fly over a stoneware mug.', name: 'Final render' },
+  { src: steam, alt: 'The end of the film: the photo of the bag, the mug and the beans, with steam over the mug.', name: 'Photo with steam' },
+];
+// A graph takes the whole width under its step and the step before it. The two steps then need fixed rows.
+const photoRow = workflows.photo && '--row: 2';
+const videoRow = workflows.video && `--row: ${workflows.photo ? 4 : 3}`;
+// A link needs 44 px for a finger, so it stands under the sentence, not in it.
+const linked = [...videoModels, ...(musicModel ? [musicModel] : [])].filter((tool) => tool.licenceUrl);
+---
+
+<section class="how" id="how-it-works" aria-labelledby="how-title">
+  <div class="how-head">
+    <h2 id="how-title">How it works.</h2>
+    <p>
+      Bartosz builds the workflow together with AI agents, picks the product and the direction, sets the limits for quality
+      and cost, and chooses from the results.
+    </p>
+  </div>
+  <ol class="steps">
+    <li class="step narrow">
+      <h3>Brief</h3>
+      <p>Every job starts with a product, a direction and a spending limit. This is the order for the bottle.</p>
+      <dl class="brief">
+        {brief.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </li>
+
+    <li class="step wide">
+      <h3>Film script</h3>
+      <p>
+        Claude, a language model, writes the film second by second, with camera and light values. This is part of the
+        coffee script, translated from Polish. The finished film is faster: 6 seconds in place of 9, with shorter slow
+        motion and sunlight from the first frame.
+      </p>
+      <table class="script">
+        <thead>
+          <tr><th scope="col">Time</th><th scope="col">On screen</th><th scope="col">Camera</th><th scope="col" class="light">Light</th></tr>
+        </thead>
+        <tbody>
+          {script.map((row) => (
+            <tr>
+              <th scope="row">{row.time}<small>frames {row.frames}</small></th>
+              <td>{row.screen}<small class="light-below">Light: {row.light}</small></td>
+              <td>{row.camera}</td>
+              <td class="light">{row.light}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </li>
+
+    <li class:list={['step', 'narrow', { beside: photoRow }]} style={photoRow}>
+      <h3>3D scene</h3>
+      <p>
+        An agent builds the scene in Blender with a Python script, from the shop photo, anew for every product. The shape
+        of the pitchers came from TRELLIS.2.
+      </p>
+      <div class="scenes">
+        <Picture src={coffeeScene} alt="3D scene for the coffee: a plain bag, a mug and beans on a table." widths={[240, 360, 480]} sizes="(min-width: 1024px) 15vw, 45vw" {...photo} />
+        <Picture src={pitchersScene} alt="3D scene for the pitchers: two pitchers, lemons and a cloth on a table." widths={[240, 360, 480]} sizes="(min-width: 1024px) 15vw, 45vw" {...photo} />
+      </div>
+    </li>
+
+    <li class:list={['step', 'wide', { 'with-graph': photoRow }]} style={photoRow}>
+      <div class="step-main">
+        <h3>Photo</h3>
+        <p>
+          FLUX 3 Klein runs in ComfyUI. The scene gives the layout and the light, the shop photo gives the product. The
+          next product needs a new photo, a new scene and new prompt texts.
+        </p>
+        <Graph />
+      </div>
+      {workflows.photo && <Workflow workflow={workflows.photo} />}
+    </li>
+
+    <li class:list={['step', 'narrow', { beside: videoRow }]} style={videoRow}>
+      <h3>Check</h3>
+      <p>
+        Two models from different families, GPT and Gemini, judge the photo next to the original. A script checks the
+        print, though it still makes mistakes. We check the shape, colours and lettering against the original. {approval}
+      </p>
+      <figure class="review">
+        <blockquote><p>"{review.quote}"</p></blockquote>
+        <figcaption>{review.by}</figcaption>
+      </figure>
+      <div class="symbol">
+        <div><Picture src={before} alt="Charging symbol on the lamp as the model drew it, with a blurred centre." widths={[240, 480, 720]} sizes="(min-width: 1024px) 15vw, 45vw" {...photo} /><p>From the model</p></div>
+        <div><Picture src={after} alt="The same place after the repair, with the symbol from the shop photo." widths={[240, 480, 720]} sizes="(min-width: 1024px) 15vw, 45vw" {...photo} /><p>After the script</p></div>
+      </div>
+    </li>
+
+    <li class:list={['step', 'wide', { 'with-graph': videoRow }]} style={videoRow}>
+      <div class="step-main">
+        <h3>Motion</h3>
+        <p>
+          These films use three approaches. The first two start with a script from a language model and a free Blender sketch.
+          The third starts from the finished photo.
+        </p>
+        <div class="routes">
+          <p>
+            <strong>Lamp.</strong> Animated and rendered in Blender for 0 credits. GPT and Gemini judged it separately. The
+            render got 5/5 and 4/5 for realism, but 3/5 and 2/5 for motion. After that, the moment when the shade hangs in
+            the air was cut shorter.
+          </p>
+          <p>
+            <strong>Coffee, shown below.</strong> Rendered in Blender until the cut to the photo, where a video model adds
+            only the steam. GPT and Gemini gave it 4/5 for realism, but 3/5 and 2/5 for motion. After that, the close-up
+            got shorter. The exaggerated arc of the flying beans was kept.
+          </p>
+          <p>
+            <strong>Pitchers.</strong> The first version, a Blender render, looked artificial and was dropped. Now a video
+            model takes the photo and moves only the lemons and the cloth. A script plays the clip backwards, so it ends on
+            the photo, and puts the pitchers from the photo on top.
+          </p>
+        </div>
+        <div class="motion">
+          {motion.map((shot) => (
+            <div><Picture src={shot.src} alt={shot.alt} widths={[160, 320, 480, 640]} sizes="(min-width: 1024px) 18vw, 30vw" {...photo} /><p>{shot.name}</p></div>
+          ))}
+        </div>
+        <p class="tools">
+          {videoModels.map((tool) => <span>{tool.name} {tool.use}{!tool.licenceUrl && ` (${tool.licence})`}. </span>)}
+          {musicModel && (
+            <span>
+              {musicModel.name} generated the music{!musicModel.licenceUrl && ` (${musicModel.licence})`}. A Python script
+              made the sounds of the objects, and the final chord in the coffee film.
+            </span>
+          )}
+        </p>
+        {linked.map((tool) => <a class="tap" href={tool.licenceUrl}>Licence of {tool.name}: {tool.licence}</a>)}
+      </div>
+      {workflows.video && <Workflow workflow={workflows.video} compact />}
+    </li>
+  </ol>
+</section>
