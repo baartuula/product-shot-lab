@@ -111,7 +111,7 @@ Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na 
 
 Sekcja to `src/components/Local.astro`, suwak `src/scripts/local.ts`, a czasy, koszty i sprzęt są tylko w `src/data/local.ts`. Po nowym pomiarze popraw liczby i zdania `measured` w tym pliku oraz w teście w `tests/static.test.mjs`. Pole `macFilm` czeka na film z MacBooka: dopóki ma wartość `undefined`, na stronie nic o nim nie widać.
 
-Obrazy w `src/assets/local/` to surowe wyniki zapisane tak samo po obu stronach: WebP, jakość 92, 1440x1440. Olejek jest przycięty do 912x1620 od y=400. Tło po bokach olejku to gradient w kolorach brzegów zdjęcia. Bez JavaScriptu oba zdjęcia stoją obok siebie. Test dostępności używa `axe-core` (tylko do testów, nie trafia na stronę).
+Obrazy w `src/assets/local/` to surowe wyniki zapisane tak samo po obu stronach: WebP, jakość 92, 1440x1440. Olejek jest przycięty do 912x1620 od y=400. Olejek stoi na jednym płaskim kolorze. Bez JavaScriptu oba zdjęcia stoją obok siebie. Test dostępności używa `axe-core` (tylko do testów, nie trafia na stronę).
 
 ## Seria 6 produktów
 

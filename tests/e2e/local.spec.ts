@@ -99,6 +99,8 @@ test('the arrow keys choose a product and the focus is visible', async ({ page }
     await expect(section(page).getByRole('radio', { name })).toBeFocused();
     await expect(pair(page, id)).toBeVisible();
     await expect(page.locator('.local-picker label', { hasText: name })).toHaveCSS('outline-style', 'solid');
+    // The frame is drawn inside the label, so it cannot cover the next thumbnail.
+    await expect(page.locator('.local-picker label', { hasText: name })).toHaveCSS('outline-offset', '-3px');
   }
 });
 

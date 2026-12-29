@@ -191,6 +191,7 @@ test('cloud or MacBook: four pairs, numbers only from the data file', () => {
   assert.doesNotMatch(component, /12-13|15 s|M3 Max|int8|bf16|0 credits|4 credits/, 'the numbers live in src/data/local.ts');
   for (const words of ['measured on the eucalyptus oil. They are not a mean', 'first measurement', 'do not come from the hardware alone', 'These are raw results']) assert.ok(text.includes(words), words);
   assert.doesNotMatch(text, /identical|no difference|times faster|times slower/i);
+  assert.match(section.innerHTML, /48(\u00a0|&nbsp;|&#160;)GB/, 'the number and the unit stay together');
   assert.equal(section.querySelectorAll('video').length, 0, 'no film until it is in the data');
 });
 

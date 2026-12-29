@@ -6,6 +6,8 @@ import { ratio } from '../lib/rows';
 const rows: [string, keyof Route][] = [['Time per image', 'time'], ['Cost per image', 'cost'], ['Runs on', 'runsOn'], ['Model file', 'model']];
 // The same settings for both sides, so that no difference comes from compression.
 const large = { widths: [480, 720, 960, 1200, 1440], formats: ['avif', 'webp'] as ('avif' | 'webp')[], fallbackFormat: 'jpg' as const, loading: 'lazy' as const };
+// A number and its unit stay in one line.
+const together = (text: string) => text.replace(/(\d) (?=(GB|s)\b)/g, '$1\u00a0');
 const sides = [['cloud', cloud], ['mac', mac]] as const;
 ---
 
@@ -61,17 +63,17 @@ const sides = [['cloud', cloud], ['mac', mac]] as const;
       <table>
         <thead><tr><td></td><th scope="col">{cloud.name}</th><th scope="col">{mac.name}</th></tr></thead>
         <tbody>
-          {rows.map(([label, key]) => <tr><th scope="row">{label}</th><td>{cloud[key]}</td><td>{mac[key]}</td></tr>)}
+          {rows.map(([label, key]) => <tr><th scope="row">{label}</th><td>{together(cloud[key])}</td><td>{together(mac[key])}</td></tr>)}
         </tbody>
       </table>
-      <ul class="small">
-        <li>{measured.cloud}</li>
-        <li>{measured.mac}</li>
-        <li>Both sides used FLUX 3 Klein with the same scene, prompt and seed: 4102 for the coffee and the pitchers, 4101 for the lamp and the oil.</li>
-        <li>The model files differ ({cloud.model} and {mac.model}), so small differences do not come from the hardware alone.</li>
-        <li>These are raw results. In the gallery the coffee also has a lettering repair and the lamp a repaired charging symbol.</li>
-      </ul>
     </div>
+    <ul class="local-notes small">
+      <li>{measured.cloud}</li>
+      <li>{measured.mac}</li>
+      <li>Both sides used FLUX 3 Klein with the same scene, prompt and seed: 4102 for the coffee and the pitchers, 4101 for the lamp and the oil.</li>
+      <li>The model files differ ({cloud.model} and {mac.model}), so small differences do not come from the hardware alone.</li>
+      <li>These are raw results. In the gallery the coffee also has a lettering repair and the lamp a repaired charging symbol.</li>
+    </ul>
   </div>
   {macFilm && (
     <figure class="local-film">
