@@ -8,31 +8,59 @@ const label = (page: Page, name: string) => page.locator('.picker label', { hasT
 async function shows(page: Page, id: string) {
   for (const [other] of SETS) await expect(page.locator(`[data-set=${other}]`)).toBeVisible({ visible: other === id });
 }
-/** Which sets have at least one loaded photo. */
-const loaded = (page: Page) =>
-  page.locator('.set').evaluateAll((sets) => sets.filter((s) => [...s.querySelectorAll('img')].some((i) => i.currentSrc && i.naturalWidth)).map((s) => (s as HTMLElement).dataset.set));
+async function choose(page: Page, name: string) {
+  if (phone()) await label(page, name).tap();
+  else await label(page, name).click();
+  await expect(page.getByRole('radio', { name })).toBeChecked();
+}
+/** Waits until all six photos of the chosen product are there. */
+const ready = (page: Page, id: string) =>
+  expect.poll(() => page.locator(`[data-set=${id}] img`).evaluateAll((all) => (all as HTMLImageElement[]).filter((i) => i.complete && i.naturalWidth).length)).toBe(6);
 
-test.beforeEach(async ({ page }) => {
+async function open(page: Page) {
   await page.goto('/');
   await page.locator('.picker').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-});
+}
 
-test('a click or a tap changes the product, and its photos load only then', async ({ page }) => {
+// The shop photos are left out: Work, higher up the page, uses the same files, so a hidden one can come from memory.
+test('a click or a tap changes the product, and its photos are downloaded only then', async ({ page }) => {
   const problems = watch(page);
+  const asked = new Set<string>();
+  page.on('request', (request) => asked.add(new URL(request.url()).pathname));
+  await open(page);
+  const files = await page.locator('.set').evaluateAll((sets) =>
+    sets.map((set) => ({
+      id: (set as HTMLElement).dataset.set!,
+      pictures: [...set.querySelectorAll('.given figure:last-child picture, :scope > figure picture')].map((p) => p.innerHTML.match(/\/_astro\/[^\s",)]+/g) ?? []),
+    })),
+  );
+  // How many pictures of each product were asked for: four models and the 3D scene.
+  const downloaded = () => files.map(({ id, pictures }) => [id, pictures.filter((urls) => urls.some((url) => asked.has(url))).length]);
+  expect(files.map(({ pictures }) => pictures.filter((urls) => urls.length).length)).toEqual([5, 5, 5, 5]);
+
   await shows(page, 'oil');
-  await expect.poll(() => loaded(page)).toEqual(['oil']);
   for (const [i, [id, name]] of SETS.entries()) {
-    if (phone()) await label(page, name).tap();
-    else await label(page, name).click();
-    await expect(page.getByRole('radio', { name })).toBeChecked();
+    if (i > 0) await choose(page, name);
     await shows(page, id);
-    await expect.poll(() => loaded(page)).toEqual(SETS.slice(0, i + 1).map(([done]) => done));
-    await page.locator('.benchmark').screenshot({ path: `${OUT}/benchmark-${id}-${test.info().project.name}.png` });
+    await ready(page, id);
+    expect(downloaded(), `after choosing ${name}`).toEqual(SETS.map(([other], n) => [other, n <= i ? 5 : 0]));
   }
+  await choose(page, SETS[0][1]);
+  await shows(page, 'oil');
   expect(problems).toEqual([]);
 });
 
+for (const [id, name] of SETS) {
+  test(`screenshot: ${name}`, async ({ page }) => {
+    await open(page);
+    await choose(page, name);
+    await ready(page, id);
+    await page.locator('.benchmark').screenshot({ path: `${OUT}/benchmark-${id}-${test.info().project.name}.png` });
+  });
+}
+
 test('the arrow keys change the product and the focus is visible', async ({ page }) => {
+  await open(page);
   await page.getByRole('radio', { name: 'Eucalyptus oil' }).focus();
   for (const [id, name] of [...SETS.slice(1), SETS[0]]) {
     await page.keyboard.press('ArrowRight');
@@ -54,6 +82,7 @@ test('it works without JavaScript', async ({ browser, baseURL }) => {
 });
 
 test('layout of the photos and the table', async ({ page }) => {
+  await open(page);
   for (const width of phone() ? [320, 390, 768] : [900, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     const at = await page.locator('.benchmark').evaluate((section) => {
