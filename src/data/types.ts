@@ -32,16 +32,23 @@ export interface Product {
   job: { credits: string; seconds: string; reviews: string };
 }
 
-/** The real workflow, shown in step 4. */
+export interface NamedShot extends Shot {
+  /** Two or three words, shown under a close-up. */
+  name: string;
+}
+
+/** A real ComfyUI graph: a screenshot that opens at full size, and the file to download. */
 export interface Workflow {
-  /** Cleaned screenshots of the graph, at least 2688 px wide. */
-  shots: Shot[];
+  title: string;
+  /** What the graph made and what it did not, in short sentences. */
+  note: string;
+  main: NamedShot;
+  /** Up to three close-ups in one row. */
+  details?: NamedShot[];
   /** Address of the cleaned file. Import it with `?url&no-inline`. */
   file: string;
   /** Name of the downloaded file. */
   fileName: string;
-  /** What the graph is and what it made, in one or two sentences. */
-  note: string;
 }
 
 /** A model or tool used to make the films. It also shows up in the licence list. */

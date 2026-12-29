@@ -1,56 +1,45 @@
 ---
-import { getImage, Picture } from 'astro:assets';
 import type { Workflow } from '../data/types';
 import { ratio } from '../lib/rows';
+import Enlarge from './Enlarge.astro';
 
 interface Props {
   workflow: Workflow;
+  /** A smaller picture with the text beside it. */
+  compact?: boolean;
 }
-const { workflow } = Astro.props;
-const shots = await Promise.all(
-  workflow.shots.map(async (shot) => ({ ...shot, full: await getImage({ src: shot.src, format: 'webp', quality: 90 }) })),
-);
-/** Height of the picture on a phone, where it slides sideways. */
-const PHONE = 420;
+const { workflow, compact = false } = Astro.props;
+const { main, details = [] } = workflow;
+/** Height of the main picture on a phone, where it slides sideways. */
+const phone = compact ? 300 : 420;
+const wide = compact ? '(min-width: 1180px) 61vw, (min-width: 900px) 94vw' : '(min-width: 900px) 94vw';
 ---
 
-<div class="workflow" data-workflow>
-  <h4>The workflow in ComfyUI</h4>
-  <p>{workflow.note}</p>
-  {
-    shots.map(({ src, alt, full }) => (
-      <div class="workflow-shot">
-        <div class="slide" style={`--phone:${PHONE}px`}>
-          {/* Without JavaScript the link simply opens the picture. */}
-          <a href={full.src} data-enlarge>
-            <span class="sr">Enlarge: </span>
-            <Picture
-              src={src}
-              alt={alt}
-              widths={[900, 1344, 1800, 2688].filter((w) => w < src.width).concat(src.width)}
-              sizes={`(min-width: 900px) 94vw, ${Math.ceil(PHONE * ratio(src))}px`}
-              formats={['avif', 'webp']}
-              loading="lazy"
-            />
-          </a>
-        </div>
-        <dialog class="full" aria-label="The workflow at full size">
-          <form method="dialog">
-            <button class="button">Close</button>
-          </form>
-          <div class="full-area" role="region" aria-label="Picture, scrolls in every direction" tabindex="0">
-            <img src={full.src} alt={alt} width={src.width} height={src.height} loading="lazy" />
+<div class:list={['workflow', { compact }]} data-workflow>
+  <div class="workflow-text">
+    <h4>{workflow.title}</h4>
+    <p>{workflow.note}</p>
+  </div>
+  <div class="workflow-shots">
+    <div class="slide" style={`--phone:${phone}px`}>
+      <Enlarge shot={main} widths={[720, 1080, 1440, 2160, 2880]} sizes={`${wide}, ${Math.ceil(phone * ratio(main.src))}px`} />
+    </div>
+    {details.length > 0 && (
+      <div class="details">
+        {details.map((shot) => (
+          <div>
+            <Enlarge shot={shot} widths={[240, 480, 900, 1350]} sizes="31vw" />
+            <p>{shot.name}</p>
           </div>
-        </dialog>
+        ))}
       </div>
-    ))
-  }
+    )}
+  </div>
   <div class="workflow-foot">
-    <a class="button" href={workflow.file} download={workflow.fileName}>Download the workflow (JSON)</a>
-    <p>Select the picture to enlarge it.<span class="slide-hint"> Slide it sideways to see the rest.</span></p>
+    <a class="button" href={workflow.file} download={workflow.fileName}>Download this graph (JSON)</a>
+    <p>
+      The file has no photos in it, so you pick your own after opening it. Select a picture here to enlarge
+      it.<span class="slide-hint"> Slide the big one sideways to see the rest.</span>
+    </p>
   </div>
 </div>
-
-<script>
-  import '../scripts/workflow';
-</script>

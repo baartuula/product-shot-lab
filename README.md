@@ -27,7 +27,7 @@ Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1
 
 - `hero-1440.png`, `hero-390.png`: pierwszy ekran,
 - `strona-1440.png`, `strona-390.png`: cała strona,
-- `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i grafiką testową w miejscu workflow,
+- `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
 - `wynik.json` oraz `szczegoly/` ze śladami nieudanych testów.
 
 Dane próbne są w `tests/fixtures/` i trafiają tylko do `dist-probne/`.
@@ -84,26 +84,18 @@ Bez pola `film` na stronie nic o filmie nie widać, a samo zdjęcie dostaje szer
 
 Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`, z linkiem do licencji w `licenceUrl`. Gdy ma wartość `undefined`, strona nic o muzyce nie mówi. Drogi powstania filmów opisuje krok "Motion" w `src/components/HowItWorks.astro`.
 
-## Prawdziwy workflow z ComfyUI
+## Prawdziwe grafy z ComfyUI
 
-Miejsce jest pod krokiem "4. Photo" na całą szerokość strony. Dopóki `workflow` w `src/data/work.ts` ma wartość `undefined`, na stronie nic o nim nie widać. Bierz tylko oczyszczone pliki z `portfolio/graf/strona/`, nie z `portfolio/graf/`. Zrzut powinien mieć co najmniej 2688 px szerokości, żeby był ostry na ekranach Retina.
+Oba są w `workflows` w `src/data/work.ts`, a pliki w `src/assets/workflow/`:
 
-1. Włóż zrzuty i JSON do `src/assets/workflow/`.
-2. W `src/data/work.ts` dodaj importy i wpis:
+- `photo`, krok "4. Photo": graf zdjęcia lampki, trzy zbliżenia i `product-photo-flux3.json`,
+- `video`, krok "6. Motion": graf pary z filmu kawy i `coffee-steam-wan22.json`.
 
-```ts
-import workflowShot from '../assets/workflow/graph.png';
-import workflowFile from '../assets/workflow/workflow.json?url&no-inline';
+Zrzuty i JSON-y to kopie bez zmian z `portfolio/graf/strona/`. Tylko ten folder jest oczyszczony, więc nie bierz plików z `portfolio/graf/`. Bez wpisu na stronie nic o grafie nie widać.
 
-export const workflow: Workflow | undefined = {
-  shots: [{ src: workflowShot, alt: 'What the screenshot shows, in one sentence.' }],
-  file: workflowFile,
-  fileName: 'product-shot-workflow.json',
-  note: 'What this graph is and what it made.',
-};
-```
+Ten graf nie zrobił wszystkich zdjęć i podpis ma to mówić: lampka i dzbanki mają ten sam układ, kawa i butelka powstały w mniejszym grafie. Lekkie pliki ładują się leniwie, a pełny rozmiar dopiero po otwarciu powiększenia.
 
-Test szuka w JSON-ie ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zabezpieczenie, nie zamiast czyszczenia.
+Test porównuje JSON-y z oryginałami, liczy węzły i szuka ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zabezpieczenie, nie zamiast czyszczenia.
 
 ## Kto zatwierdził wyniki
 
@@ -140,6 +132,8 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Dzbanki: 7.58 kredytu, 27.7 s, 8 rzędów wzoru | `portfolio/dzbanki/raport.md`, oceny `proba/oceny-dzbanki/` |
 | Lampka: 8.81 kredytu, 32.2 s | `portfolio/lampka/raport.md`, oceny ujęcia sprzed poprawki znaku `proba/oceny-lampka/` |
 | 16 kroków, 2 ujęcia w zadaniu | te same raporty |
+| Graf lampki 30 węzłów, dzbanki w tym samym układzie, kawa i butelka w mniejszym grafie (14 węzłów); ziarna 4101 i 4102, kwadrat 1440 px | `portfolio/graf/strona/README.md`, `product-photo-flux3.json` |
+| Graf pary 18 węzłów, złożenie i ruch kamery w skrypcie | `portfolio/graf/strona/README.md`, `coffee-steam-wan22.json` |
 | Kawa, wersja 6: 7 zdjęć, 20.84 kredytu (10.66 + 10.18) | `proba/v6/raport.md`, `proba/v6/raport-scenaB.md` |
 | Kawa, wersja 8: 3 zdjęcia, 4.10 | `proba/v8-qwen/raport-qwen.md` |
 | Kawa, wersja 9: 3 zdjęcia, 13.04 | `proba/v9/raport.md` |

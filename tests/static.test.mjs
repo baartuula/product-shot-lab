@@ -89,23 +89,37 @@ test('films, music and new products show up only when they are in the data', () 
   }
 });
 
-test('the ComfyUI workflow shows up only when it is in the data', () => {
-  const none = /workflow: Workflow \| undefined = undefined;/.test(readFileSync('src/data/work.ts', 'utf8'));
-  const jsons = files('dist').filter((f) => f.endsWith('.json'));
-  assert.equal(pages.dist.querySelectorAll('[data-workflow]').length, none ? 0 : 1);
-  if (none) {
-    assert.deepEqual(jsons, []);
-    assert.equal(pages.dist.querySelectorAll('dialog, [download]').length, 0);
+test('the ComfyUI graphs come with the cleaned files, unchanged', () => {
+  const steps = pages.dist.querySelectorAll('.step');
+  const graphs = [[steps[3], 'product-photo-flux3.json', 30, 4], [steps[5], 'coffee-steam-wan22.json', 18, 1]];
+  assert.equal(pages.dist.querySelectorAll('[data-workflow]').length, graphs.length);
+  assert.equal(files('dist').filter((f) => f.endsWith('.json')).length, graphs.length);
+  for (const [step, name, nodes, pictures] of graphs) {
+    const box = step.querySelector('[data-workflow]');
+    const link = box.querySelector('a[download]');
+    assert.equal(link.getAttribute('download'), name);
+    const json = readFileSync(`dist${link.getAttribute('href')}`, 'utf8');
+    assert.equal(json, readFileSync(`src/assets/workflow/${name}`, 'utf8'));
+    assert.doesNotMatch(json, /\/home|\/Users|api_?key|[\w.]+@[\w-]+\.\w+|emagine|klarvia/i, `${name}: use the cleaned file`);
+    assert.equal(JSON.parse(json).nodes.length, nodes);
+    assert.match(box.querySelector('.workflow-text').text, new RegExp(`This graph with ${nodes} nodes`));
+    const links = box.querySelectorAll('a[data-enlarge]');
+    assert.equal(links.length, pictures);
+    for (const a of links) {
+      const dialog = a.nextElementSibling;
+      assert.equal(a.getAttribute('href'), dialog.querySelector('img').getAttribute('src'));
+      assert.equal(dialog.querySelector('img').getAttribute('loading'), 'lazy');
+      assert.equal(dialog.getAttribute('open'), undefined);
+    }
   }
-  for (const f of jsons) {
-    const json = readFileSync(`dist/${f}`, 'utf8');
-    JSON.parse(json);
-    assert.doesNotMatch(json, /\/home\/|\/Users\/|api_?key|[\w.]+@[\w-]+\.\w+|emagine|klarvia/i, `${f}: use the cleaned file`);
-  }
-  const box = pages['dist-probne'].querySelector('.photo-step [data-workflow]');
-  assert.match(box.querySelector('a[download]').getAttribute('href'), /\.json$/);
-  assert.equal(box.querySelector('a[data-enlarge]').getAttribute('href'), box.querySelector('dialog img').getAttribute('src'));
-  assert.equal(box.querySelector('dialog').getAttribute('open'), undefined);
+  const labels = pages.dist.querySelectorAll('dialog').map((d) => d.getAttribute('aria-label'));
+  assert.equal(new Set(labels).size, labels.length);
+});
+
+test('without a graph in the data nothing stands in its place', () => {
+  const steps = pages['dist-probne'].querySelectorAll('.step');
+  assert.ok(steps[3].querySelector('[data-workflow]'));
+  assert.equal(steps[5].querySelectorAll('[data-workflow], dialog, [download]').length, 0);
 });
 
 test('the notes under the films say what is a render and what a model added', () => {
@@ -124,7 +138,8 @@ test('films are light, start before they are fully loaded, and have sound', () =
 });
 
 test('no sample data in dist', () => {
-  assert.doesNotMatch(read('dist'), /sample/i);
+  // The whole word: the graphs have samplers.
+  assert.doesNotMatch(read('dist'), /\bsamples?\b/i);
   assert.deepEqual(files('dist').filter((f) => /sample/i.test(f)), []);
 });
 

@@ -689,7 +689,7 @@ section {
 .step h3::before {
   content: counter(step) '. ';
 }
-.step > p {
+.step > p, .step-main > p {
   max-width: 40em;
   margin: 8px 0 22px;
   font-size: 17px;
@@ -779,7 +779,7 @@ th small {
   margin-bottom: 22px;
   font-size: 17px;
 }
-.step > .tap {
+.step-main > .tap {
   margin-top: 4px;
   font-size: 15px;
   color: var(--muted);
@@ -887,9 +887,14 @@ th small {
   text-align: center;
 }
 
-/* The real workflow takes the whole width, under steps 3 and 4. */
+/* A real graph takes the whole width, under its step and the one before it. */
 .workflow {
+  display: grid;
+  gap: 22px;
   margin-top: 48px;
+}
+.workflow > * {
+  min-width: 0;
 }
 .workflow h4 {
   margin: 0;
@@ -897,26 +902,32 @@ th small {
   font-weight: 680;
   line-height: 1.2;
 }
-.workflow > p {
-  max-width: 40em;
-  margin: 8px 0 22px;
+.workflow-text p {
+  max-width: 52em;
+  margin-top: 8px;
   font-size: 17px;
 }
-.workflow-shot + .workflow-shot {
-  margin-top: 24px;
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 }
-.slide {
-  border: 1px solid var(--line);
+.details p {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--muted);
 }
-.slide a {
+.workflow-shots a {
   display: block;
   cursor: zoom-in;
 }
-.slide a:focus-visible {
+.workflow-shots a:focus-visible {
   outline-offset: -3px;
   box-shadow: none;
 }
-.slide img {
+.workflow-shots a img {
   width: 100%;
 }
 .workflow-foot {
@@ -924,9 +935,10 @@ th small {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
-  margin-top: 20px;
 }
 .workflow-foot p {
+  flex: 1 1 16em;
+  max-width: 40em;
   font-size: 15px;
   color: var(--muted);
 }
@@ -973,23 +985,37 @@ html:has(.full[open]) {
   overflow: hidden;
 }
 @media (min-width: 1180px) {
-  .scene-step {
+  .beside {
     position: relative;
     z-index: 1;
-    grid-area: 2 / 1 / auto / span 4;
+    grid-area: var(--row) / 1 / auto / span 4;
   }
-  .photo-step.wide {
+  /* Two rows of the list: the step itself, then the graph. The first one is as high as the higher of the two steps. */
+  .with-graph.wide {
     display: grid;
-    grid-area: 2 / 1 / auto / -1;
-    grid-template-columns: subgrid;
-    align-content: start;
+    grid-area: var(--row) / 1 / span 2 / -1;
+    grid-template: subgrid / subgrid;
+    row-gap: 40px;
   }
-  .photo-step > * {
-    grid-column: 5 / -1;
+  .step-main {
     min-width: 0;
   }
-  .photo-step > .workflow {
+  .with-graph > .step-main {
+    grid-column: 5 / -1;
+  }
+  .with-graph > .workflow {
     grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .compact {
+    grid-template: auto 1fr / minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 56px;
+  }
+  .compact .workflow-shots {
+    grid-area: 1 / 2 / span 2 / 3;
+  }
+  .compact .workflow-foot {
+    align-content: start;
   }
 }
 @media (max-width: 899px) {
@@ -1003,10 +1029,14 @@ html:has(.full[open]) {
     width: max-content;
     min-width: 100%;
   }
-  .slide img {
+  .slide a img {
     width: auto;
     max-width: none;
     height: var(--phone);
+  }
+  .details {
+    gap: 8px;
+    margin-top: 8px;
   }
   .slide-hint {
     display: inline;
@@ -1262,7 +1292,7 @@ html:has(.full[open]) {
   .steps {
     gap: 40px;
   }
-  .step > p {
+  .step > p, .step-main > p {
     margin-bottom: 16px;
   }
   .script .light, .script tbody tr:nth-child(3) {

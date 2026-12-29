@@ -18,6 +18,13 @@ import lampRejected from '../assets/work/lamp-rejected.jpg';
 import pitchersAd from '../assets/work/pitchers-ad.jpg';
 import pitchersOriginal from '../assets/work/pitchers-original.jpg';
 import pitchersRejected from '../assets/work/pitchers-rejected.jpg';
+import photoGraph from '../assets/workflow/photo-graph.png';
+import photoInputs from '../assets/workflow/photo-models-inputs.png';
+import photoPrompts from '../assets/workflow/photo-prompts.png';
+import photoSampling from '../assets/workflow/photo-sampling.png';
+import photoFile from '../assets/workflow/product-photo-flux3.json?url&no-inline';
+import videoGraph from '../assets/workflow/video-graph.png';
+import videoFile from '../assets/workflow/coffee-steam-wan22.json?url&no-inline';
 
 // Every number here comes from a report. The list of sources is in README.md.
 export const products: Product[] = [
@@ -115,5 +122,33 @@ export const musicModel: FilmTool | undefined = {
   licenceUrl: 'https://github.com/ace-step/ACE-Step-1.5/blob/main/LICENSE',
 };
 
-/** The real ComfyUI workflow. While it is undefined, the page shows nothing about it. How to add it: README.md. */
-export const workflow: Workflow | undefined = undefined;
+/** Real ComfyUI graphs: `photo` in step 4, `video` in step 6. Without an entry the page shows nothing in its place. */
+export const workflows: { photo?: Workflow; video?: Workflow } = {
+  photo: {
+    title: 'The lamp graph in ComfyUI',
+    note: 'This graph with 30 nodes made the lamp photo. The pitchers used the same layout with other prompt texts. The coffee and the bottle came from an earlier, smaller graph with 14 nodes. A script outside ComfyUI restored the charging symbol on the lamp. The layout and the node titles were tidied up for the screenshot.',
+    main: {
+      name: 'the lamp graph',
+      src: photoGraph,
+      alt: 'Screenshot of the ComfyUI graph for the lamp photo, with groups for the inputs, the product mask, the model, the sampling and the output.',
+    },
+    details: [
+      { name: 'Two input images', src: photoInputs, alt: 'Close-up: the shop photo of the lamp and the Blender render, each padded to a square of 1440 pixels.' },
+      { name: 'Prompt texts', src: photoPrompts, alt: 'Close-up: four prompt texts, two fixed and two edited per product, joined into one.' },
+      { name: 'Sampling', src: photoSampling, alt: 'Close-up: two samplers with 16 steps each and seeds 4101 and 4102.' },
+    ],
+    file: photoFile,
+    fileName: 'product-photo-flux3.json',
+  },
+  video: {
+    title: 'The steam graph in ComfyUI',
+    note: 'This graph with 18 nodes made only the steam in the coffee film. A script outside ComfyUI put the steam into the photo and moved the camera. The layout and the node titles were tidied up for the screenshot.',
+    main: {
+      name: 'the steam graph',
+      src: videoGraph,
+      alt: 'Screenshot of the ComfyUI graph for the steam, with groups for the Wan 2.2 model, the inputs, the sampling and the output.',
+    },
+    file: videoFile,
+    fileName: 'coffee-steam-wan22.json',
+  },
+};

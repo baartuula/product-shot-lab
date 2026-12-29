@@ -1,6 +1,6 @@
-// Opens the picture of the workflow at full size. The browser handles Escape and keeps the focus inside.
+// Opens a picture at full size. The browser handles Escape and keeps the focus inside.
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-enlarge]')) {
-  const dialog = link.closest('.workflow-shot')!.querySelector('dialog')!;
+  const dialog = link.nextElementSibling as HTMLDialogElement;
   link.addEventListener('click', (event) => {
     // A click that asks for a new tab or window still gets one.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
