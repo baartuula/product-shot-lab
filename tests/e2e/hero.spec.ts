@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { edge, introDone } from './helpers';
+import { edge, introDone, TEST_DATA } from './helpers';
 
 const phone = () => test.info().project.name === '390';
 
@@ -113,7 +113,7 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.handle')).toBeHidden();
     await expect(page.locator('.ad')).toBeVisible();
     expect(await page.locator('.hero-in').getAttribute('style')).toBeNull();
-    await page.goto('http://127.0.0.1:4322/');
+    await page.goto(TEST_DATA);
     await expect(page.locator('.film-buttons').first()).toBeHidden();
     await expect(page.getByRole('img', { name: 'Sample film one.' })).toBeVisible();
   });

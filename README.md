@@ -23,7 +23,7 @@ Jedno polecenie, w folderze repozytorium:
 npm ci && WYNIKI="$PWD/wyniki" npm run test:e2e
 ```
 
-Samo pobiera Chromium, buduje obie wersje strony, włącza je na portach 4321 i 4322 i testuje przy 1440 i 390 px. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
+Samo pobiera Chromium, buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
 
 - `hero-1440.png`, `hero-390.png`: pierwszy ekran,
 - `strona-1440.png`, `strona-390.png`: cała strona,

@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
+import { PORTS, url } from '../ports';
 
-export const TEST_DATA = 'http://127.0.0.1:4322/';
+export const TEST_DATA = url(PORTS.testData);
 export const OUT = process.env.WYNIKI ?? 'wyniki';
 
 /** Collects console errors and failed requests from now on. */
