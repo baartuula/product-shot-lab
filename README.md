@@ -23,7 +23,7 @@ Przeglądarki do testów (Chromium i WebKit) pobiera osobne polecenie `npm run t
 npm ci && WYNIKI="$PWD/wyniki" npm run test:e2e
 ```
 
-Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. W WebKit idą tylko testy filmów (`tests/e2e/films.spec.ts`). Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
+Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1440 i 390 px. W WebKit idą tylko testy filmów (`tests/e2e/films.spec.ts`). Na Macu nie ma WebKita, więc testy puszczamy tam w samym Chromium: `npm run test:e2e -- --project=1440 --project=390`. Gdy port jest zajęty, testy kończą się błędem. Inną parę portów ustawia `PORT_BASE`, np. `PORT_BASE=48000` daje 48000 i 48001. W folderze `WYNIKI` (domyślnie `wyniki/`) zostają:
 
 - `hero-1440.png`, `hero-390.png`: pierwszy ekran,
 - `strona-1440.png`, `strona-390.png`: cała strona,
@@ -80,7 +80,7 @@ import coffeePoster from '../assets/films/coffee.jpg';
 
 Koszt filmu dopisz do `filmCosts` w `src/data/numbers.ts`. Strona sama policzy sumę i liczbę filmów; test w `tests/static.test.mjs` pilnuje tego zdania, więc popraw je tam.
 
-Bez pola `film` na stronie nic o filmie nie widać, a samo zdjęcie dostaje szeroki rząd z tekstem obok. Produkt z filmem ma własny rząd. Przy pionowym zdjęciu tekst stoi od 1200 px obok, a nie pod spodem, żeby rząd nie był wyższy od innych. Film startuje wyciszony, gdy jest w kadrze. Gra najwyżej jeden naraz. Plakat to natywny `poster` w `<video>`: jest jeden element, który nie zmienia miejsca, rozmiaru ani widoczności, bo Safari na Macu narysowało film pół kadru obok plakatu z osobnej warstwy. Stan: poprawione, niepotwierdzone w prawdziwym Safari. Testy mierzą tylko położenie, więc samego błędu rysowania nie wykryją.
+Bez pola `film` na stronie nic o filmie nie widać, a samo zdjęcie dostaje szeroki rząd z tekstem obok. Produkt z filmem ma własny rząd. Przy pionowym zdjęciu tekst stoi od 1200 px obok, a nie pod spodem, żeby rząd nie był wyższy od innych. Film startuje wyciszony, gdy jest w kadrze. Gra najwyżej jeden naraz. Plakat to natywny `poster` w `<video>`: jest jeden element, który nie zmienia miejsca, rozmiaru ani widoczności, bo Safari na Macu narysowało film pół kadru obok plakatu z osobnej warstwy. Stan: poprawione, sprawdzone tylko w Chromium, w prawdziwym Safari niepotwierdzone. Testy mierzą tylko położenie, więc samego błędu rysowania nie wykryją.
 
 Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`, z linkiem do licencji w `licenceUrl`. Gdy ma wartość `undefined`, strona nic o muzyce nie mówi. Drogi powstania filmów opisuje krok "Motion" w `src/components/HowItWorks.astro`.
 
@@ -107,7 +107,7 @@ Test szuka w JSON-ie ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zab
 
 ## Kto zatwierdził wyniki
 
-Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Gdy Bartosz sam przyjmie lampkę lub filmy, zmień tylko to zdanie. Test pilnuje, że stoi na stronie raz.
+Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i trzy filmy. Nowy film (np. dzbanków) wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
 
 ## O Bartoszu i kontakt
 

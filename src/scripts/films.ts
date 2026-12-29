@@ -22,7 +22,7 @@ const players: Player[] = [...document.querySelectorAll<HTMLElement>('[data-film
 let picked: Player | null = null;
 
 function load({ video }: Player) {
-  if (!video.src) video.src = video.dataset.src!;
+  if (!video.hasAttribute('src')) video.src = video.dataset.src!;
 }
 
 function label({ box, video }: Player) {
@@ -34,13 +34,17 @@ function label({ box, video }: Player) {
 function stop(player: Player) {
   player.video.pause();
   player.video.muted = true;
+  label(player); // the events may never come: load() in rewind() cancels them
 }
 
 /** Back to the poster, so that a film never waits on a random frame. A film paused by the visitor keeps its frame. */
 function rewind(player: Player) {
   if (player.held || !player.started) return;
   player.started = false;
-  player.video.load(); // the only way to get the native poster back
+  // The same state as before the first start: the native poster, and nothing to download.
+  // With src still there, load() would fetch data in spite of preload="none".
+  player.video.removeAttribute('src');
+  player.video.load();
 }
 
 function refresh() {
@@ -59,6 +63,7 @@ function refresh() {
   load(active);
   active.started = true;
   active.video.play().catch(() => label(active));
+  label(active);
 }
 
 for (const player of players) {

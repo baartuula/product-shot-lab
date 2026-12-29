@@ -1,21 +1,30 @@
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { introDone, TEST_DATA, watch } from './helpers';
 
 const film = (page: Page, n: number) => page.locator('[data-film]').nth(n);
 const show = (page: Page, n: number) =>
   film(page, n).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+/** What every film does and what its two buttons say about it. */
 const state = (page: Page) =>
-  page.locator('[data-film] video').evaluateAll((all) => (all as HTMLVideoElement[]).map((v) => ({ plays: !v.paused, sound: !v.muted })));
+  page.locator('[data-film]').evaluateAll((all) =>
+    all.map((el) => {
+      const v = el.querySelector('video')!;
+      const text = (selector: string) => el.querySelector(selector)!.textContent;
+      const pressed = el.querySelector('[data-sound]')!.getAttribute('aria-pressed');
+      return { plays: !v.paused, sound: !v.muted, buttons: `${text('[data-play-word]')}, ${text('[data-sound-word]')}, ${pressed}` };
+    }),
+  );
 
 const canPlay = (page: Page) =>
   page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') !== '');
-/** Nothing is loaded and nothing has played since, so the browser shows the native poster. */
+/** The same state as before the first start: no file, no data, nothing played. The browser then shows the native poster. */
 const poster = (page: Page, n: number) =>
-  film(page, n).locator('video').evaluate((v: HTMLVideoElement) => v.poster !== '' && v.paused && v.readyState === 0 && v.currentTime === 0 && !v.played.length);
+  film(page, n).locator('video').evaluate((v: HTMLVideoElement) => v.poster !== '' && !v.hasAttribute('src') && v.paused && v.readyState === 0 && v.currentTime === 0 && !v.played.length);
 
-const OFF = { plays: false, sound: false };
-const MUTED = { plays: true, sound: false };
-const LOUD = { plays: true, sound: true };
+const OFF = { plays: false, sound: false, buttons: 'Play, off, false' };
+const MUTED = { plays: true, sound: false, buttons: 'Pause, off, false' };
+const LOUD = { plays: true, sound: true, buttons: 'Pause, on, true' };
 /** The state of all films when only film `n` is on. */
 const only = (n: number, on: typeof OFF, count = 4) => Array.from({ length: count }, (_, i) => (i === n ? on : OFF));
 const none = only(-1, OFF);
@@ -147,6 +156,32 @@ test('real films: nothing downloads before scrolling, then only near the screen,
   else if (plays) expect([...asked].sort()).toEqual([...films].sort());
 });
 
+test('coming back to a film does not download it again', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium tells how many bytes came from the network');
+  const cdp = await page.context().newCDPSession(page);
+  const ours = new Set<string>();
+  let bytes = 0;
+  cdp.on('Network.requestWillBeSent', (e) => e.request.url.includes('sample-1') && e.request.url.endsWith('.mp4') && ours.add(e.requestId));
+  cdp.on('Network.loadingFinished', (e) => ours.has(e.requestId) && (bytes += e.encodedDataLength));
+  await cdp.send('Network.enable');
+  await page.goto(TEST_DATA);
+  const video = film(page, 0).locator('video');
+  const whole = () => video.evaluate((v: HTMLVideoElement) => v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) > v.duration - 0.2);
+  await show(page, 0);
+  await expect.poll(whole).toBe(true);
+  await expect.poll(() => bytes, 'the first download is measured').toBeGreaterThan(100_000);
+  const first = bytes;
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#numbers').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    await expect.poll(() => poster(page, 0)).toBe(true);
+    await show(page, 0);
+    await expect.poll(whole).toBe(true);
+    await page.waitForTimeout(300);
+  }
+  // Asking whether the file has changed costs a few hundred bytes.
+  expect(bytes - first).toBeLessThan(first / 10);
+});
+
 test.describe('reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
   test('the poster stays until someone presses Play', async ({ page }) => {
@@ -158,6 +193,31 @@ test.describe('reduced motion', () => {
     expect(await poster(page, 0)).toBe(true);
     await page.getByRole('button', { name: 'Play the Ground coffee film' }).click();
     await expect.poll(() => state(page)).toEqual(only(0, MUTED));
+  });
+
+  // Here a film can stand in view without playing, so its whole frame can be compared, buttons included.
+  test('after coming back the frame looks the same as before the start', async ({ page }) => {
+    await page.goto(TEST_DATA);
+    await page.waitForLoadState('networkidle');
+    const look = async () => {
+      await show(page, 0);
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      return sharp(await film(page, 0).screenshot()).removeAlpha().raw().toBuffer();
+    };
+    const apart = (a: Buffer, b: Buffer) => {
+      expect(a.length).toBe(b.length);
+      return a.reduce((sum, v, i) => sum + Math.abs(v - b[i]!), 0) / a.length;
+    };
+    const before = await look();
+    await page.getByRole('button', { name: 'Play the Ground coffee film' }).click();
+    const time = () => film(page, 0).locator('video').evaluate((v: HTMLVideoElement) => v.currentTime);
+    await expect.poll(time).toBeGreaterThan(0.5);
+    expect(apart(before, await look()), 'a playing film looks different').toBeGreaterThan(4);
+    await page.locator('#numbers').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    await expect.poll(() => poster(page, 0)).toBe(true);
+    await expect.poll(async () => apart(before, await look()), 'the poster and both buttons are back').toBeLessThan(0.5);
+    expect(await state(page)).toEqual(none);
   });
 });
 
