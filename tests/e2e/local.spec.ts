@@ -131,6 +131,24 @@ test('both photos cover each other, nothing sticks out', async ({ page }) => {
   }
 });
 
+test('the notes stand under the table only where they fit beside the photo', async ({ page }) => {
+  test.skip(phone(), 'wide screens only');
+  await open(page);
+  for (const width of [900, 1024, 1359, 1360, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [box, facts, notes] = await Promise.all(['.local-box', '.local-facts', '.local-notes'].map(async (s) => (await page.locator(s).boundingBox())!));
+    expect(notes!.y, `${width}: after the table`).toBeGreaterThanOrEqual(facts!.y + facts!.height);
+    if (width >= 1360) {
+      expect(notes!.x, `${width}: beside the photo`).toBeGreaterThan(box!.x + box!.width);
+      const end = await page.locator('.local-notes li').last().evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+      const photo = await page.locator('.local-box').evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+      expect(end, `${width}: not below the photo`).toBeLessThanOrEqual(photo);
+    } else {
+      expect(notes!.y, `${width}: below the photo`).toBeGreaterThanOrEqual(box!.y + box!.height);
+    }
+  }
+});
+
 test('without JavaScript both photos stand side by side', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
