@@ -180,6 +180,7 @@ test('series: six products as in report.csv, the planter as a failure', () => {
   assert.match(flat(cards[2]), /pictograms are still slightly simplified/);
 
   for (const words of [
+    'records its cost. Before that, each product needs one short entry with its size and description, and a script builds its 3D scene in Blender.',
     'An AI assistant judged what is usable, not Bartosz.',
     'The series cost 27.35 credits and the second shot of the planter 4.13, together 31.48. The print repair cost 0 credits. One job took 20-39 s.',
     'edited shop photos of these six products, not on pictures from the model. It passed 3 of 62 bad ones. It rejected none of the 36 good ones, but sent 16 of them to a person.',
