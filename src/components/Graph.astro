@@ -1,0 +1,40 @@
+---
+import { Picture } from 'astro:assets';
+import shop from '../assets/work/lamp-original.jpg';
+import scene from '../assets/graph/lamp-3d-scene.jpg';
+import result from '../assets/work/lamp-ad.jpg';
+
+const small = { widths: [160, 320], sizes: '160px', formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
+---
+
+<div class="graph">
+  <div class="inputs">
+    <Picture src={shop} alt="Input 1: the shop photo of the lamp." {...small} pictureAttributes={{ class: 'tile shop-tile' }} />
+    <Picture src={scene} alt="Input 2: the 3D scene with the lamp on a table." {...small} pictureAttributes={{ class: 'tile' }} />
+    <p class="tile prompt">Take the product from image 1. Take only the layout from image 2.</p>
+  </div>
+  <svg class="wires across" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 50C60 50 40 150 100 150"></path>
+    <path d="M0 150H100"></path>
+    <path class="text-wire" d="M0 250C60 250 40 150 100 150"></path>
+  </svg>
+  <svg class="wires down" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M50 0C50 60 150 40 150 100"></path>
+    <path d="M150 0V100"></path>
+    <path class="text-wire" d="M250 0C250 60 150 40 150 100"></path>
+  </svg>
+  <p class="model"><strong>FLUX 3 Klein</strong> <span>16 steps</span> <span>2 takes</span></p>
+  <svg class="wires out" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="across" d="M0 50H100"></path>
+    <path class="down" d="M50 0V100"></path>
+  </svg>
+  <Picture
+    src={result}
+    alt="Result: the ad shot of the lamp, with the layout of the scene and the look of the shop photo."
+    widths={[320, 480, 720, 960]}
+    sizes="(min-width: 1024px) 28vw, 80vw"
+    formats={['avif', 'webp']}
+    pictureAttributes={{ class: 'result' }}
+    loading="lazy"
+  />
+</div>

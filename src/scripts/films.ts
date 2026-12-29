@@ -1,0 +1,102 @@
+// Films start muted when they are in view. Only one plays at a time.
+// With reduced motion nothing loads or moves until someone presses Play.
+interface Player {
+  box: HTMLElement;
+  video: HTMLVideoElement;
+  visible: number;
+  /** Paused by the visitor, so it must not start again on its own. */
+  held: boolean;
+}
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const players: Player[] = [...document.querySelectorAll<HTMLElement>('[data-film]')].map((box) => ({
+  box,
+  video: box.querySelector('video')!,
+  visible: 0,
+  held: false,
+}));
+/** The film the visitor picked with Play or Sound. It wins while it is in view. */
+let picked: Player | null = null;
+
+function load({ video }: Player) {
+  if (!video.src) video.src = video.dataset.src!;
+}
+
+function label({ box, video }: Player) {
+  box.querySelector('[data-play-word]')!.textContent = video.paused ? 'Play' : 'Pause';
+  box.querySelector('[data-sound-word]')!.textContent = video.muted ? 'off' : 'on';
+  box.querySelector('[data-sound]')!.setAttribute('aria-pressed', String(!video.muted));
+}
+
+function stop(player: Player) {
+  player.video.pause();
+  player.video.muted = true;
+}
+
+function refresh() {
+  const inView = players.filter((p) => p.visible >= 0.5);
+  // A picked film holds on until little more than its buttons is left on the screen.
+  if (picked && picked.visible < 0.15) picked = null;
+  const best = inView.reduce<Player | null>((a, b) => (a && a.visible >= b.visible ? a : b), null);
+  const active = picked ?? (still.matches ? null : best);
+
+  for (const player of players) if (player !== active) stop(player);
+  if (!active || active.held) return;
+  load(active);
+  active.video.play().catch(() => label(active));
+}
+
+for (const player of players) {
+  const { box, video } = player;
+  box.querySelector<HTMLElement>('.film-buttons')!.hidden = false;
+  for (const event of ['play', 'pause', 'volumechange']) video.addEventListener(event, () => label(player));
+  // The poster stays on top until there is a moving picture to show.
+  video.addEventListener('playing', () => box.classList.add('started'));
+
+  box.querySelector('[data-play]')!.addEventListener('click', () => {
+    if (video.paused) {
+      player.held = false;
+      picked = player;
+      refresh();
+    } else {
+      player.held = true;
+      video.pause();
+    }
+  });
+  box.querySelector('[data-sound]')!.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (video.muted) return;
+    player.held = false;
+    picked = player;
+    refresh();
+  });
+}
+
+if (players.length) {
+  const find = (box: Element) => players.find((p) => p.box === box)!;
+
+  const nearby = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || still.matches) continue;
+        const player = find(entry.target);
+        load(player);
+        nearby.unobserve(entry.target);
+      }
+    },
+    { rootMargin: '400px 0px' },
+  );
+  const view = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) find(entry.target).visible = entry.isIntersecting ? entry.intersectionRatio : 0;
+      refresh();
+    },
+    { threshold: [0, 0.15, 0.25, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
+  );
+  for (const { box } of players) {
+    nearby.observe(box);
+    view.observe(box);
+  }
+  still.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', () => (document.hidden ? players.forEach(stop) : refresh()));
+}

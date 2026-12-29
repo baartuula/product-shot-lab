@@ -1,0 +1,58 @@
+---
+import { Picture } from 'astro:assets';
+import { products } from '#work';
+import type { Product } from '../data/types';
+import { ORIGINAL, ratio, span, toRows } from '../lib/rows';
+import FilmPlayer from './FilmPlayer.astro';
+
+const rows = toRows(products);
+// Share of the window each photo takes, so the browser picks the right file.
+const share = (width: number, all: number) => `(min-width: 900px) ${Math.ceil((92 * width) / all)}vw`;
+const total = (items: Product[]) => items.reduce((sum, p) => sum + span(p), 0);
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <h2 id="work-title">Same workflow, next product.</h2>
+  {
+    rows.map(({ kind, items, flip }) => {
+      const all = kind === 'solo' ? 1.9 : total(items);
+      return (
+        <div class:list={['row', `row-${kind}`, { flip }]} style={`--all:${total(items).toFixed(4)};--n:${items.length}`}>
+          {items.map((p) => (
+            <article class="product" style={`--g:${span(p).toFixed(4)};--a:${ratio(p.ad.src).toFixed(4)};--o:${ratio(p.original.src).toFixed(4)}`}>
+              <div class="media">
+                <Picture
+                  src={p.ad.src}
+                  alt={p.ad.alt}
+                  widths={[360, 540, 720, 900, 1200, p.ad.src.width]}
+                  sizes={`${share(ratio(p.ad.src), all)}, 74vw`}
+                  formats={['avif', 'webp']}
+                  pictureAttributes={{ class: 'ad-shot' }}
+                  loading="lazy"
+                />
+                <Picture
+                  src={p.original.src}
+                  alt={p.original.alt}
+                  widths={[120, 240, 360, 480, 720]}
+                  sizes={`${share(ORIGINAL * ratio(p.original.src), all)}, 25vw`}
+                  formats={['avif', 'webp']}
+                  pictureAttributes={{ class: 'original' }}
+                  loading="lazy"
+                />
+                {p.film && <FilmPlayer film={p.film} name={p.name} sizes={`${share(1, all)}, 100vw`} />}
+              </div>
+              <div class="caption">
+                <h3>{p.name}</h3>
+                <p>{p.note}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      );
+    })
+  }
+</section>
+
+<script>
+  import '../scripts/films';
+</script>

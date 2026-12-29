@@ -1,0 +1,92 @@
+---
+import { Picture } from 'astro:assets';
+import { musicModel, products, videoModels } from '#work';
+import { coffeeVersions, licences, sharedEarlierCredits } from '../data/numbers';
+import { inWords, ratio } from '../lib/rows';
+
+const kept = products.length;
+const takes = products.reduce((n, p) => n + 1 + p.rejected.length, 0);
+const coffeeCredits = coffeeVersions.reduce((n, v) => n + v.credits, 0);
+const coffeeImages = coffeeVersions.reduce((n, v) => n + v.images, 0);
+const all = products.reduce((n, p) => n + ratio(p.ad.src), 0);
+const tools = [...licences, ...videoModels, ...(musicModel ? [musicModel] : [])];
+// Up to four photos stand in one row at the same height. More than that wrap.
+const oneRow = products.length <= 4;
+const columns = oneRow ? products.map((p) => `${ratio(p.ad.src).toFixed(4)}fr`).join(' ') : 'repeat(3, 1fr)';
+
+// Hand-drawn marks, as in the approved picture.
+const frames = [
+  ['M22 30C180 8 380 16 498 12 508 180 496 360 504 500 340 508 160 496 12 506 6 340 18 160 10 8'],
+  ['M8 18C160 10 340 20 506 8 498 170 510 350 500 506 330 498 170 510 14 500 8 330 16 170 6 22'],
+  ['M20 10C160 18 340 6 500 16 506 180 494 340 506 502 340 494 180 508 10 500 18 330 4 170 14 6'],
+];
+const crosses = ['M8 10 94 92M92 6 6 96', 'M6 14 92 88M95 10 10 92', 'M10 8 90 94M94 12 8 90'];
+---
+
+<section class="numbers" id="numbers" aria-labelledby="numbers-title">
+  <h2 id="numbers-title">{inWords(takes)} takes. {inWords(kept)} kept.</h2>
+  <p class="scope">
+    This counts the last finished job for each of the {inWords(kept).toLowerCase()} products, two takes per job. Earlier
+    tests cost extra. Red frame: kept. Crossed out: not kept.
+  </p>
+
+  <div class="picks" style={`--columns:${columns}`}>
+    {products.map((p, i) => (
+      <article class="pick" style={`--a:${ratio(p.ad.src).toFixed(4)}`}>
+        <div class="kept">
+          <Picture
+            src={p.ad.src}
+            alt={`Kept: ${p.name}.`}
+            widths={[240, 360, 540, 720]}
+            sizes={`(min-width: 1200px) ${Math.ceil((oneRow ? 88 / all : 28) * ratio(p.ad.src))}vw, 45vw`}
+            formats={['avif', 'webp']}
+            loading="lazy"
+          />
+          <svg viewBox="0 0 514 514" preserveAspectRatio="none" aria-hidden="true">{frames[i % frames.length].map((d) => <path d={d} />)}</svg>
+        </div>
+        <div class="thumbs">
+          <Picture src={p.original.src} alt={`Shop photo: ${p.name}.`} widths={[110, 220]} sizes="110px" formats={['avif', 'webp']} pictureAttributes={{ class: 'thumb whole' }} loading="lazy" />
+          {p.rejected.map((shot) => (
+            <div class="thumb crossed">
+              <Picture src={shot.src} alt={shot.alt} widths={[110, 220]} sizes="110px" formats={['avif', 'webp']} loading="lazy" />
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={crosses[i % crosses.length]} /></svg>
+            </div>
+          ))}
+        </div>
+        <h3>{p.name}</h3>
+        <p class="job">{p.job.credits} credits, {p.job.seconds} s of GPU time</p>
+        <p>{p.job.reviews}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="tables">
+    <div>
+      <h3>What the coffee cost</h3>
+      <p>
+        Versions 6 to 13 used {coffeeCredits.toFixed(2)} Comfy Cloud credits
+        for {coffeeImages} images, and one of them was kept.
+      </p>
+      <table>
+        <thead><tr><th scope="col">Version</th><th scope="col">Images</th><th scope="col">Credits</th></tr></thead>
+        <tbody>
+          {coffeeVersions.map((v) => <tr><th scope="row">{v.version}</th><td>{v.images}</td><td>{v.credits.toFixed(2)}</td></tr>)}
+        </tbody>
+        <tfoot><tr><th scope="row">Total</th><td>{coffeeImages}</td><td>{coffeeCredits.toFixed(2)}</td></tr></tfoot>
+      </table>
+      <p class="small">
+        Versions 7 and 12 used no credits. Before version 6, tests on the coffee and a vase used {sharedEarlierCredits.toFixed(2)} credits
+        together. The reports do not split that between the two. Films are not included.
+      </p>
+    </div>
+    <div>
+      <h3>Models and licences</h3>
+      <table class="licences">
+        <thead><tr><th scope="col">Name</th><th scope="col">Licence</th></tr></thead>
+        <tbody>
+          {tools.map((t) => <tr><th scope="row">{t.name}<small>{t.use}</small></th><td>{t.licence}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+import { Picture } from 'astro:assets';
+import type { Film } from '../data/types';
+
+interface Props {
+  film: Film;
+  name: string;
+  sizes: string;
+}
+const { film, name, sizes } = Astro.props;
+---
+
+<div class="film" data-film>
+  <Picture src={film.poster} alt={film.alt} widths={[360, 540, 720, 1080]} {sizes} formats={['avif', 'webp']} loading="lazy" />
+  <video muted loop playsinline preload="none" width="1080" height="1080" data-src={film.src} aria-hidden="true" tabindex="-1"></video>
+  <div class="film-buttons" hidden>
+    <button type="button" data-play><span data-play-word>Play</span><span class="sr"> the {name} film</span></button>
+    <button type="button" data-sound aria-pressed="false">
+      Sound<span class="sr"> for the {name} film</span> <span data-sound-word aria-hidden="true">off</span>
+    </button>
+  </div>
+</div>

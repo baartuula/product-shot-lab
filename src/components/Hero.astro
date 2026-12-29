@@ -1,0 +1,94 @@
+---
+import { Picture } from 'astro:assets';
+import shop from '../assets/hero/coffee-shop.jpg';
+import ad from '../assets/work/coffee-ad.jpg';
+import NavCopy from './NavCopy.astro';
+
+const links = [
+  ['Work', '#work'],
+  ['How it works', '#how-it-works'],
+  ['Numbers', '#numbers'],
+  ['Contact', '#contact'],
+];
+// Same formula as --S in site.css: the height of the stage.
+const stage = (share: number) =>
+  `(min-width: 1024px) calc(max(640px, min(100svh, 62.5vw)) * ${share}), calc(max(300px, min(135.9vw, 100svh - 314px)) * ${share})`;
+---
+
+<header class="hero" id="top">
+  <div class="hero-in">
+    <div class="pic">
+      <div class="stage" data-stage>
+        <Picture
+          src={shop}
+          alt="Shop photo of a bag of Allegro ground coffee on plain white."
+          widths={[640, 960, 1280, 1600, 1920, 2304]}
+          sizes={stage(1.6)}
+          formats={['avif', 'webp']}
+          class="shop"
+          loading="eager"
+          fetchpriority="high"
+          draggable="false"
+        />
+        <div class="ad-clip">
+          <Picture
+            src={ad}
+            alt="Ad shot of the same bag on a walnut table, with a mug, coffee beans and warm light on the wall."
+            widths={[480, 720, 960, 1200, 1440]}
+            sizes={stage(1)}
+            formats={['avif', 'webp']}
+            class="ad"
+            loading="eager"
+            fetchpriority="high"
+            draggable="false"
+          />
+          <NavCopy />
+        </div>
+        <div class="grab" data-grab></div>
+        <label class="sr" for="compare">Compare the shop photo and the ad shot</label>
+        <input
+          class="compare-input"
+          id="compare"
+          type="range"
+          min="0"
+          max="100"
+          step="2"
+          value="50"
+          aria-valuetext="50% ad shot"
+        />
+        <span class="handle" aria-hidden="true">
+          <svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M8 2 2 8l6 6M18 2l6 6-6 6"></path>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="bar">
+      <a class="logo" href="#top">Product Shot Lab</a>
+      <nav class="nav-wide" aria-label="Main">
+        {links.map(([name, href]) => <a href={href}>{name}</a>)}
+      </nav>
+      <details class="nav-small">
+        <summary>Menu</summary>
+        <nav aria-label="Main">
+          {links.map(([name, href]) => <a href={href}>{name}</a>)}
+        </nav>
+      </details>
+    </div>
+
+    <div class="hero-text">
+      <h1>From shop photo <br class="phone" />to ad shot.</h1>
+      <p class="lead">
+        One catalogue photo, a simple 3D scene and a ComfyUI workflow you can run again on the next product.
+      </p>
+      <a class="button" href="#how-it-works">See how it works</a>
+      <p class="spec">Speculative work<span class="wide"> by Bartosz</span>. Not commissioned by the brands shown.</p>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../scripts/compare';
+  import '../scripts/menu';
+</script>

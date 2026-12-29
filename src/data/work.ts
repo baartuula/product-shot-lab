@@ -1,0 +1,86 @@
+import type { FilmTool, Product } from './types';
+
+import coffeeAd from '../assets/work/coffee-ad.jpg';
+import coffeeOriginal from '../assets/work/coffee-original.jpg';
+import coffeeRejected from '../assets/work/coffee-rejected.jpg';
+import oilAd from '../assets/work/oil-ad.jpg';
+import oilOriginal from '../assets/work/oil-original.jpg';
+import oilRejected from '../assets/work/oil-rejected.jpg';
+import lampAd from '../assets/work/lamp-ad.jpg';
+import lampOriginal from '../assets/work/lamp-original.jpg';
+import lampRejected from '../assets/work/lamp-rejected.jpg';
+import pitchersAd from '../assets/work/pitchers-ad.jpg';
+import pitchersOriginal from '../assets/work/pitchers-original.jpg';
+import pitchersRejected from '../assets/work/pitchers-rejected.jpg';
+
+// Every number here comes from a report. The list of sources is in README.md.
+export const products: Product[] = [
+  {
+    id: 'coffee',
+    name: 'Ground coffee',
+    ad: {
+      src: coffeeAd,
+      alt: 'Ad shot: a dark bag of Allegro ground coffee on a walnut table, with a stoneware mug, coffee beans and a diagonal patch of warm light on the wall.',
+    },
+    original: { src: coffeeOriginal, alt: 'Shop photo: the same coffee bag on a white background.' },
+    rejected: [
+      { src: coffeeRejected, alt: 'Coffee take that was not kept: the mug is cut off more and the shadow is wider.' },
+    ],
+    note: 'The shop photo was straightened first, because the base of the bag leaned by about 1.9 degrees. A script put the label print back from that photo.',
+    job: { credits: '8.31', seconds: '30.4', reviews: 'Version 13 of this scene. One AI reviewer passed it, one failed it.' },
+  },
+  {
+    id: 'oil',
+    name: 'Eucalyptus oil',
+    ad: {
+      src: oilAd,
+      alt: 'Ad shot: an amber bottle of eucalyptus oil on pale stone, with a eucalyptus sprig and a sage green wall.',
+    },
+    original: { src: oilOriginal, alt: 'Shop photo: the same bottle on a white background.' },
+    rejected: [
+      { src: oilRejected, alt: 'Bottle take that was not kept: a window got into the frame and the leaves are round.' },
+    ],
+    note: 'The same graph as the coffee, with a new photo, 3D scene and text. All label text matched without a repair step.',
+    job: { credits: '8.43', seconds: '30.9', reviews: 'One AI reviewer passed it, one failed it.' },
+  },
+  {
+    id: 'pitchers',
+    name: 'Two pitchers',
+    ad: {
+      src: pitchersAd,
+      alt: 'Ad shot: two patterned ceramic pitchers with terracotta bases on a wooden table, with lemons and a linen cloth.',
+    },
+    original: { src: pitchersOriginal, alt: 'Shop photo: the same two pitchers on a white background.' },
+    rejected: [
+      { src: pitchersRejected, alt: 'Pitchers take that was not kept: the shadow under them looks artificial.' },
+    ],
+    note: 'No lettering here, so the pattern had to hold: eight rows on each pitcher. The colours came out darker than in the shop photo.',
+    job: { credits: '7.58', seconds: '27.7', reviews: 'Both AI reviewers failed it. Bartosz kept it.' },
+  },
+  {
+    id: 'lamp',
+    name: 'Brass desk lamp',
+    ad: {
+      src: lampAd,
+      alt: 'Ad shot: a brass desk lamp switched on in the evening, on a wooden table in front of a dark green wall.',
+    },
+    original: { src: lampOriginal, alt: 'Shop photo: the same lamp, switched off, on a white background.' },
+    rejected: [
+      { src: lampRejected, alt: 'Lamp take that was not kept: the base is darker and the charging symbol is distorted.' },
+    ],
+    note: 'The model distorted the charging symbol on the base, so a script moved it over from the shop photo. The brass came out warmer than in that photo.',
+    job: {
+      credits: '8.81',
+      seconds: '32.2',
+      reviews: 'Both AI reviewers failed it before the charging symbol was repaired. It was not reviewed again.',
+    },
+  },
+];
+
+/** Models used for the films. Shown in step 6 and in the licence list. */
+export const videoModels: FilmTool[] = [
+  { name: 'Wan 2.2 I2V', use: 'makes the steam clip', licence: 'Apache 2.0' },
+];
+
+/** The model that made the music. While it is undefined, the page says nothing about music. */
+export const musicModel: FilmTool | undefined = undefined;
