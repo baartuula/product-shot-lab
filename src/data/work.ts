@@ -134,7 +134,7 @@ export const workflows: { photo?: Workflow; video?: Workflow } = {
     },
     details: [
       { name: 'Two input images', src: photoInputs, alt: 'Close-up: the shop photo of the lamp and the Blender render, each padded to a square of 1440 pixels.' },
-      { name: 'Prompt texts', src: photoPrompts, alt: 'Close-up: four prompt texts, two fixed and two edited per product, joined into one.' },
+      { name: 'Prompt texts', src: photoPrompts, alt: 'Close-up: four prompt texts, for the opening, the product, the photo rules and the scene, joined into one.' },
       { name: 'Sampling', src: photoSampling, alt: 'Close-up: two samplers with 16 steps each and seeds 4101 and 4102.' },
     ],
     file: photoFile,
