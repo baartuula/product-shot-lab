@@ -19,7 +19,7 @@ export const music = { tracks: 4, credits: 6.58 };
 export const steamClipCredits = 23.46;
 
 export const licences = [
-  { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use of images, below 5 million USD yearly revenue' },
+  { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use of images, below 5 million USD yearly revenue, affiliates included' },
   { name: 'Qwen3-VL 4B', use: 'reads the prompt', licence: 'Apache 2.0' },
   { name: 'FLUX.2 VAE', use: 'encodes and decodes the image', licence: 'Apache 2.0, according to its author' },
   { name: 'BiRefNet', use: 'cuts out the product', licence: 'MIT' },

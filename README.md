@@ -58,7 +58,7 @@ ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
 
 `-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 6 MB, dźwięku i `faststart`. Test w przeglądarce sam obejmuje każdy film z danych.
 
-Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy tylko plakat, a osoba z ograniczonym ruchem do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, dzbanki: 0.67 s, lampka: 2.0 s):
+Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy plakat i na nim link do pliku MP4. Osoba z ograniczonym ruchem zobaczy plakat do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, dzbanki: 0.67 s, lampka: 2.0 s):
 
 ```bash
 ffmpeg -ss 0.7 -i src/assets/films/coffee.mp4 -frames:v 1 -update 1 -q:v 2 src/assets/films/coffee.jpg
