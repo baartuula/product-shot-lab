@@ -63,8 +63,8 @@ test('films, music and new products show up only when they are in the data', () 
   const real = readFileSync('src/data/work.ts', 'utf8');
   const count = (page, selector) => page.querySelectorAll(selector).length;
   assert.equal(count(pages.dist, '[data-film]'), (real.match(/^    film: \{/gm) ?? []).length);
-  assert.equal(count(pages['dist-probne'], '[data-film]'), 2);
-  assert.equal(count(pages['dist-probne'], '.product'), count(pages.dist, '.product') + 1);
+  assert.equal(count(pages['dist-probne'], '[data-film]'), 4);
+  assert.equal(count(pages['dist-probne'], '.product'), count(pages.dist, '.product') + 2);
   assert.match(pages['dist-probne'].text, /Sample Music Model/);
   const music = /musicModel: FilmTool \| undefined = \{\s+name: '([^']+)'/.exec(real)?.[1];
   const text = pages.dist.querySelector('body').text;
@@ -84,7 +84,7 @@ test('films, music and new products show up only when they are in the data', () 
 
 test('the notes under the films say what is a render and what a model added', () => {
   const note = (name) => pages.dist.querySelectorAll('.product').find((p) => name.test(p.querySelector('h3').text)).querySelector('.film-note').text;
-  assert.match(note(/lamp/i), /3D render from Blender, not video from a generative model/);
+  for (const name of [/lamp/i, /oil/i]) assert.match(note(name), /3D render from Blender, not video from a generative model/);
   assert.match(note(/coffee/i), /3D render from Blender.*Wan 2\.2 added only the steam.*not from the video model/);
 });
 

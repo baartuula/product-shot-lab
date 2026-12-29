@@ -10,17 +10,20 @@ const state = (page: Page) =>
 const OFF = { plays: false, sound: false };
 const MUTED = { plays: true, sound: false };
 const LOUD = { plays: true, sound: true };
+/** The state of all films when only film `n` is on. */
+const only = (n: number, on: typeof OFF, count = 4) => Array.from({ length: count }, (_, i) => (i === n ? on : OFF));
+const none = only(-1, OFF);
 
 test('a film plays muted in view, one at a time, and stops out of view', async ({ page }) => {
   const problems = watch(page);
   await page.goto(TEST_DATA);
   await show(page, 0);
-  await expect.poll(() => state(page)).toEqual([MUTED, OFF]);
+  await expect.poll(() => state(page)).toEqual(only(0, MUTED));
   await expect(film(page, 0)).toHaveClass(/started/);
   await show(page, 1);
-  await expect.poll(() => state(page)).toEqual([OFF, MUTED]);
+  await expect.poll(() => state(page)).toEqual(only(1, MUTED));
   await page.locator('#numbers').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-  await expect.poll(() => state(page)).toEqual([OFF, OFF]);
+  await expect.poll(() => state(page)).toEqual(none);
   expect(problems).toEqual([]);
 });
 
@@ -33,31 +36,31 @@ test('sound is off at the start and only one film can have it', async ({ page })
   await first.click();
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   await expect(first).toContainText('on');
-  await expect.poll(() => state(page)).toEqual([LOUD, OFF]);
+  await expect.poll(() => state(page)).toEqual(only(0, LOUD));
 
   // Pressed directly, so that the first film may still be on the screen.
   await second.evaluate((el: HTMLElement) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
   await second.click();
-  await expect.poll(() => state(page)).toEqual([OFF, LOUD]);
+  await expect.poll(() => state(page)).toEqual(only(1, LOUD));
   await expect(first).toHaveAttribute('aria-pressed', 'false');
 
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await expect.poll(() => state(page)).toEqual([OFF, OFF]);
+  await expect.poll(() => state(page)).toEqual(none);
   await show(page, 1);
-  await expect.poll(() => state(page)).toEqual([OFF, MUTED]);
+  await expect.poll(() => state(page)).toEqual(only(1, MUTED));
 });
 
 test('Pause holds the film, Play starts it again', async ({ page }) => {
   await page.goto(TEST_DATA);
   await show(page, 0);
-  await expect.poll(() => state(page)).toEqual([MUTED, OFF]);
+  await expect.poll(() => state(page)).toEqual(only(0, MUTED));
   await page.getByRole('button', { name: 'Pause the Ground coffee film' }).click();
-  await expect.poll(() => state(page)).toEqual([OFF, OFF]);
+  await expect.poll(() => state(page)).toEqual(none);
   await page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' }));
   await page.waitForTimeout(400);
-  expect(await state(page)).toEqual([OFF, OFF]);
+  expect(await state(page)).toEqual(none);
   await page.getByRole('button', { name: 'Play the Ground coffee film' }).click();
-  await expect.poll(() => state(page)).toEqual([MUTED, OFF]);
+  await expect.poll(() => state(page)).toEqual(only(0, MUTED));
 });
 
 test('a film that leaves the screen goes back to its poster, a paused one keeps its frame', async ({ page }) => {
@@ -100,11 +103,11 @@ test.describe('reduced motion', () => {
     await page.goto(TEST_DATA);
     await show(page, 0);
     await page.waitForTimeout(600);
-    expect(await state(page)).toEqual([OFF, OFF]);
+    expect(await state(page)).toEqual(none);
     await expect(film(page, 0).locator('video')).not.toHaveAttribute('src');
     await expect(film(page, 0).getByRole('img')).toBeVisible();
     await page.getByRole('button', { name: 'Play the Ground coffee film' }).click();
-    await expect.poll(() => state(page)).toEqual([MUTED, OFF]);
+    await expect.poll(() => state(page)).toEqual(only(0, MUTED));
   });
 });
 
@@ -119,7 +122,6 @@ test('every real film starts muted, can be heard, and stops out of view', async 
     () => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') !== '',
   );
   if (!plays) info.annotations.push({ type: 'not checked', description: 'this browser cannot play H.264, only the buttons were tested' });
-  const only = (n: number, on: typeof OFF) => Array.from({ length: count }, (_, i) => (i === n ? on : OFF));
 
   for (let n = 0; n < count; n++) {
     const product = products.nth(n);
@@ -134,18 +136,18 @@ test('every real film starts muted, can be heard, and stops out of view', async 
       if (plays) {
         await expect(film(page, n)).toHaveClass(/started/);
         const seconds = await video.evaluate((v: HTMLVideoElement) => v.duration);
-        expect(seconds).toBeGreaterThan(5);
-        expect(seconds).toBeLessThan(9);
-        await expect.poll(() => state(page)).toEqual(only(n, MUTED));
+        expect(seconds).toBeGreaterThan(4.5);
+        expect(seconds).toBeLessThan(6.6);
+        await expect.poll(() => state(page)).toEqual(only(n, MUTED, count));
       }
       await expect(video).toHaveJSProperty('muted', true);
       await expect(sound).toHaveAttribute('aria-pressed', 'false');
       await sound.click();
       await expect(video).toHaveJSProperty('muted', false);
       await expect(sound).toHaveAttribute('aria-pressed', 'true');
-      if (plays) await expect.poll(() => state(page)).toEqual(only(n, LOUD));
+      if (plays) await expect.poll(() => state(page)).toEqual(only(n, LOUD, count));
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await expect.poll(() => state(page)).toEqual(only(n, OFF));
+      await expect.poll(() => state(page)).toEqual(only(n, OFF, count));
       await expect(video).toBeHidden();
     });
   }

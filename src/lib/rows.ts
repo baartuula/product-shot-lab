@@ -1,6 +1,6 @@
 import type { Product } from '../data/types';
 
-export type Row = { kind: 'film' | 'pair' | 'solo'; items: Product[]; flip: boolean };
+export type Row = { kind: 'film' | 'pair' | 'solo'; items: Product[]; flip: boolean; tall: boolean };
 
 /** Height of the shop photo, as a share of the height of the ad shot. */
 export const ORIGINAL = 0.38;
@@ -15,7 +15,7 @@ export const span = (p: Product) =>
  * in pairs, and a single one left over gets the wide layout. The order never changes.
  */
 export function toRows(products: Product[]): Row[] {
-  const rows: Omit<Row, 'flip'>[] = [];
+  const rows: Omit<Row, 'flip' | 'tall'>[] = [];
   let waiting: Product[] = [];
   const flush = () => {
     if (waiting.length) rows.push({ kind: waiting.length === 2 ? 'pair' : 'solo', items: waiting });
@@ -33,7 +33,12 @@ export function toRows(products: Product[]): Row[] {
   flush();
   // Wide rows take turns: photo on the left, then photo on the right.
   let wide = 0;
-  return rows.map((row) => ({ ...row, flip: row.kind !== 'pair' && wide++ % 2 === 1 }));
+  return rows.map((row) => ({
+    ...row,
+    flip: row.kind !== 'pair' && wide++ % 2 === 1,
+    // An upright photo leaves room for text beside it.
+    tall: row.kind === 'film' && ratio(row.items[0]!.ad.src) < 0.8,
+  }));
 }
 
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];

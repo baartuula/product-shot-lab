@@ -27,7 +27,7 @@ Samo pobiera Chromium, buduje obie wersje strony, włącza je na portach 47321 i
 
 - `hero-1440.png`, `hero-390.png`: pierwszy ekran,
 - `strona-1440.png`, `strona-390.png`: cała strona,
-- `strona-probna-*.png`: ta sama strona z próbnymi filmami, piątym produktem i muzyką,
+- `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu i muzyką,
 - `wynik.json` oraz `szczegoly/` ze śladami nieudanych testów.
 
 Dane próbne są w `tests/fixtures/` i trafiają tylko do `dist-probne/`.
@@ -41,7 +41,7 @@ Układ w Work, nagłówek "Eight takes. Four kept." i zdjęcia w Numbers przelic
 
 ## Film przy produkcie
 
-Film jest kwadratowy, trwa 5-9 s i ma muzykę. Najpierw przygotuj lekki plik z dźwiękiem. Gdy film jest już kwadratowy, w H.264 i AAC i waży do 6 MB, nie koduj go drugi raz:
+Film jest kwadratowy, trwa 4,5-6,5 s i ma muzykę. Najpierw przygotuj lekki plik z dźwiękiem. Gdy film jest już kwadratowy, w H.264 i AAC i waży do 6 MB, nie koduj go drugi raz:
 
 ```bash
 mkdir -p src/assets/films
@@ -58,7 +58,7 @@ ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
 
 `-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 6 MB, dźwięku i `faststart`. Test w przeglądarce sam obejmuje każdy film z danych.
 
-Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy tylko plakat, a osoba z ograniczonym ruchem do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa: 0.71 s, lampka: 2.0 s):
+Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy tylko plakat, a osoba z ograniczonym ruchem do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, lampka: 2.0 s):
 
 ```bash
 ffmpeg -ss 0.7 -i src/assets/films/coffee.mp4 -frames:v 1 -update 1 -q:v 2 src/assets/films/coffee.jpg
@@ -78,7 +78,7 @@ import coffeePoster from '../assets/films/coffee.jpg';
     },
 ```
 
-Bez pola `film` na stronie nic o filmie nie widać. Film startuje wyciszony, gdy jest w kadrze. Gra najwyżej jeden naraz.
+Bez pola `film` na stronie nic o filmie nie widać. Produkt z filmem ma własny rząd. Przy pionowym zdjęciu tekst stoi od 1200 px obok, a nie pod spodem, żeby rząd nie był wyższy od innych. Film startuje wyciszony, gdy jest w kadrze. Gra najwyżej jeden naraz.
 
 Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`, z linkiem do licencji w `licenceUrl`. Gdy ma wartość `undefined`, strona nic o muzyce nie mówi. Drogi powstania filmów opisuje krok "Motion" w `src/components/HowItWorks.astro`.
 
@@ -132,6 +132,7 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film kawy: ujęcie z parą 23.46 kredytu | `wideo/klip-1/raport.md` |
 | Film kawy: render za 0 kredytów, krótsze zwolnienie, słońce od pierwszej klatki | `wideo/dynamiczne/poprawki-2.md`, `wideo/dynamiczne/poprawki-3.md` |
 | Film kawy: realizm 4/5 i 4/5, ruch 3/5 i 2/5, wysoki lot ziaren, skrócone zbliżenie | `noc/BUDZET.md`, wiersz 03:31; `wideo/dynamiczne/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
+| Film olejku: render z Blendera, 0 kredytów, 4.67 s | `noc/BUDZET.md`, wiersze 04:31 i 04:36; `noc/olejek-dzwiek.md` |
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |

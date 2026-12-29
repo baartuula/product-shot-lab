@@ -89,6 +89,30 @@ for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as con
   });
 }
 
+for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as const) {
+  test(`${name}: rows with a film are balanced`, async ({ page }, info) => {
+    test.skip(info.project.name === '390', 'one column on the phone');
+    await page.goto(url);
+    for (const width of [900, 1199, 1200, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await page.locator('.row-film').evaluateAll((all) =>
+        all.map((row) => {
+          const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
+          return { name: row.querySelector('h3')!.textContent, ad: box('.ad-shot'), film: box('.film'), text: box('.caption'), note: box('.film-note') };
+        }),
+      );
+      expect(rows.length).toBeGreaterThan(2);
+      for (const { name, ad, film, text, note } of rows) {
+        const where = `${width}, ${name}`;
+        expect(Math.abs(ad.height - film.height), `${where}: photo and film are equally high`).toBeLessThan(2);
+        expect(Math.min(text.width, note.width), `${where}: room for the text`).toBeGreaterThan(200);
+        if (width >= 1200) expect(film.height / rows[0]!.film.height, `${where}: as high as the first row`).toBeGreaterThan(0.9);
+        if (width >= 1200) expect(film.height / rows[0]!.film.height, `${where}: as high as the first row`).toBeLessThan(1.1);
+      }
+    }
+  });
+}
+
 test('menu links lead to their sections', async ({ page }, info) => {
   await page.goto('/');
   await introDone(page);

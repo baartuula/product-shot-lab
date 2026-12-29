@@ -6,7 +6,7 @@ export interface Shot {
 }
 
 export interface Film {
-  /** 1:1, 5-9 s, with music. Import the .mp4 file at the top of work.ts. */
+  /** 1:1, 4.5-6.5 s, with music. Import the .mp4 file at the top of work.ts. */
   src: string;
   /** A sharp frame with the product in motion, 1:1. It stands there before the film starts and after it leaves the screen. */
   poster: ImageMetadata;

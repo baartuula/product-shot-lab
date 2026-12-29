@@ -577,6 +577,42 @@ section {
   }
 }
 
+/* An upright photo next to a film. With text below, this row would be much higher than the others. */
+@media (min-width: 1200px) {
+  .row-tall {
+    max-width: none;
+  }
+  .row-tall .product {
+    --high: min(780px, 86svh, 69vw / var(--g));
+    display: flex;
+    align-items: flex-end;
+    gap: 56px;
+  }
+  .row-tall.flip .product {
+    flex-direction: row-reverse;
+  }
+  .row-tall .media {
+    flex: none;
+    width: calc(var(--g) * var(--high) + 40px);
+  }
+  .row-film.row-tall .below {
+    flex: 1;
+    flex-direction: column-reverse;
+    gap: 18px;
+    min-width: 0;
+  }
+  .row-tall .below > * {
+    flex: none;
+    margin-top: 0;
+  }
+  .row.row-film.row-tall .product:first-child .caption > * {
+    padding-inline: 0;
+  }
+  .row-tall h3 {
+    font-size: clamp(28px, 3vw, 44px);
+  }
+}
+
 /* ---------- Films ---------- */
 .media .film {
   position: relative;

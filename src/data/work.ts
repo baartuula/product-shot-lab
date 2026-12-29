@@ -8,6 +8,8 @@ import oilOriginal from '../assets/work/oil-original.jpg';
 import oilRejected from '../assets/work/oil-rejected.jpg';
 import coffeeFilm from '../assets/films/coffee.mp4';
 import coffeePoster from '../assets/films/coffee.jpg';
+import oilFilm from '../assets/films/oil.mp4';
+import oilPoster from '../assets/films/oil.jpg';
 import lampFilm from '../assets/films/lamp.mp4';
 import lampPoster from '../assets/films/lamp.jpg';
 import lampAd from '../assets/work/lamp-ad.jpg';
@@ -52,6 +54,12 @@ export const products: Product[] = [
       { src: oilRejected, alt: 'Bottle take that was not kept: a window got into the frame and the leaves are round.' },
     ],
     note: 'We reused the coffee workflow with a new photo, scene and prompt. All label text matched without a repair step.',
+    film: {
+      src: oilFilm,
+      poster: oilPoster,
+      alt: 'Film: the bottle spins onto the stone, tilts and stops, eucalyptus leaves fly up around it, then they settle on the stone.',
+      madeWith: 'This film is a 3D render from Blender, not video from a generative model.',
+    },
     job: { credits: '8.43', seconds: '30.9', reviews: 'One AI reviewer passed it, one failed it.' },
   },
   {

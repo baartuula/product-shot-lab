@@ -14,10 +14,10 @@ const total = (items: Product[]) => items.reduce((sum, p) => sum + span(p), 0);
 <section class="work" id="work" aria-labelledby="work-title">
   <h2 id="work-title">Same workflow, next product.</h2>
   {
-    rows.map(({ kind, items, flip }) => {
+    rows.map(({ kind, items, flip, tall }) => {
       const all = kind === 'solo' ? 1.9 : total(items);
       return (
-        <div class:list={['row', `row-${kind}`, { flip }]} style={`--all:${total(items).toFixed(4)};--n:${items.length}`}>
+        <div class:list={['row', `row-${kind}`, { flip, 'row-tall': tall }]} style={`--all:${total(items).toFixed(4)};--n:${items.length}`}>
           {items.map((p) => (
             <article class="product" style={`--g:${span(p).toFixed(4)};--a:${ratio(p.ad.src).toFixed(4)};--o:${ratio(p.original.src).toFixed(4)}`}>
               <div class="media">
