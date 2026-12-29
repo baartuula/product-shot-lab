@@ -10,8 +10,8 @@ export function watch(page: Page) {
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
   page.on('pageerror', (e) => problems.push(`error: ${e.message}`));
   page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
-  // The browser itself cancels media requests when it has enough data.
-  page.on('requestfailed', (r) => r.failure()?.errorText !== 'net::ERR_ABORTED' && problems.push(`failed: ${r.url()}`));
+  // The browser cancels media requests when it has enough data, and when a film goes back to its poster.
+  page.on('requestfailed', (r) => !/ERR_ABORTED|cancel/i.test(r.failure()?.errorText ?? '') && problems.push(`failed: ${r.url()}`));
   return problems;
 }
 

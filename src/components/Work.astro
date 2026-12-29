@@ -39,7 +39,7 @@ const total = (items: Product[]) => items.reduce((sum, p) => sum + span(p), 0);
                   pictureAttributes={{ class: 'original' }}
                   loading="lazy"
                 />
-                {p.film && <FilmPlayer film={p.film} name={p.name} sizes={`${share(1, all)}, 100vw`} />}
+                {p.film && <FilmPlayer film={p.film} name={p.name} />}
               </div>
               <div class="below">
                 {p.film && <p class="film-note">{p.film.madeWith}</p>}

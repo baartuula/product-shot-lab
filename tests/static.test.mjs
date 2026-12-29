@@ -52,7 +52,7 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /All four films together cost 30\.04 credits: 23\.46 for\s+the steam clip in the coffee film and 6\.58 for four music tracks/);
+  assert.match(text, /There are three films on this page\. The film work cost 30\.04 credits in total: 23\.46 for the steam clip in the coffee film and 6\.58 for four music tracks \(one was for a film that is no longer here\)\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
   assert.equal(text.match(/overnight|approved/g)?.length ?? 0, approval.match(/overnight|approved/g)?.length ?? 0, 'no other text about approval');
@@ -81,11 +81,17 @@ test('films, music and new products show up only when they are in the data', () 
     assert.equal(video.getAttribute('src'), undefined);
     assert.notEqual(video.getAttribute('muted'), undefined);
   }
+  for (const page of Object.values(pages)) {
+    for (const film of page.querySelectorAll('[data-film]')) {
+      assert.match(film.querySelector('video').getAttribute('poster'), /^\/_astro\/.+\.webp$/);
+      assert.ok(film.querySelector('p.sr').text.length > 10, 'screen readers hear what the film shows');
+    }
+  }
 });
 
 test('the notes under the films say what is a render and what a model added', () => {
   const note = (name) => pages.dist.querySelectorAll('.product').find((p) => name.test(p.querySelector('h3').text)).querySelector('.film-note').text;
-  for (const name of [/lamp/i, /oil/i, /pitchers/i]) assert.match(note(name), /3D render from Blender, not video from a generative model/);
+  for (const name of [/lamp/i, /oil/i]) assert.match(note(name), /3D render from Blender, not video from a generative model/);
   assert.match(note(/coffee/i), /3D render from Blender.*Wan 2\.2 added only the steam.*not from the video model/);
 });
 

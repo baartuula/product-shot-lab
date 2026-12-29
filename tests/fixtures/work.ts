@@ -2,9 +2,9 @@
 // All four products get sample films, and two more products without a film share a row.
 import type { FilmTool, Product } from '../../src/data/types';
 import { products as real, videoModels } from '../../src/data/work';
-import film1 from './films/sample-1.webm';
+import film1 from './films/sample-1.mp4';
 import poster1 from './films/sample-1.jpg';
-import film2 from './films/sample-2.webm';
+import film2 from './films/sample-2.mp4';
 import poster2 from './films/sample-2.jpg';
 
 const films: Record<string, Product['film']> = {

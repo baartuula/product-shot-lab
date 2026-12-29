@@ -1,18 +1,19 @@
 ---
-import { Picture } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import type { Film } from '../data/types';
 
 interface Props {
   film: Film;
   name: string;
-  sizes: string;
 }
-const { film, name, sizes } = Astro.props;
+const { film, name } = Astro.props;
+const poster = await getImage({ src: film.poster, width: 1080, format: 'webp' });
 ---
 
+{/* One element that never changes its place, size or visibility: the browser itself swaps the poster for the first frame. */}
 <div class="film" data-film>
-  <Picture src={film.poster} alt={film.alt} widths={[360, 540, 720, 1080]} {sizes} formats={['avif', 'webp']} loading="lazy" />
-  <video muted loop playsinline preload="none" width="1080" height="1080" data-src={film.src} aria-hidden="true" tabindex="-1"></video>
+  <p class="sr">{film.alt}</p>
+  <video muted loop playsinline preload="none" width="1080" height="1080" poster={poster.src} data-src={film.src} aria-hidden="true" tabindex="-1"></video>
   <noscript><a class="film-file" href={film.src}>Watch the {name} film (MP4)</a></noscript>
   <div class="film-buttons" hidden>
     <button type="button" data-play><span data-play-word>Play</span><span class="sr"> the {name} film</span></button>

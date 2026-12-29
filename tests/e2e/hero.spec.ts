@@ -227,6 +227,8 @@ test.describe('without JavaScript', () => {
     expect((await headerContrast(page, { h: 445, k: 1 })).lowest).toBeGreaterThanOrEqual(4.5);
     await page.goto(TEST_DATA);
     await expect(page.locator('.film-buttons').first()).toBeHidden();
-    await expect(page.getByRole('img', { name: 'Sample film one.' })).toBeVisible();
+    await expect(page.locator('[data-film] video').first()).toBeVisible();
+    await expect(page.locator('[data-film] video').first()).toHaveAttribute('poster', /\.webp$/);
+    await expect(page.getByText('Sample film one.')).toBeAttached();
   });
 });

@@ -11,7 +11,7 @@
     "build:probne": "PSL_DATA=probne astro build",
     "preview": "astro preview",
     "check": "astro check && npm run build && npm run build:probne && node --test tests/contrast.test.mjs tests/static.test.mjs",
-    "test:e2e": "playwright install chromium && npm run build && npm run build:probne && playwright test"
+    "test:e2e": "playwright install chromium webkit && npm run build && npm run build:probne && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",

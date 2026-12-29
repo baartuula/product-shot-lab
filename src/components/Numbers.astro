@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { musicModel, products, videoModels } from '#work';
-import { coffeeVersions, licences, music, sharedEarlierCredits, steamClipCredits } from '../data/numbers';
+import { coffeeVersions, filmCosts, licences, sharedEarlierCredits } from '../data/numbers';
 import type { FilmTool } from '../data/types';
 import { inWords, ratio } from '../lib/rows';
 import Licence from './Licence.astro';
@@ -11,6 +11,8 @@ const films = products.filter((p) => p.film).length;
 const takes = products.reduce((n, p) => n + 1 + p.rejected.length, 0);
 const coffeeCredits = coffeeVersions.reduce((n, v) => n + v.credits, 0);
 const coffeeImages = coffeeVersions.reduce((n, v) => n + v.images, 0);
+const filmCredits = filmCosts.reduce((n, c) => n + c.credits, 0);
+const filmParts = new Intl.ListFormat('en').format(filmCosts.map((c) => `${c.credits.toFixed(2)} for ${c.what}`));
 const all = products.reduce((n, p) => n + ratio(p.ad.src), 0);
 const tools: FilmTool[] = [...licences, ...videoModels, ...(musicModel ? [musicModel] : [])];
 // Up to four photos stand in one row at the same height. More than that wrap.
@@ -81,13 +83,12 @@ const crosses = ['M8 10 94 92M92 6 6 96', 'M6 14 92 88M95 10 10 92', 'M10 8 90 9
         Versions 7 and 12 used no credits. Before version 6, tests on the coffee and a vase used {sharedEarlierCredits.toFixed(2)} credits
         together. The reports do not split that between the two. Films are not included.
       </p>
-      {musicModel && (
+      {films > 0 && (
         <>
           <h3 class="next">What the films cost</h3>
           <p>
-            All {inWords(films).toLowerCase()} films together cost {(steamClipCredits + music.credits).toFixed(2)} credits: {steamClipCredits.toFixed(2)} for
-            the steam clip in the coffee film and {music.credits.toFixed(2)} for {inWords(music.tracks).toLowerCase()} music tracks, one for each
-            product. The Blender renders cost 0 credits.
+            There are {inWords(films).toLowerCase()} films on this page. The film work cost {filmCredits.toFixed(2)} credits in total: {filmParts}.
+            The Blender renders cost 0 credits.
           </p>
         </>
       )}

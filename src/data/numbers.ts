@@ -12,11 +12,14 @@ export const coffeeVersions = [
 /** Everything before version 6, coffee and a vase together. */
 export const sharedEarlierCredits = 82.9;
 
-/** Four tracks, one for each product, from two jobs (2.85 + 3.73). */
-export const music = { tracks: 4, credits: 6.58 };
-
-/** The only paid clip in the coffee film. The Blender renders cost nothing. */
-export const steamClipCredits = 23.46;
+/**
+ * Everything paid for the films, also for a film that is no longer on the page. The Blender renders cost nothing.
+ * The music came from two jobs (2.85 + 3.73), and the reports do not split that by track.
+ */
+export const filmCosts = [
+  { credits: 23.46, what: 'the steam clip in the coffee film' },
+  { credits: 6.58, what: 'four music tracks (one was for a film that is no longer here)' },
+];
 
 export const licences = [
   { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use of images, below 5 million USD yearly revenue, affiliates included' },

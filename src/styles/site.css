@@ -472,7 +472,7 @@ section {
 .media > * {
   min-width: 0;
 }
-.ad-shot img, .original img, .film img {
+.ad-shot img, .original img {
   width: 100%;
 }
 .ad-shot {
@@ -557,7 +557,7 @@ section {
     max-width: none;
   }
   .row-solo .product {
-    --high: min(700px, 80svh, 48vw);
+    --high: min(700px, 80svh, 48vw - 48px);
     display: flex;
     align-items: flex-end;
     gap: 56px;
@@ -614,24 +614,16 @@ section {
 }
 
 /* ---------- Films ---------- */
-.media .film {
+.film {
   position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: var(--ink);
 }
-.film img, .film video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+/* Safari once drew the film half a frame to the right, over a poster in a layer of its own.
+   So there is one element here, and nothing about it changes when the film starts or stops. */
 .film video {
-  visibility: hidden;
-}
-.film.started video {
-  visibility: visible;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--line);
 }
 .film-buttons, .film-file {
   position: absolute;

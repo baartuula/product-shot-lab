@@ -6,6 +6,8 @@ interface Player {
   visible: number;
   /** Paused by the visitor, so it must not start again on its own. */
   held: boolean;
+  /** Has left the poster. */
+  started: boolean;
 }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,6 +16,7 @@ const players: Player[] = [...document.querySelectorAll<HTMLElement>('[data-film
   video: box.querySelector('video')!,
   visible: 0,
   held: false,
+  started: false,
 }));
 /** The film the visitor picked with Play or Sound. It wins while it is in view. */
 let picked: Player | null = null;
@@ -34,10 +37,10 @@ function stop(player: Player) {
 }
 
 /** Back to the poster, so that a film never waits on a random frame. A film paused by the visitor keeps its frame. */
-function rewind({ box, video, held }: Player) {
-  if (held || !box.classList.contains('started')) return;
-  box.classList.remove('started');
-  video.currentTime = 0;
+function rewind(player: Player) {
+  if (player.held || !player.started) return;
+  player.started = false;
+  player.video.load(); // the only way to get the native poster back
 }
 
 function refresh() {
@@ -54,6 +57,7 @@ function refresh() {
   }
   if (!active || active.held) return;
   load(active);
+  active.started = true;
   active.video.play().catch(() => label(active));
 }
 
@@ -61,8 +65,6 @@ for (const player of players) {
   const { box, video } = player;
   box.querySelector<HTMLElement>('.film-buttons')!.hidden = false;
   for (const event of ['play', 'pause', 'volumechange']) video.addEventListener(event, () => label(player));
-  // The poster stays on top until there is a moving picture to show.
-  video.addEventListener('playing', () => video.paused || box.classList.add('started'));
 
   box.querySelector('[data-play]')!.addEventListener('click', () => {
     if (video.paused) {
