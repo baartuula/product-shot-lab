@@ -1287,7 +1287,7 @@ html:has(.full[open]) {
 .local-pair img {
   width: 100%;
 }
-.local-pair figcaption {
+.local-pair figcaption, .steam-pair figcaption {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -1400,16 +1400,16 @@ input.local-slider:focus-visible ~ .local-knob {
 .local-facts {
   grid-area: facts;
 }
-.local-facts table {
+:is(.local-facts, .steam-facts) table {
   font-size: 16px;
 }
-.local-facts thead th {
+:is(.local-facts, .steam-facts) thead th {
   font-size: 18px;
 }
-.local-facts thead td {
+:is(.local-facts, .steam-facts) thead td {
   border-top: 0;
 }
-.local-facts tbody tr:nth-child(-n + 2) td {
+:is(.local-facts, .steam-facts) tbody tr:nth-child(-n + 2) td {
   font-size: 18px;
   font-weight: 700;
 }
@@ -1434,13 +1434,80 @@ input.local-slider:focus-visible ~ .local-knob {
     margin-top: -12px;
   }
 }
-.local-film {
-  max-width: 560px;
-  margin-top: 32px;
+.steam {
+  margin-top: 56px;
 }
-.local-film video {
+.steam h3 {
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+.steam-text {
+  max-width: 44em;
+  margin: 12px 0 24px;
+}
+.steam-grid {
+  display: grid;
+  grid-template-columns: minmax(0, min(760px, 57%)) minmax(0, 1fr);
+  gap: 28px 48px;
+}
+.steam-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.steam-pair figure {
+  position: relative;
+  overflow: hidden;
+}
+.steam-pair video {
+  display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--line);
+}
+/* At the bottom, because the steam is at the top. */
+.steam-pair figcaption {
+  top: auto;
+  bottom: 10px;
+}
+.steam .button {
+  min-width: 190px;
+  min-height: 52px;
+  margin-top: 16px;
+  border: 0;
+  font: 600 16px/1.3 'Archivo', Arial, sans-serif;
+  cursor: pointer;
+}
+.steam .button[hidden] {
+  display: none;
+}
+.steam-films [role='status']:not(:empty) {
+  margin-top: 10px;
+}
+.steam-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 8px;
+}
+.steam-facts ul {
+  margin: 16px 0 0;
+  padding-left: 1.1em;
+}
+.steam-facts li {
+  margin-bottom: 4px;
+}
+/* A phone shows the left part of both films, the mug and the steam: 300 x 480 of 640 x 640.
+   The video keeps its full height and the frame cuts off the bottom, so nothing is wider than its column. */
+@media (max-width: 599px) {
+  .steam-pair figure {
+    aspect-ratio: 300 / 480;
+  }
+  .steam-pair video {
+    aspect-ratio: 300 / 640;
+    object-position: 0 0;
+  }
 }
 @media (max-width: 899px) {
   .local-grid {
@@ -1453,6 +1520,9 @@ input.local-slider:focus-visible ~ .local-knob {
   .local-notes {
     columns: auto;
     margin-top: -4px;
+  }
+  .steam-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

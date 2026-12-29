@@ -20,6 +20,8 @@ const players: Player[] = [...document.querySelectorAll<HTMLElement>('[data-film
 }));
 /** The film the visitor picked with Play or Sound. It wins while it is in view. */
 let picked: Player | null = null;
+/** The cloud and MacBook pair (steam.ts) is on. Until it stops, no film here may play. */
+let pairOn = false;
 
 function load({ video }: Player) {
   if (!video.hasAttribute('src')) video.src = video.dataset.src!;
@@ -52,7 +54,7 @@ function refresh() {
   // A picked film holds on until little more than its buttons is left on the screen.
   if (picked && picked.visible < 0.15) picked = null;
   const best = inView.reduce<Player | null>((a, b) => (a && a.visible >= b.visible ? a : b), null);
-  const active = picked ?? (still.matches ? null : best);
+  const active = pairOn ? null : (picked ?? (still.matches ? null : best));
 
   for (const player of players) {
     if (player === active) continue;
@@ -66,6 +68,13 @@ function refresh() {
   label(active);
 }
 
+function pick(player: Player) {
+  document.dispatchEvent(new Event('film:picked')); // the pair stops first
+  player.held = false;
+  picked = player;
+  refresh();
+}
+
 for (const player of players) {
   const { box, video } = player;
   box.querySelector<HTMLElement>('.film-buttons')!.hidden = false;
@@ -73,9 +82,7 @@ for (const player of players) {
 
   box.querySelector('[data-play]')!.addEventListener('click', () => {
     if (video.paused) {
-      player.held = false;
-      picked = player;
-      refresh();
+      pick(player);
     } else {
       player.held = true;
       video.pause();
@@ -83,10 +90,7 @@ for (const player of players) {
   });
   box.querySelector('[data-sound]')!.addEventListener('click', () => {
     video.muted = !video.muted;
-    if (video.muted) return;
-    player.held = false;
-    picked = player;
-    refresh();
+    if (!video.muted) pick(player);
   });
 }
 
@@ -115,6 +119,15 @@ if (players.length) {
     nearby.observe(box);
     view.observe(box);
   }
+  document.addEventListener('pair:start', () => {
+    pairOn = true;
+    picked = null;
+    refresh();
+  });
+  document.addEventListener('pair:stop', () => {
+    pairOn = false;
+    refresh();
+  });
   still.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', () => (document.hidden ? players.forEach(stop) : refresh()));
 }

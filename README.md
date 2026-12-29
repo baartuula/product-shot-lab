@@ -27,6 +27,7 @@ Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1
 
 - `hero-1440.png`, `hero-390.png`, `hero-660.png` (390x660, telefon z paskami przeglądarki): pierwszy ekran,
 - `local-1440.png`, `local-390.png`, `local-oil-*.png`: porównanie chmury i MacBooka,
+- `local-film-1440.png`, `local-film-390.png`: dwa filmy z parą, plakaty,
 - `series-320.png` do `series-1440.png`: sekcja z serią,
 - `strona-1440.png`, `strona-390.png`: cała strona,
 - `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
@@ -109,9 +110,19 @@ Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na 
 
 ## Chmura i MacBook
 
-Sekcja to `src/components/Local.astro`, suwak `src/scripts/local.ts`, a czasy, koszty i sprzęt są tylko w `src/data/local.ts`. Po nowym pomiarze popraw liczby i zdania `measured` w tym pliku oraz w teście w `tests/static.test.mjs`. Pole `macFilm` czeka na film z MacBooka: dopóki ma wartość `undefined`, na stronie nic o nim nie widać.
+Sekcja to `src/components/Local.astro`, suwak `src/scripts/local.ts`, a czasy, koszty i sprzęt są tylko w `src/data/local.ts`. Po nowym pomiarze popraw liczby i zdania `measured` w tym pliku oraz w teście w `tests/static.test.mjs`.
+
+Zdjęcia po obu stronach mają ten sam seed: 4102 kawa i dzbanki, 4101 lampka i olejek. Na stronie numerów nie ma.
 
 Obrazy w `src/assets/local/` to surowe wyniki zapisane tak samo po obu stronach: WebP, jakość 92, 1440x1440. Olejek jest przycięty do 912x1620 od y=400. Olejek stoi na jednym płaskim kolorze. Bez JavaScriptu oba zdjęcia stoją obok siebie. Test dostępności używa `axe-core` (tylko do testów, nie trafia na stronę).
+
+Filmy z parą (`steam-cloud.mp4`, `steam-mac.mp4`) to surowe klipy z tego samego zdjęcia, polecenia i seeda 12345, ale z dwóch różnych modeli. Obraz nie był kodowany ponownie, plik został tylko przepakowany, bez dźwięku:
+
+```bash
+ffmpeg -i klip.mp4 -c copy -an -movflags +faststart src/assets/local/steam-cloud.mp4
+```
+
+Plakat (`steam-*.webp`, jakość 92) to klatka z 4.8 s każdego filmu, bo na początku pary prawie nie ma. Liczby i opisy są w `clips` i `clipNotes` w `src/data/local.ts`. Odtwarzanie jest w `src/scripts/steam.ts`: jeden przycisk dla obu filmów, wspólna pętla, start tylko po naciśnięciu i dopiero wtedy pobranie plików. Para i filmy produktów zatrzymują się nawzajem zdarzeniami `pair:start`, `pair:stop` i `film:picked` (druga strona jest w `films.ts`). Poniżej 600 px CSS pokazuje z obu filmów tę samą lewą część, 300x480 z 640x640. Bez JavaScriptu zostają plakaty i linki do plików.
 
 ## Seria 6 produktów
 
@@ -190,6 +201,7 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Porównanie modeli: oceny, kredyty, kiedy użyć, ograniczenia | `benchmark/summary.md`, dane surowe `benchmark/wyniki.csv` |
 | Chmura i MacBook: czasy, koszty, seedy, wersje modelu (int8, bf16) | `strona/chmura-mac-zlecenie.md`, `mac/README.md`; chmura zmierzona na olejku: `portfolio/olejek/raport.md` (zadanie z dwoma ujęciami) |
 | Chmura i MacBook: obrazy | `proba/v13/g2.png`, `portfolio/dzbanki/g2.png`, `portfolio/lampka/g1.png`, `portfolio/olejek/g1.png`; `mac/wyniki/`, `portfolio/olejek/mac-flux3/run1-s4101_00001_.png` |
+| Chmura i MacBook: filmy, 85.9 s i 23.46 kredytu, 21 min 13 s i 0 kredytów | `strona/filmy-chmura-mac-zlecenie.md`; `wideo/klip-1/surowy-klip.mp4`, `wideo/klip-1/raport.md`; `mac/wyniki/film-kawa-wan5b/kawa-para-wan5b_00001_.mp4`, `mac/README.md` (także licencja Wan 2.2 5B i VAE) |
 | Seria: kolejność, werdykty, powody, kredyty (razem 27.35), 20-39 s, ocena "usable" | `seria/runs/series-1/report.csv`, `seria/runs/series-1/look.json` |
 | Seria: naprawa druku za 0 kredytów, 5 z 6, druga próba donicy 4.13 | `seria/runs/series-1-repair/README.md` |
 | Seria: kontrola 3 z 62, 0 z 36, 16 z 36, zabezpieczenia | `seria/README.md` |

@@ -188,12 +188,47 @@ test('cloud or MacBook: four pairs, numbers only from the data file', () => {
   ]);
   for (const cell of cells.flatMap((row) => row.slice(1))) assert.ok(data.includes(`'${cell}'`), cell);
   const component = readFileSync('src/components/Local.astro', 'utf8');
-  assert.doesNotMatch(component, /12-13|15 s|M3 Max|int8|bf16|0 credits|4 credits/, 'the numbers live in src/data/local.ts');
-  for (const words of ['measured on the eucalyptus oil. They are not a mean', 'first measurement', 'do not come from the hardware alone', 'These are raw results']) assert.ok(text.includes(words), words);
+  assert.doesNotMatch(component, /12-13|15 s|M3 Max|int8|bf16|0 credits|4 credits|Wan 2|85\.9|21 min|23\.46|640x|704x/, 'the numbers live in src/data/local.ts');
+  for (const words of ['measured on the eucalyptus oil. They are not a mean', 'first measurement', 'same scene, prompt and seed', 'int8 and bf16', 'do not come from the hardware alone', 'These are raw results']) assert.ok(text.includes(words), words);
   assert.doesNotMatch(text, /identical|no difference|times faster|times slower/i);
   assert.match(section.innerHTML, /48(\u00a0|&nbsp;|&#160;)GB/, 'the number and the unit stay together');
   assert.equal(section.querySelectorAll('.local-notes').length, 1, 'the notes are there once');
-  assert.equal(section.querySelectorAll('video').length, 0, 'no film until it is in the data');
+  assert.ok(section.querySelectorAll('.local-notes li').length <= 3, 'at most three notes under the photos');
+});
+
+test('cloud or MacBook: two silent films with their facts', () => {
+  const section = pages.dist.querySelector('#local .steam');
+  const flat = (el) => el.text.replace(/\s+/g, ' ').trim();
+  const videos = section.querySelectorAll('video');
+  assert.equal(videos.length, 2);
+  assert.equal(section.querySelectorAll('[data-film]').length, 0, 'films.ts would start them on its own');
+  assert.deepEqual(section.querySelectorAll('figcaption').map(flat), ['Cloud', 'MacBook']);
+  for (const [i, name] of ['steam-cloud', 'steam-mac'].entries()) {
+    const video = videos[i];
+    assert.match(video.getAttribute('data-src'), new RegExp(`^/_astro/${name}\\..+\\.mp4$`));
+    assert.match(video.getAttribute('poster'), new RegExp(`^/_astro/${name}\\..+\\.webp$`));
+    assert.ok(existsSync(`dist${video.getAttribute('poster')}`));
+    assert.equal(video.getAttribute('src'), undefined);
+    assert.equal(video.getAttribute('preload'), 'none');
+    for (const on of ['muted', 'playsinline']) assert.notEqual(video.getAttribute(on), undefined, on);
+    for (const off of ['autoplay', 'loop', 'controls']) assert.equal(video.getAttribute(off), undefined, off);
+    // Copied from the source without coding it again, and still without sound.
+    assert.ok(!readFileSync(`src/assets/local/${name}.mp4`).includes('mp4a'), `${name}: no sound`);
+  }
+  assert.equal(section.querySelectorAll('button').length, 1, 'one button, none for the sound');
+  // The parser leaves the inside of <noscript> as text.
+  const links = [...section.querySelector('noscript').innerHTML.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, videos.map((v) => v.getAttribute('data-src')));
+
+  const cells = section.querySelectorAll('tbody tr').map((row) => row.querySelectorAll('th, td').map(flat));
+  assert.deepEqual(cells, [
+    ['Time for the clip', '85.9 s of GPU time', '21 min 13 s'],
+    ['Cost of the clip', '23.46 credits', '0 credits'],
+    ['Model', 'Wan 2.2 14B, 4 steps', 'Wan 2.2 5B, 20 steps'],
+    ['Size and length', '640x640, about 5 s', '704x704, about 5 s'],
+  ]);
+  const text = flat(section);
+  for (const words of ['two different models, not only different hardware', 'one full clip on the MacBook', 'A download was running in the background', 'AI clips for product films in the cloud']) assert.ok(text.includes(words), words);
 });
 
 test('series: six products as in report.csv, the planter as a failure', () => {
@@ -260,12 +295,14 @@ test('the notes under the films say what is a render and what a model added', ()
   assert.match(note(/pitchers/i), /FLUX 3 Klein photo, not a 3D render.*Wan 2\.2 moved the lemons and the cloth.*backwards.*pitchers from the photo/);
 });
 
-test('films are light, start before they are fully loaded, and have sound', () => {
+test('films are light, start before they are fully loaded, and the product films have sound', () => {
   for (const f of files('dist').filter((f) => f.endsWith('.mp4'))) {
     const data = readFileSync(`dist/${f}`);
     assert.ok(data.length < 6_000_000, `${f}: too heavy`);
     assert.ok(data.indexOf('moov') < data.indexOf('mdat'), `${f}: use -movflags +faststart`);
-    assert.ok(data.includes('avc1') && data.includes('mp4a'), `${f}: needs H.264 video and AAC sound`);
+    assert.ok(data.includes('avc1'), `${f}: needs H.264 video`);
+    // The cloud and MacBook clips have no sound on purpose.
+    if (!/steam-(cloud|mac)\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
   }
 });
 
