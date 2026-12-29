@@ -1079,6 +1079,11 @@ html:has(.full[open]) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
+/* The same frame for WebKit, see src/scripts/keys.ts. */
+[data-keys] .picker label:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .set {
   display: grid;
   grid-template-columns: minmax(0, 0.42fr) repeat(4, minmax(0, 1fr));
@@ -1271,6 +1276,10 @@ html:has(.full[open]) {
 }
 /* Inside the room of its own label, so it never touches the next one or leaves the section. */
 .local-picker label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+[data-keys] .local-picker label:focus-within {
   outline: 3px solid var(--ink);
   outline-offset: -3px;
 }

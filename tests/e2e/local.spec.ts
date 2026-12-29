@@ -91,17 +91,26 @@ test('the photos of a product are downloaded only after it is chosen, and the pa
   expect(problems).toEqual([]);
 });
 
-test('the arrow keys choose a product and the focus is visible', async ({ page }) => {
+test('the arrow keys choose a product and the focus is visible', async ({ page }, info) => {
   await open(page);
   await section(page).getByRole('radio', { name: 'Ground coffee' }).focus();
   for (const [id, name] of PAIRS.slice(1)) {
     await page.keyboard.press('ArrowRight');
     await expect(section(page).getByRole('radio', { name })).toBeFocused();
     await expect(pair(page, id)).toBeVisible();
+    // For the report: which part of `label:has(:focus-visible)` a browser misses. Checks nothing.
+    const matches = await section(page).getByRole('radio', { name }).evaluate((el) => {
+      const label = el.closest('label')!;
+      return { input: el.matches(':focus-visible'), has: label.matches(':has(:focus-visible)'), within: label.matches(':focus-within') };
+    });
+    info.annotations.push({ type: 'focus', description: `${name}: ${JSON.stringify(matches)}` });
     await expect(page.locator('.local-picker label', { hasText: name })).toHaveCSS('outline-style', 'solid');
     // The frame is drawn inside the label, so it cannot cover the next thumbnail.
     await expect(page.locator('.local-picker label', { hasText: name })).toHaveCSS('outline-offset', '-3px');
   }
+  // A mouse or a finger chooses without the frame.
+  await choose(page, 'Ground coffee');
+  await expect(page.locator('.local-picker label', { hasText: 'Ground coffee' })).toHaveCSS('outline-style', 'none');
 });
 
 test('both photos cover each other, nothing sticks out', async ({ page }) => {

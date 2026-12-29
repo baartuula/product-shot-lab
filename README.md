@@ -124,6 +124,8 @@ ffmpeg -i klip.mp4 -c copy -an -movflags +faststart src/assets/local/steam-cloud
 
 Plakat (`steam-*.webp`, jakość 92) to klatka z 4.8 s każdego filmu, bo na początku pary prawie nie ma. Liczby i opisy są w `clips` i `clipNotes` w `src/data/local.ts`. Odtwarzanie jest w `src/scripts/steam.ts`: jeden przycisk dla obu filmów, wspólna pętla, start tylko po naciśnięciu i dopiero wtedy pobranie plików. Para i filmy produktów zatrzymują się nawzajem zdarzeniami `pair:start`, `pair:stop` i `film:picked` (druga strona jest w `films.ts`). Poniżej 600 px CSS pokazuje z obu filmów tę samą lewą część, 300x480 z 640x640. Bez JavaScriptu zostają plakaty i linki do plików.
 
+Obramowanie zaznaczenia z klawiatury (tu i w porównaniu modeli) ma drugą regułę, `[data-keys] label:focus-within`, z `src/scripts/keys.ts`. W WebKit po strzałce fokus był na dobrym polu, ale `label:has(:focus-visible)` nie rysowało ramki. Test strzałek w `local.spec.ts` zapisuje w `wynik.json` (adnotacja `focus`), która część tego selektora zawodzi.
+
 ## Seria 6 produktów
 
 Sekcja to `src/components/Series.astro`, dane i sumy są w `src/data/series.ts`. Blok "What the series cost" w Numbers liczy się z tych samych danych. Bez JavaScriptu.
