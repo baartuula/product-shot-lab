@@ -81,3 +81,32 @@ test.describe('reduced motion', () => {
     await expect.poll(() => state(page)).toEqual([MUTED, OFF]);
   });
 });
+
+test('the real lamp film starts muted and the button turns the sound on', async ({ page }, info) => {
+  const problems = watch(page);
+  await page.goto('/');
+  const sound = page.getByRole('button', { name: 'Sound for the Brass desk lamp film' });
+  const box = page.locator('[data-film]').filter({ has: sound });
+  const video = box.locator('video');
+  await expect(page.getByText('This film is a 3D render from Blender, not video from a generative model.')).toBeVisible();
+  // Some builds of Chromium cannot play H.264. The buttons must work there too.
+  const plays = await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') !== '');
+  if (!plays) info.annotations.push({ type: 'not checked', description: 'this browser cannot play H.264, only the buttons were tested' });
+
+  await box.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(video).toHaveAttribute('src', /lamp.*\.mp4$/);
+  if (plays) {
+    await expect(box).toHaveClass(/started/);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.duration)).toBeCloseTo(6.5, 1);
+  }
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
+  await expect(video).toHaveJSProperty('muted', false);
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  if (plays) await expect(video).toHaveJSProperty('paused', false);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('paused', true);
+  expect(problems).toEqual([]);
+});

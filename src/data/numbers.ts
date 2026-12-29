@@ -12,6 +12,9 @@ export const coffeeVersions = [
 /** Before version 6: old methods (61.13) and a model comparison (21.77), coffee and a vase together. */
 export const sharedEarlierCredits = 82.9;
 
+/** Four tracks, one for each product, from two jobs (2.85 + 3.73). */
+export const music = { tracks: 4, credits: 6.58 };
+
 export const licences = [
   { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use below 5 million USD yearly revenue' },
   { name: 'Qwen3-VL 4B', use: 'reads the prompt', licence: 'Apache 2.0' },

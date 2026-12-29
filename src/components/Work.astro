@@ -41,9 +41,12 @@ const total = (items: Product[]) => items.reduce((sum, p) => sum + span(p), 0);
                 />
                 {p.film && <FilmPlayer film={p.film} name={p.name} sizes={`${share(1, all)}, 100vw`} />}
               </div>
-              <div class="caption">
-                <h3>{p.name}</h3>
-                <p>{p.note}</p>
+              <div class="below">
+                {p.film && <p class="film-note">{p.film.madeWith}</p>}
+                <div class="caption">
+                  <h3>{p.name}</h3>
+                  <p>{p.note}</p>
+                </div>
               </div>
             </article>
           ))}

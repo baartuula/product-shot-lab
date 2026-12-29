@@ -10,6 +10,7 @@ import sketch from '../assets/graph/motion-1-sketch.jpg';
 import steam from '../assets/graph/motion-2-wan.jpg';
 import assembled from '../assets/graph/motion-3-assembled.jpg';
 import Graph from './Graph.astro';
+import Licence from './Licence.astro';
 
 const photo = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
 const motion = [
@@ -17,7 +18,6 @@ const motion = [
   { src: steam, alt: 'The same shot from the video model, with steam over the mug.', name: 'Clip with steam' },
   { src: assembled, alt: 'The assembled frame: the approved photo with the steam added.', name: 'Assembled' },
 ];
-const filmTools = [...videoModels, ...(musicModel ? [musicModel] : [])];
 ---
 
 <section class="how" id="how-it-works" aria-labelledby="how-title">
@@ -100,15 +100,33 @@ const filmTools = [...videoModels, ...(musicModel ? [musicModel] : [])];
     <li class="step wide">
       <h3>Motion</h3>
       <p>
-        A film starts as a free Blender sketch. In the coffee film the video model adds only the steam, and a script lays
-        it over the approved photo, so the small print stays readable.
+        A language model writes the script, then the film starts as a free Blender sketch. From there it can go two ways.
       </p>
+      <div class="routes">
+        <p>
+          <strong>Lamp.</strong> Animated and rendered in Blender for 0 credits. GPT and Gemini judged it separately. The
+          render got 5/5 and 4/5 for realism, but 3/5 and 2/5 for motion. After that, the moment when the shade hangs in
+          the air was cut shorter. An agent approved the film overnight.
+        </p>
+        <p>
+          <strong>Coffee, shown below.</strong> A video model adds only the steam, and a script lays it over the approved
+          photo, so the small print stays readable.
+        </p>
+      </div>
       <div class="motion">
         {motion.map((shot) => (
           <div><Picture src={shot.src} alt={shot.alt} widths={[160, 320, 480, 640]} sizes="(min-width: 1024px) 18vw, 30vw" {...photo} /><p>{shot.name}</p></div>
         ))}
       </div>
-      <p class="tools">{filmTools.map((tool) => <span>{tool.name} {tool.use} ({tool.licence}).</span>)}</p>
+      <p class="tools">
+        {videoModels.map((tool) => <span>{tool.name} {tool.use} (<Licence tool={tool} />). </span>)}
+        {musicModel && (
+          <span>
+            The music is AI-generated: {musicModel.name} {musicModel.use} (<Licence tool={musicModel} />). The final chord
+            and the sound effects are synthesised by a Python script.
+          </span>
+        )}
+      </p>
     </li>
   </ol>
 </section>

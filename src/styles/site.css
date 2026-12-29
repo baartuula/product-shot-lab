@@ -436,6 +436,11 @@ section {
   max-width: 34em;
   margin-top: 18px;
 }
+/* Under the film: the same shares as in .media, so the note lines up with it. */
+.film-note {
+  font-size: 15px;
+  line-height: 1.4;
+}
 .caption p {
   margin-top: 4px;
   font-size: 17px;
@@ -464,6 +469,26 @@ section {
   }
   .flip .media {
     flex-direction: row-reverse;
+  }
+  .row-film .below {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 20px;
+  }
+  .row-film.flip .below {
+    flex-direction: row;
+  }
+  .film-note {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 18px;
+  }
+  .row-film .caption {
+    flex: calc(var(--g) - 1) 1 20px;
+    max-width: none;
+  }
+  .row-film .caption p {
+    max-width: 34em;
   }
   .row-solo {
     max-width: none;
@@ -649,13 +674,17 @@ th small {
   font-size: 15px;
   color: var(--muted);
 }
+.routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin-bottom: 22px;
+  font-size: 17px;
+}
 .step .tools {
   margin: 18px 0 0;
   font-size: 15px;
   color: var(--muted);
-}
-.tools span {
-  margin-right: 0.5em;
 }
 
 .graph {
@@ -824,6 +853,9 @@ th small {
   margin: 8px 0 16px;
   font-size: 17px;
 }
+.tables .next {
+  margin-top: 40px;
+}
 .tables .small {
   font-size: 15px;
 }
@@ -946,6 +978,10 @@ th small {
     margin-top: 14px;
     padding: 0 16px;
   }
+  .film-note {
+    margin-top: 10px;
+    padding: 0 16px;
+  }
   .how-head, .tables, .about, .footer {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -979,6 +1015,10 @@ th small {
   .script th, .script td {
     padding-right: 12px;
     font-size: 15px;
+  }
+  .routes {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 16px;
   }
   .motion {
     gap: 8px;

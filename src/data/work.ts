@@ -6,6 +6,8 @@ import coffeeRejected from '../assets/work/coffee-rejected.jpg';
 import oilAd from '../assets/work/oil-ad.jpg';
 import oilOriginal from '../assets/work/oil-original.jpg';
 import oilRejected from '../assets/work/oil-rejected.jpg';
+import lampFilm from '../assets/films/lamp.mp4';
+import lampPoster from '../assets/films/lamp.jpg';
 import lampAd from '../assets/work/lamp-ad.jpg';
 import lampOriginal from '../assets/work/lamp-original.jpg';
 import lampRejected from '../assets/work/lamp-rejected.jpg';
@@ -69,6 +71,12 @@ export const products: Product[] = [
       { src: lampRejected, alt: 'Lamp take that was not kept: the base is darker and the charging symbol is distorted.' },
     ],
     note: 'The model distorted the charging symbol on the base, so a script moved it over from the shop photo. The brass came out warmer than in that photo.',
+    film: {
+      src: lampFilm,
+      poster: lampPoster,
+      alt: 'Film: the parts of the brass lamp land on the table and lock together, then the lamp lights up.',
+      madeWith: 'This film is a 3D render from Blender, not video from a generative model.',
+    },
     job: {
       credits: '8.81',
       seconds: '32.2',
@@ -83,4 +91,9 @@ export const videoModels: FilmTool[] = [
 ];
 
 /** The model that made the music. While it is undefined, the page says nothing about music. */
-export const musicModel: FilmTool | undefined = undefined;
+export const musicModel: FilmTool | undefined = {
+  name: 'ACE-Step 1.5 XL Turbo',
+  use: 'made the music',
+  licence: 'MIT',
+  licenceUrl: 'https://github.com/ace-step/ACE-Step-1.5/blob/main/LICENSE',
+};

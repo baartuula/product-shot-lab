@@ -8,10 +8,12 @@ export interface Shot {
 export interface Film {
   /** 1:1, 5-9 s, with music. Import the .mp4 file at the top of work.ts. */
   src: string;
-  /** First frame of the film, 1:1. */
+  /** Last frame of the film, 1:1. Without motion or JavaScript it is all people see, so it shows the finished product. */
   poster: ImageMetadata;
   /** What the film shows, for screen readers. */
   alt: string;
+  /** How the picture was made, as a full sentence. Shown under the film. */
+  madeWith: string;
 }
 
 export interface Product {
@@ -36,4 +38,5 @@ export interface FilmTool {
   /** What it does, as the end of a sentence: "makes the steam". */
   use: string;
   licence: string;
+  licenceUrl?: string;
 }

@@ -64,11 +64,33 @@ test('films, music and new products show up only when they are in the data', () 
   assert.equal(count(pages['dist-probne'], '[data-film]'), 2);
   assert.equal(count(pages['dist-probne'], '.product'), count(pages.dist, '.product') + 1);
   assert.match(pages['dist-probne'].text, /Sample Music Model/);
-  if (/musicModel: FilmTool \| undefined = undefined/.test(real)) assert.doesNotMatch(pages.dist.querySelector('body').text, /music/i);
+  const music = /musicModel: FilmTool \| undefined = \{\s+name: '([^']+)'/.exec(real)?.[1];
+  const text = pages.dist.querySelector('body').text;
+  if (music) assert.ok(text.includes(music) && /The music is AI-generated/.test(text));
+  else assert.doesNotMatch(text, /music/i);
+  for (const page of Object.values(pages)) {
+    for (const product of page.querySelectorAll('.product')) {
+      assert.equal(count(product, '.film-note'), count(product, '[data-film]'), 'every film says how it was made');
+    }
+  }
   for (const video of pages['dist-probne'].querySelectorAll('video')) {
     assert.equal(video.getAttribute('preload'), 'none');
     assert.equal(video.getAttribute('src'), undefined);
     assert.notEqual(video.getAttribute('muted'), undefined);
+  }
+});
+
+test('the lamp film is described honestly', () => {
+  const lamp = pages.dist.querySelectorAll('.product').find((p) => /lamp/i.test(p.querySelector('h3').text));
+  assert.match(lamp.querySelector('.film-note').text, /3D render from Blender, not video from a generative model/);
+});
+
+test('films are light, start before they are fully loaded, and have sound', () => {
+  for (const f of files('dist').filter((f) => f.endsWith('.mp4'))) {
+    const data = readFileSync(`dist/${f}`);
+    assert.ok(data.length < 3_000_000, `${f}: too heavy`);
+    assert.ok(data.indexOf('moov') < data.indexOf('mdat'), `${f}: use -movflags +faststart`);
+    assert.ok(data.includes('avc1') && data.includes('mp4a'), `${f}: needs H.264 video and AAC sound`);
   }
 });
 

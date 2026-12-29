@@ -1,0 +1,9 @@
+---
+import type { FilmTool } from '../data/types';
+
+interface Props {
+  tool: FilmTool;
+}
+const { tool } = Astro.props;
+---
+{tool.licenceUrl ? <a href={tool.licenceUrl}>{tool.licence}</a> : tool.licence}

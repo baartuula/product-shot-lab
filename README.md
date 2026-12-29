@@ -41,34 +41,46 @@ Układ w Work, nagłówek "Eight takes. Four kept." i zdjęcia w Numbers przelic
 
 ## Film przy produkcie
 
-Film jest kwadratowy, trwa 5-9 s i ma muzykę. Najpierw przygotuj lekki plik z dźwiękiem i plakat:
+Film jest kwadratowy, trwa 5-9 s i ma muzykę. Najpierw przygotuj lekki plik z dźwiękiem. Gdy film jest już kwadratowy, w H.264 i AAC i waży do 3 MB, nie koduj go drugi raz:
 
 ```bash
 mkdir -p src/assets/films
+ffmpeg -i film.mp4 -c copy -movflags +faststart src/assets/films/coffee.mp4
+```
+
+Gdy jest za ciężki albo w innym kształcie:
+
+```bash
 ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
   -c:v libx264 -crf 26 -preset medium -pix_fmt yuv420p \
   -map 0:v:0 -map 0:a:0 -c:a aac -b:a 128k -movflags +faststart src/assets/films/coffee.mp4
-ffmpeg -i src/assets/films/coffee.mp4 -frames:v 1 -update 1 -q:v 2 src/assets/films/coffee.jpg
 ```
 
-`-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Celuj w plik do ok. 2 MB; większy zmniejsz przez `-crf 28`.
+`-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 3 MB, dźwięku i `faststart`.
 
-Potem w `src/data/work.ts` dodaj importy i pole `film` w produkcie:
+Plakat to ostatnia klatka, bo widać na niej gotowy produkt. Osoba z ograniczonym ruchem lub bez JavaScriptu zobaczy tylko plakat:
+
+```bash
+ffmpeg -sseof -0.5 -i src/assets/films/coffee.mp4 -update 1 -q:v 2 src/assets/films/coffee.jpg
+```
+
+Potem w `src/data/work.ts` dodaj importy i pole `film` w produkcie. `madeWith` to widoczny podpis pod filmem: napisz w nim zgodnie z prawdą, jak powstał obraz.
 
 ```ts
 import coffeeFilm from '../assets/films/coffee.mp4';
 import coffeePoster from '../assets/films/coffee.jpg';
 
-    film: { src: coffeeFilm, poster: coffeePoster, alt: 'What happens in the film, in one sentence.' },
+    film: {
+      src: coffeeFilm,
+      poster: coffeePoster,
+      alt: 'What happens in the film, in one sentence.',
+      madeWith: 'This film is a 3D render from Blender, not video from a generative model.',
+    },
 ```
 
 Bez pola `film` na stronie nic o filmie nie widać. Film startuje wyciszony, gdy jest w kadrze. Gra najwyżej jeden naraz.
 
-Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`; dopóki ma wartość `undefined`, strona nic o muzyce nie mówi:
-
-```ts
-export const musicModel: FilmTool | undefined = { name: '...', use: 'makes the music', licence: '...' };
-```
+Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`, z linkiem do licencji w `licenceUrl`. Gdy ma wartość `undefined`, strona nic o muzyce nie mówi. Drogi powstania filmów opisuje krok "Motion" w `src/components/HowItWorks.astro`.
 
 ## O Bartoszu i kontakt
 
@@ -100,4 +112,8 @@ Usuń `noindex` z `src/layouts/Page.astro` i zmień `public/robots.txt`. Testy p
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
 | Fragment scenariusza filmu | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |
-| Licencje | `portfolio/graf/licencje.md`, `licencje.md` |
+| Muzyka: 4 utwory, 6.58 kredytu (2.85 + 3.73) | `noc/BUDZET.md`, wiersz 03:13 |
+| Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
+| Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
+| Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |
+| Licencje | `portfolio/graf/licencje.md`, `licencje.md`, muzyka `noc/plan-klipow.md` |
