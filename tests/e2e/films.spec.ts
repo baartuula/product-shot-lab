@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { TEST_DATA, watch } from './helpers';
+import { introDone, TEST_DATA, watch } from './helpers';
 
 const film = (page: Page, n: number) => page.locator('[data-film]').nth(n);
 const show = (page: Page, n: number) =>
@@ -95,6 +95,52 @@ test('films load only near the screen', async ({ page }) => {
   await page.goto(TEST_DATA);
   await page.waitForTimeout(500);
   expect(asked.filter((u) => u.includes('sample-2'))).toEqual([]);
+});
+
+test('real films: nothing downloads before scrolling, then only near the screen, and at most one plays', async ({ page }) => {
+  const asked = new Set<string>();
+  page.on('request', (r) => {
+    const { pathname } = new URL(r.url());
+    if (pathname.endsWith('.mp4')) asked.add(pathname);
+  });
+  // Counts the films that are not paused at every start, so nothing between two steps gets lost.
+  await page.addInitScript(() => {
+    const most = { films: 0 };
+    Object.assign(window, { most });
+    const count = () => {
+      most.films = Math.max(most.films, [...document.querySelectorAll('video')].filter((v) => !v.paused).length);
+    };
+    for (const type of ['play', 'playing', 'pause']) document.addEventListener(type, count, true);
+  });
+  await page.goto('/');
+  await introDone(page);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1000);
+  expect([...asked], 'films asked for before scrolling').toEqual([]);
+
+  const plays = await page.evaluate(
+    () => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') !== '',
+  );
+  const films = await page.locator('[data-film] video').evaluateAll((all) => all.map((v) => (v as HTMLElement).dataset.src!));
+  expect(films.length).toBeGreaterThan(0);
+  const seen = new Set<string>();
+  const end = await page.locator('#how-it-works').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  for (let y = 0; y <= end; y += 150) {
+    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+    await page.waitForTimeout(100);
+    const now = await page.locator('[data-film]').evaluateAll((all) =>
+      all.map((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        const video = el.querySelector('video')!;
+        return { src: video.dataset.src!, near: top < innerHeight + 400 && bottom > -400, on: !video.paused };
+      }),
+    );
+    expect(now.filter((film) => film.on).length, `films playing at ${y}`).toBeLessThanOrEqual(1);
+    for (const film of now) if (film.near) seen.add(film.src);
+    for (const src of asked) expect([...seen], `${src} asked for at ${y}, far from the screen`).toContain(src);
+  }
+  expect(await page.evaluate(() => (window as unknown as { most: { films: number } }).most.films)).toBe(1);
+  if (plays) expect([...asked].sort()).toEqual([...films].sort());
 });
 
 test.describe('reduced motion', () => {

@@ -10,6 +10,8 @@ import coffeeFilm from '../assets/films/coffee.mp4';
 import coffeePoster from '../assets/films/coffee.jpg';
 import oilFilm from '../assets/films/oil.mp4';
 import oilPoster from '../assets/films/oil.jpg';
+import pitchersFilm from '../assets/films/pitchers.mp4';
+import pitchersPoster from '../assets/films/pitchers.jpg';
 import lampFilm from '../assets/films/lamp.mp4';
 import lampPoster from '../assets/films/lamp.jpg';
 import lampAd from '../assets/work/lamp-ad.jpg';
@@ -74,6 +76,12 @@ export const products: Product[] = [
       { src: pitchersRejected, alt: 'Pitchers take that was not kept: the shadow under them looks artificial.' },
     ],
     note: 'No lettering here, so the pattern had to hold: eight rows on each pitcher. The colours came out darker than in the shop photo.',
+    film: {
+      src: pitchersFilm,
+      poster: pitchersPoster,
+      alt: 'Film: two lemons roll in and collide, one flies up in front of the pitchers, both pitchers land hard on the table, then the lemons come to rest beside them.',
+      madeWith: 'This film is a 3D render from Blender, not video from a generative model.',
+    },
     job: { credits: '7.58', seconds: '27.7', reviews: 'Both AI reviewers failed it. Bartosz kept it.' },
   },
   {

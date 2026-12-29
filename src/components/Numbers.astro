@@ -7,6 +7,7 @@ import { inWords, ratio } from '../lib/rows';
 import Licence from './Licence.astro';
 
 const kept = products.length;
+const films = products.filter((p) => p.film).length;
 const takes = products.reduce((n, p) => n + 1 + p.rejected.length, 0);
 const coffeeCredits = coffeeVersions.reduce((n, v) => n + v.credits, 0);
 const coffeeImages = coffeeVersions.reduce((n, v) => n + v.images, 0);
@@ -84,8 +85,9 @@ const crosses = ['M8 10 94 92M92 6 6 96', 'M6 14 92 88M95 10 10 92', 'M10 8 90 9
         <>
           <h3 class="next">What the films cost</h3>
           <p>
-            {inWords(music.tracks)} music tracks, one for each product, cost {music.credits.toFixed(2)} credits. The steam clip
-            in the coffee film cost {steamClipCredits.toFixed(2)}. The Blender renders cost 0 credits.
+            All {inWords(films).toLowerCase()} films together cost {(steamClipCredits + music.credits).toFixed(2)} credits: {steamClipCredits.toFixed(2)} for
+            the steam clip in the coffee film and {music.credits.toFixed(2)} for {inWords(music.tracks).toLowerCase()} music tracks, one for each
+            product. The Blender renders cost 0 credits.
           </p>
         </>
       )}
