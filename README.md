@@ -107,7 +107,7 @@ Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na 
 
 ## Kto zatwierdził wyniki
 
-Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i obraz wszystkich czterech filmów. Słowo "visuals" jest celowe, bo muzyka nie jest jeszcze zatwierdzona. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
+Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i cztery filmy. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
 
 ## O Bartoszu i kontakt
 
@@ -152,7 +152,8 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
 | Fragment scenariusza filmu kawy, plan 9 s | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |
-| Muzyka: 4 utwory, 6.58 kredytu (2.85 + 3.73); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersz 03:13 |
+| Muzyka: 16 utworów (4 + 2 + 7 + 3 ujęcia poprawek), na stronie 4; 16.73 kredytu za wszystkie próby (6.58 + 1.05 + 9.10); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersze 03:13, 08:44 i 09:00; wybór Bartosza: wiersz 10:07 |
+| Muzyka lampki, olejku i dzbanków: finał z samego utworu, skrypt dodał ciche dźwięki przedmiotów | `wideo/reszta/muzyka-3/ocena.md`, `noc/muzyka/mix_muzyka3.py` |
 | Film kawy: 6 s, render do 2.75 s | `portfolio/filmy/kawa.mp4`, `strona/film-kawa-zlecenie.md` |
 | Film kawy: ujęcie z parą 23.46 kredytu | `wideo/klip-1/raport.md` |
 | Film kawy: render za 0 kredytów, krótsze zwolnienie, słońce od pierwszej klatki | `wideo/dynamiczne/poprawki-2.md`, `wideo/dynamiczne/poprawki-3.md` |
@@ -160,7 +161,7 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film olejku: render z Blendera, 0 kredytów, 4.67 s | `noc/BUDZET.md`, wiersze 04:31 i 04:36; `noc/olejek-dzwiek.md` |
 | Film dzbanków: ze zdjęcia, Wan 2.2 z LoRA lightx2v (4 kroki), klip odwrócony, dzbanki wklejone ze zdjęcia, 6.6 kredytu, 4.5 s | `wideo/reszta/dzbanki-wan/` (`README.md`, `koszt.md`, `skladanie.py`, `graf-wan-i2v.json`), `portfolio/filmy/dzbanki.mp4` |
 | Film dzbanków: pierwsza wersja, render z Blendera, odpadła | `noc/BUDZET.md`, wiersz 07:30 |
-| Praca nad filmami razem: 36.64 kredytu (para 23.46 + klip dzbanków 6.6 + muzyka 6.58 + rendery 0) | suma wierszy o parze, dzbankach i muzyce w tej tabeli |
+| Praca nad filmami razem: 46.79 kredytu (para 23.46 + klip dzbanków 6.6 + muzyka 16.73 + rendery 0) | suma wierszy o parze, dzbankach i muzyce w tej tabeli |
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |

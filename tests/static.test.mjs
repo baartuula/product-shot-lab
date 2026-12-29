@@ -52,7 +52,8 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /There are four films on this page\. The film work cost 36\.64 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 6\.58 for four music tracks\./);
+  assert.match(text, /There are four films on this page\. The film work cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, four of them used\./);
+  assert.match(text.replace(/\s+/g, ' '), /A Python script made the sounds of the objects, and the final chord in the coffee film\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
   assert.equal(text.match(/overnight|approved/g)?.length ?? 0, approval.match(/overnight|approved/g)?.length ?? 0, 'no other text about approval');

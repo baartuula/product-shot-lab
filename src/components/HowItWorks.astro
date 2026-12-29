@@ -139,8 +139,8 @@ const linked = [...videoModels, ...(musicModel ? [musicModel] : [])].filter((too
           {videoModels.map((tool) => <span>{tool.name} {tool.use}{!tool.licenceUrl && ` (${tool.licence})`}. </span>)}
           {musicModel && (
             <span>
-              {musicModel.name} generated the music{!musicModel.licenceUrl && ` (${musicModel.licence})`}. The final chord and
-              the sound effects are synthesised by a Python script.
+              {musicModel.name} generated the music{!musicModel.licenceUrl && ` (${musicModel.licence})`}. A Python script
+              made the sounds of the objects, and the final chord in the coffee film.
             </span>
           )}
         </p>
