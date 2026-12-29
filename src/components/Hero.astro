@@ -12,7 +12,7 @@ const links = [
 ];
 // Same formula as --S in site.css: the height of the stage.
 const stage = (share: number) =>
-  `(min-width: 1024px) calc(max(640px, min(100svh, 62.5vw)) * ${share}), calc(max(300px, min(135.9vw, 100svh - 314px)) * ${share})`;
+  `(min-width: 1024px) calc(max(640px, min(100svh, 62.5vw)) * ${share}), calc(max(300px, min(135.9vw, 100svh - 344px)) * ${share})`;
 ---
 
 <header class="hero" id="top">
@@ -30,6 +30,7 @@ const stage = (share: number) =>
           fetchpriority="high"
           draggable="false"
         />
+        <NavCopy tone="dark" />
         <div class="ad-clip">
           <Picture
             src={ad}
@@ -42,7 +43,7 @@ const stage = (share: number) =>
             fetchpriority="high"
             draggable="false"
           />
-          <NavCopy />
+          <NavCopy tone="light" />
         </div>
         <div class="grab" data-grab></div>
         <label class="sr" for="compare">Compare the shop photo and the ad shot</label>
@@ -82,6 +83,7 @@ const stage = (share: number) =>
       <p class="lead">
         One catalogue photo, a simple 3D scene and a ComfyUI workflow you can run again on the next product.
       </p>
+      <p class="by">Bartosz directed the AI agents and set the quality and budget limits.</p>
       <a class="button" href="#how-it-works">See how it works</a>
       <p class="spec">Speculative work<span class="wide"> by Bartosz</span>. Not commissioned by the brands shown.</p>
     </div>

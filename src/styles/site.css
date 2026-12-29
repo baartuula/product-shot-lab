@@ -125,6 +125,17 @@ small, .small {
   transform: translateY(1px);
 }
 
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* The word stays in line with its row, the space for the finger is below it. */
+td .tap {
+  align-items: flex-start;
+}
+
 /* ---------- Hero ----------
    The approved frame is 1440 x 900. --S is its height on this screen and --u one
    of its pixels. The shop photo is 1.6 x 1 S, the ad shot 1 x 1 S, both from the
@@ -221,14 +232,22 @@ html.intro .handle {
 }
 .bar, .bar-copy {
   position: absolute;
-  top: 28px;
+  top: 20px;
   left: 0;
   width: 100cqw;
   padding: 0 var(--side);
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   line-height: 1.4;
+}
+/* Tall enough for a finger. Around the words the photo can still be dragged. */
+.bar .logo, .bar .nav-wide a, .bar summary, .bar-copy > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 .bar {
   pointer-events: none;
@@ -238,16 +257,30 @@ html.intro .handle {
 }
 .bar-copy {
   left: calc(-1 * var(--x));
+}
+.bar-copy.light {
   color: #fff;
 }
 .bar-copy .menu-word {
   visibility: hidden;
+}
+/* The copies carry the colour. See NavCopy.astro. */
+.bar .logo, .nav-small summary {
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .bar-copy {
+    display: none;
+  }
 }
 .logo {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
   text-decoration: none;
+}
+.nav-wide {
+  display: flex;
 }
 .nav-wide a {
   margin-left: 32px;
@@ -259,7 +292,7 @@ html.intro .handle {
   text-decoration: underline;
   text-decoration-thickness: 2px;
 }
-.nav-small {
+.nav-small, .by {
   display: none;
 }
 .hero-text {
@@ -297,7 +330,7 @@ h1 {
 
 @media (max-width: 1023px) {
   .hero-in {
-    --S: max(300px, min(135.9cqw, 100svh - 314px));
+    --S: max(300px, min(135.9cqw, 100svh - 344px));
     --x: min(0px, 62.3cqw - 0.648 * var(--S));
     --o: 18.7;
     display: flex;
@@ -323,7 +356,6 @@ h1 {
     padding: 0 16px;
   }
   .logo {
-    padding: 10px 0;
     font-size: 18px;
   }
   .nav-wide {
@@ -335,7 +367,6 @@ h1 {
     z-index: 3;
   }
   .nav-small summary, .bar-copy .menu-word {
-    padding: 10px 0;
     font-size: 17px;
     font-weight: 600;
     list-style: none;
@@ -343,6 +374,24 @@ h1 {
   }
   .bar-copy .menu-word {
     visibility: visible;
+  }
+  /* The sun on the wall and the top of the bag come close to the words here. */
+  @media (max-width: 479px), (max-height: 700px) {
+    .bar-copy {
+      isolation: isolate;
+    }
+    .bar-copy::before {
+      content: '';
+      position: absolute;
+      inset: -8px 0 auto;
+      z-index: -1;
+      height: 56px;
+      background: linear-gradient(#ffffff80 44px, #fff0);
+    }
+    .bar-copy.light::before {
+      height: 116px;
+      background: linear-gradient(#1f171280 44px, #1f171200);
+    }
   }
   .nav-small summary::-webkit-details-marker {
     display: none;
@@ -376,6 +425,12 @@ h1 {
   .hero .lead {
     margin: 16px 0;
     font-size: 17px;
+  }
+  .by {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    line-height: 1.4;
   }
   .spec {
     order: 1;
@@ -490,6 +545,13 @@ section {
   .row-film .caption p {
     max-width: 34em;
   }
+  /* Photos may touch the edge of the screen, text keeps the margin of the page. */
+  .row:not(.flip, .row-solo) .product:first-child .caption > * {
+    padding-left: var(--side);
+  }
+  .row-film.flip .caption > * {
+    padding-right: var(--side);
+  }
   .row-solo {
     max-width: none;
   }
@@ -534,7 +596,7 @@ section {
 .film.started video {
   visibility: visible;
 }
-.film-buttons {
+.film-buttons, .film-file {
   position: absolute;
   left: 12px;
   bottom: 12px;
@@ -544,7 +606,7 @@ section {
 .film-buttons[hidden] {
   display: none;
 }
-.film-buttons button {
+.film-buttons button, .film-file {
   min-width: 72px;
   min-height: 44px;
   padding: 0 14px;
@@ -557,6 +619,9 @@ section {
 }
 .film-buttons button:hover {
   background: #efe7e0;
+}
+.film-file {
+  padding: 14px;
 }
 .film-buttons [aria-pressed='true'] {
   background: var(--ink);
@@ -685,6 +750,11 @@ th small {
   margin-bottom: 22px;
   font-size: 17px;
 }
+.step > .tap {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
 .step .tools {
   margin: 18px 0 0;
   font-size: 15px;
@@ -693,12 +763,12 @@ th small {
 
 .graph {
   display: grid;
-  grid-template-columns: 116px minmax(40px, 1fr) 124px minmax(32px, 0.7fr) 380px;
+  grid-template-columns: 104px minmax(20px, 1fr) 104px minmax(14px, 0.5fr) minmax(0, 3.6fr) minmax(12px, 0.4fr) 104px minmax(12px, 0.4fr) minmax(0, 3.6fr);
   align-items: stretch;
 }
 .inputs {
   display: grid;
-  grid-template-rows: repeat(3, 116px);
+  grid-template-rows: repeat(3, 104px);
   gap: 16px;
 }
 .tile, .tile img {
@@ -745,9 +815,9 @@ th small {
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  height: 220px;
-  padding: 12px;
-  border-radius: 62px;
+  height: 200px;
+  padding: 8px;
+  border-radius: 52px;
   background: var(--ink);
   color: #fff;
   font-size: 15px;
@@ -758,11 +828,34 @@ th small {
   font-size: 18px;
   font-weight: 680;
 }
-.result {
+.wire {
+  align-self: center;
+  height: 7px;
+  background: var(--ink);
+}
+.shot {
+  position: relative;
   align-self: center;
 }
-.result img {
+.shot img {
   width: 100%;
+}
+.shot p {
+  position: absolute;
+  top: calc(100% + 8px);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.repair {
+  align-self: center;
+  padding: 14px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
 }
 
 /* ---------- Numbers ---------- */
@@ -918,6 +1011,13 @@ th small {
 .footer p {
   max-width: 44em;
 }
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  margin: -12px 0 4px;
+}
 .footer strong {
   color: #fff;
 }
@@ -936,9 +1036,6 @@ th small {
   }
   .step.narrow {
     max-width: 640px;
-  }
-  .graph {
-    grid-template-columns: 116px minmax(40px, 1fr) 124px minmax(32px, 0.7fr) minmax(0, 380px);
   }
 }
 
@@ -1032,8 +1129,15 @@ th small {
     gap: 8px;
   }
   .graph {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 10px 88px 10px minmax(0, 1fr);
     justify-items: center;
+    padding-bottom: 28px;
+  }
+  .graph > .inputs, .graph > .wires, .model {
+    grid-column: 1 / -1;
+  }
+  .graph > .wire {
+    width: 100%;
   }
   .inputs {
     width: 100%;
@@ -1052,7 +1156,11 @@ th small {
     height: 44px;
   }
   .out {
-    height: 28px;
+    height: 36px;
+  }
+  .repair {
+    padding: 10px 4px;
+    font-size: 13px;
   }
   .graph .across {
     display: none;
@@ -1068,8 +1176,8 @@ th small {
     height: auto;
     padding: 12px 24px;
   }
-  .result {
-    width: 80%;
+  .shot {
+    width: 100%;
   }
 }
 

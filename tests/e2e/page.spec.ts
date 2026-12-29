@@ -30,6 +30,65 @@ for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as con
   });
 }
 
+for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as const) {
+  test(`${name}: every link and button has room for a finger`, async ({ page }, info) => {
+    await page.goto(url);
+    await introDone(page);
+    const targets = () =>
+      page.locator('a, summary, button').evaluateAll((all) =>
+        all.filter((el) => el.checkVisibility()).map((el) => {
+          const { left, top, right, bottom } = el.getBoundingClientRect();
+          return { name: el.textContent!.trim().replace(/\s+/g, ' '), left, top: top + scrollY, right, bottom: bottom + scrollY };
+        }),
+      );
+    const check = async (where: string, all: Awaited<ReturnType<typeof targets>>) => {
+      expect(all.length, where).toBeGreaterThan(8);
+      for (const t of all) {
+        expect(t.right - t.left, `${where}: width of "${t.name}"`).toBeGreaterThanOrEqual(43.99);
+        expect(t.bottom - t.top, `${where}: height of "${t.name}"`).toBeGreaterThanOrEqual(43.99);
+      }
+    };
+    for (const width of info.project.name === '390' ? [390, 320, 768] : [1440, 1024]) {
+      await page.setViewportSize({ width, height: 844 });
+      const all = await targets();
+      await check(`${width}`, all);
+      for (const [i, a] of all.entries()) {
+        for (const b of all.slice(i + 1)) {
+          const apart = a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5;
+          expect(apart, `${width}: "${a.name}" and "${b.name}" do not overlap`).toBe(true);
+        }
+      }
+      if (info.project.name !== '390') continue;
+      await page.getByText('Menu', { exact: true }).last().click();
+      await expect(page.locator('.nav-small nav')).toBeVisible();
+      await check(`${width}, open menu`, await targets());
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.nav-small nav')).toBeHidden();
+    }
+  });
+
+  test(`${name}: text in Work keeps the margin of the page`, async ({ page }, info) => {
+    await page.goto(url);
+    for (const width of info.project.name === '390' ? [320, 390, 600, 899] : [900, 1024, 1180, 1440, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const side = width < 900 ? 16 : 48;
+      const lines = await page.locator('.work').evaluate((work) =>
+        [...work.querySelectorAll('h2, .caption h3, .caption p, .film-note')].map((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const box = range.getBoundingClientRect();
+          return { text: el.textContent!.slice(0, 30), left: box.left, right: box.right, first: el.matches('h2, .row:not(.flip, .row-solo) > .product:first-child .caption *') };
+        }),
+      );
+      for (const line of lines) {
+        expect(line.left, `${width}: ${line.text}`).toBeGreaterThanOrEqual(side - 1);
+        expect(line.right, `${width}: ${line.text}`).toBeLessThanOrEqual(width - side + 1);
+        if (line.first) expect(line.left, `${width}: ${line.text} in line with the heading`).toBeLessThan(side + 3);
+      }
+    }
+  });
+}
+
 test('menu links lead to their sections', async ({ page }, info) => {
   await page.goto('/');
   await introDone(page);

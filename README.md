@@ -58,10 +58,10 @@ ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
 
 `-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 6 MB, dźwięku i `faststart`. Test w przeglądarce sam obejmuje każdy film z danych.
 
-Plakat to ostatnia klatka, bo widać na niej gotowy produkt. Osoba z ograniczonym ruchem lub bez JavaScriptu zobaczy tylko plakat:
+Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy tylko plakat, a osoba z ograniczonym ruchem do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa: 0.71 s, lampka: 2.0 s):
 
 ```bash
-ffmpeg -sseof -0.5 -i src/assets/films/coffee.mp4 -update 1 -q:v 2 src/assets/films/coffee.jpg
+ffmpeg -ss 0.7 -i src/assets/films/coffee.mp4 -frames:v 1 -update 1 -q:v 2 src/assets/films/coffee.jpg
 ```
 
 Potem w `src/data/work.ts` dodaj importy i pole `film` w produkcie. `madeWith` to widoczny podpis pod filmem: napisz w nim zgodnie z prawdą, jak powstał obraz.
@@ -82,6 +82,10 @@ Bez pola `film` na stronie nic o filmie nie widać. Film startuje wyciszony, gdy
 
 Modele wideo dopisz do `videoModels` w tym samym pliku. Model muzyki to `musicModel`, z linkiem do licencji w `licenceUrl`. Gdy ma wartość `undefined`, strona nic o muzyce nie mówi. Drogi powstania filmów opisuje krok "Motion" w `src/components/HowItWorks.astro`.
 
+## Kto zatwierdził wyniki
+
+Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Gdy Bartosz sam przyjmie lampkę lub filmy, zmień tylko to zdanie. Test pilnuje, że stoi na stronie raz.
+
 ## O Bartoszu i kontakt
 
 Wszystko jest w `src/data/about.ts`. Pola z `todo('...')` widać na stronie jako ramki "To fill in". Zamień `todo('...')` na zwykły tekst lub link. Bez e-maila i telefonu.
@@ -89,6 +93,17 @@ Wszystko jest w `src/data/about.ts`. Pola z `todo('...')` widać na stronie jako
 ## Przed publikacją
 
 Usuń `noindex` z `src/layouts/Page.astro` i zmień `public/robots.txt`. Testy pilnują obu, więc trzeba je wtedy poprawić.
+
+## Skąd są zdjęcia ze sklepu
+
+Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źródło: `abo/README-abo.md` w folderze roboczym projektu.
+
+| Produkt | Obraz | Numer produktu | Marka |
+|---|---|---|---|
+| Kawa | 81fGaa+ArIL | B07462T9FB | Allegro Coffee |
+| Butelka | 71WNNejOi1L | B00MHX0EFE | 365 Everyday Value |
+| Dzbanki | 81xTOG+Ce9L | B07HSK2H7M | Rivet |
+| Lampka | 71L0IBlk8KL | B07B4ZFBWP | Stone & Beam |
 
 ## Skąd są liczby
 
@@ -108,7 +123,7 @@ Usuń `noindex` z `src/layouts/Page.astro` i zmień `public/robots.txt`. Testy p
 | Kawa, wersja 10: 2 zdjęcia, 5.86 | `proba/v10/raport.md` |
 | Kawa, wersja 11: 2 zdjęcia, 7.47 | `proba/v11/raport.md` |
 | Kawa, wersje 6-13 razem: 59.62, 19 zdjęć | suma powyższych, zgodna z pulą 60 kredytów |
-| Wcześniejsze próby kawy i wazonu: 82.90 (61.13 + 21.77) | `proba/v5/raport-runda2.md` |
+| Wcześniejsze próby kawy i wazonu: 82.90 razem | `kom-298.txt`, `handoff-trzeci-produkt.txt` |
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
 | Fragment scenariusza filmu kawy, plan 9 s | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |

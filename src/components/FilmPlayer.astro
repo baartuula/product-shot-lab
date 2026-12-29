@@ -13,6 +13,7 @@ const { film, name, sizes } = Astro.props;
 <div class="film" data-film>
   <Picture src={film.poster} alt={film.alt} widths={[360, 540, 720, 1080]} {sizes} formats={['avif', 'webp']} loading="lazy" />
   <video muted loop playsinline preload="none" width="1080" height="1080" data-src={film.src} aria-hidden="true" tabindex="-1"></video>
+  <noscript><a class="film-file" href={film.src}>Watch the {name} film (MP4)</a></noscript>
   <div class="film-buttons" hidden>
     <button type="button" data-play><span data-play-word>Play</span><span class="sr"> the {name} film</span></button>
     <button type="button" data-sound aria-pressed="false">

@@ -24,7 +24,7 @@ const { title, description } = Astro.props;
       // Before the first paint: the hero starts as a plain shop photo.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
     </script>
-    <noscript><style>.compare-input, .handle { display: none !important; }</style></noscript>
+    <noscript><style>.compare-input, .handle, .grab, .grab + .sr { display: none !important; }</style></noscript>
   </head>
   <body>
     <a class="skip" href="#work">Skip to the work</a>

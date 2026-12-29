@@ -6,4 +6,4 @@ interface Props {
 }
 const { tool } = Astro.props;
 ---
-{tool.licenceUrl ? <a href={tool.licenceUrl}>{tool.licence}</a> : tool.licence}
+{tool.licenceUrl ? <a class="tap" href={tool.licenceUrl}>{tool.licence}</a> : tool.licence}

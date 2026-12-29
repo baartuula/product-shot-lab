@@ -16,23 +16,29 @@ export const script = [
     frames: '1-8',
     screen: 'The bag drops onto a dimmed table with a mug and loose beans.',
     camera: 'Full frame, a=-18° (camera on the left), still.',
-    light: 'Both suns at 45% of target power.',
+    light: 'Both Sun lights in Blender at 45% of target power.',
   },
   {
     time: '0.33-2.0 s',
     frames: '9-48',
     screen: 'The beans jump and spin in slow motion, the mug shakes, bright bands of sun hit the wall and the bag.',
     camera: 'Slow arc, a=-18° to -14°, constant speed.',
-    light: 'Frames 9-18: suns 45% to 100%.',
+    light: 'Frames 9-18: both from 45% to 100%.',
   },
   {
     time: '2.0-2.8 s',
     frames: '49-68',
     screen: 'The camera swings round to the front and flies up to the name.',
     camera: 'Arc a=-14° to 0°, hard braking: p = 1-(1-t)^4. Stop in frame 68.',
-    light: 'Suns at 100%.',
+    light: 'Both at 100%.',
   },
 ];
+
+/**
+ * Who sets the criteria and who approved the results. The only sentence on the page about approval,
+ * shown in step 5. When Bartosz approves something himself, change it here and nowhere else.
+ */
+export const approval = 'Bartosz sets the criteria. An agent approved the lamp photo and the films overnight.';
 
 export const review = {
   quote: 'Distorted white charging symbol, changed arcs and centre icon.',

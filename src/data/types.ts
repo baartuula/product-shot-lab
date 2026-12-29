@@ -8,7 +8,7 @@ export interface Shot {
 export interface Film {
   /** 1:1, 5-9 s, with music. Import the .mp4 file at the top of work.ts. */
   src: string;
-  /** Last frame of the film, 1:1. Without motion or JavaScript it is all people see, so it shows the finished product. */
+  /** A sharp frame with the product in motion, 1:1. It stands there before the film starts and after it leaves the screen. */
   poster: ImageMetadata;
   /** What the film shows, for screen readers. */
   alt: string;

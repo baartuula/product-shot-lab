@@ -110,3 +110,4 @@ addEventListener('resize', () => {
 
 input.value = '50'; // browsers restore form values on reload
 if (root.classList.contains('intro')) playIntro();
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => event.matches && stopIntro());

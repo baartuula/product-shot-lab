@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { musicModel, videoModels } from '#work';
-import { brief, review, script } from '../data/process';
+import { approval, brief, review, script } from '../data/process';
 import coffeeScene from '../assets/graph/coffee-3d-scene.jpg';
 import pitchersScene from '../assets/graph/pitchers-3d-scene.jpg';
 import before from '../assets/graph/lamp-symbol-before.jpg';
@@ -10,7 +10,6 @@ import sketch from '../assets/graph/motion-1-sketch.jpg';
 import render from '../assets/graph/motion-2-render.jpg';
 import steam from '../assets/graph/motion-3-steam.jpg';
 import Graph from './Graph.astro';
-import Licence from './Licence.astro';
 
 const photo = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
 const motion = [
@@ -18,6 +17,8 @@ const motion = [
   { src: render, alt: 'The same moment in the finished film: single beans fly over a stoneware mug.', name: 'Final render' },
   { src: steam, alt: 'The end of the film: the photo of the bag, the mug and the beans, with steam over the mug.', name: 'Photo with steam' },
 ];
+// A link needs 44 px for a finger, so it stands under the sentence, not in it.
+const linked = [...videoModels, ...(musicModel ? [musicModel] : [])].filter((tool) => tool.licenceUrl);
 ---
 
 <section class="how" id="how-it-works" aria-labelledby="how-title">
@@ -25,7 +26,7 @@ const motion = [
     <h2 id="how-title">How it works.</h2>
     <p>
       Bartosz brings the idea, picks the product and the direction, sets the limits for quality and cost, and chooses
-      from the results. AI agents do the building. Some picks made overnight were approved by an agent.
+      from the results. AI agents do the building.
     </p>
   </div>
   <ol class="steps">
@@ -86,7 +87,7 @@ const motion = [
       <h3>Check</h3>
       <p>
         Two models from different families, GPT and Gemini, judge the photo next to the original. A script checks the
-        print, though it still makes mistakes. A human has the last word. The aim is controlled product fidelity.
+        print, though it still makes mistakes. We check the shape, colours and lettering against the original. {approval}
       </p>
       <figure class="review">
         <blockquote><p>"{review.quote}"</p></blockquote>
@@ -107,12 +108,12 @@ const motion = [
         <p>
           <strong>Lamp.</strong> Animated and rendered in Blender for 0 credits. GPT and Gemini judged it separately. The
           render got 5/5 and 4/5 for realism, but 3/5 and 2/5 for motion. After that, the moment when the shade hangs in
-          the air was cut shorter. An agent approved the film overnight.
+          the air was cut shorter.
         </p>
         <p>
           <strong>Coffee, shown below.</strong> Rendered in Blender until the cut to the photo, where a video model adds
-          only the steam. GPT and Gemini gave it 4/5 for realism, but 3/5 and 2/5 for motion. An agent kept the high
-          flight of the beans as an effect, made the close-up shorter and approved the film overnight.
+          only the steam. GPT and Gemini gave it 4/5 for realism, but 3/5 and 2/5 for motion. After that, the close-up
+          got shorter. The high flight of the beans stayed as an effect.
         </p>
       </div>
       <div class="motion">
@@ -121,14 +122,15 @@ const motion = [
         ))}
       </div>
       <p class="tools">
-        {videoModels.map((tool) => <span>{tool.name} {tool.use} (<Licence tool={tool} />). </span>)}
+        {videoModels.map((tool) => <span>{tool.name} {tool.use}{!tool.licenceUrl && ` (${tool.licence})`}. </span>)}
         {musicModel && (
           <span>
-            The music is AI-generated: {musicModel.name} {musicModel.use} (<Licence tool={musicModel} />). The final chord
-            and the sound effects are synthesised by a Python script.
+            {musicModel.name} generated the music{!musicModel.licenceUrl && ` (${musicModel.licence})`}. The final chord and
+            the sound effects are synthesised by a Python script.
           </span>
         )}
       </p>
+      {linked.map((tool) => <a class="tap" href={tool.licenceUrl}>Licence of {tool.name}: {tool.licence}</a>)}
     </li>
   </ol>
 </section>

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { headerContrast } from './contrast';
 import { edge, introDone, TEST_DATA } from './helpers';
 
 const phone = () => test.info().project.name === '390';
@@ -30,6 +31,48 @@ test('both photos stay aligned at every width', async ({ page }) => {
   }
 });
 
+test('the header stays readable wherever the edge stands', async ({ page }) => {
+  await page.goto('/');
+  await introDone(page);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Product Shot Lab' })).toHaveCount(1);
+  const sizes = phone()
+    ? [[390, 844], [320, 568], [360, 640], [430, 932], [768, 1024], [844, 390]]
+    : [[1440, 900], [1024, 768], [1920, 1080]];
+  for (const [width, height] of sizes as [number, number][]) {
+    await page.setViewportSize({ width, height });
+    // The copies lie exactly under the real words.
+    const [real, dark, white] = await Promise.all(
+      ['.bar .logo', '.bar-copy.dark .logo', '.bar-copy.light .logo'].map(async (s) => (await page.locator(s).boundingBox())!),
+    );
+    for (const copy of [dark!, white!]) {
+      expect(Math.abs(copy.x - real!.x), `${width}: words side by side`).toBeLessThan(0.6);
+      expect(Math.abs(copy.y + copy.height / 2 - real!.y - real!.height / 2), `${width}: words one above the other`).toBeLessThan(0.6);
+    }
+    const start = await page.locator('.hero-in').evaluate(
+      (el) => ((el.getBoundingClientRect().left - el.querySelector('.stage')!.getBoundingClientRect().left) * 1440) / el.querySelector<HTMLElement>('.stage')!.offsetWidth,
+    );
+    let all = 0;
+    for (const at of [
+      { h: start - 254.5, k: 1 }, // the first frame of the intro
+      { h: start - 150, k: 1 },
+      { h: start - 40, k: 1 },
+      { h: start + 110, k: 0.5 },
+      { h: 445, k: 1 },
+      { h: 620, k: 0.5 },
+      { h: 794, k: 0 }, // the right end
+    ]) {
+      await page.locator('.hero-in').evaluate((el, { h, k }) => {
+        el.style.setProperty('--h', String(h));
+        el.style.setProperty('--k', String(k));
+      }, at);
+      const { lowest, letters } = await headerContrast(page, at);
+      all ||= letters;
+      expect(letters, `${width}x${height}, h ${at.h}: the words are there`).toBeGreaterThan(Math.max(100, 0.6 * all));
+      expect(lowest, `${width}x${height}, h ${at.h}: contrast`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 test('keyboard moves the edge', async ({ page }) => {
   await page.goto('/');
   await introDone(page);
@@ -56,6 +99,29 @@ test('keyboard moves the edge', async ({ page }) => {
   await expect(slider).toHaveAttribute('aria-valuetext', '0% ad shot');
   const outline = await page.locator('.handle').evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).toBe('solid');
+});
+
+test('the logo takes no more room from the photo than a finger needs', async ({ page }) => {
+  await page.goto('/');
+  await introDone(page);
+  const box = (await page.locator('.bar .logo').boundingBox())!;
+  expect(box.height).toBeLessThan(48);
+  const at = (x: number, y: number) => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.className, [x, y]);
+  expect(await at(box.x + 10, box.y + box.height / 2)).toBe('logo');
+  expect(await at(box.x + 10, box.y + box.height + 3)).toBe('grab');
+  expect(await at(box.x + box.width + 3, box.y + box.height / 2)).toBe('grab');
+});
+
+test('less motion asked for during the intro stops it in the middle', async ({ page }) => {
+  // The animation gets no frames, so only the change of the setting can end it.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/intro/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).not.toHaveClass(/intro/);
+  expect(await edge(page)).toEqual({ h: 445, k: 1 });
 });
 
 test('mouse drags the edge', async ({ page }) => {
@@ -103,6 +169,7 @@ test.describe('reduced motion', () => {
     await page.locator('.handle').waitFor();
     expect(await edge(page)).toEqual({ h: 445, k: 1 });
     await expect(page.locator('html')).not.toHaveClass(/intro/);
+    expect((await headerContrast(page, { h: 445, k: 1 })).lowest).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -112,8 +179,13 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('.handle')).toBeHidden();
+    await expect(page.locator('.grab')).toBeHidden();
+    const file = page.getByRole('link', { name: 'Watch the Ground coffee film (MP4)' });
+    await expect(file).toHaveAttribute('href', /\.mp4$/);
+    expect((await file.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(page.locator('.ad')).toBeVisible();
     expect(await page.locator('.hero-in').getAttribute('style')).toBeNull();
+    expect((await headerContrast(page, { h: 445, k: 1 })).lowest).toBeGreaterThanOrEqual(4.5);
     await page.goto(TEST_DATA);
     await expect(page.locator('.film-buttons').first()).toBeHidden();
     await expect(page.getByRole('img', { name: 'Sample film one.' })).toBeVisible();

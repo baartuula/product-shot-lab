@@ -30,7 +30,7 @@ export const products: Product[] = [
     rejected: [
       { src: coffeeRejected, alt: 'Coffee take that was not kept: the mug is cut off more and the shadow is wider.' },
     ],
-    note: 'The shop photo was straightened first, because the base of the bag leaned by about 1.9 degrees. A script put the label print back from that photo.',
+    note: 'The shop photo was straightened first, because the base of the bag leaned by about 1.9 degrees. A script restored the lettering from the original photo.',
     film: {
       src: coffeeFilm,
       poster: coffeePoster,
@@ -51,7 +51,7 @@ export const products: Product[] = [
     rejected: [
       { src: oilRejected, alt: 'Bottle take that was not kept: a window got into the frame and the leaves are round.' },
     ],
-    note: 'The same graph as the coffee, with a new photo, 3D scene and text. All label text matched without a repair step.',
+    note: 'We reused the coffee workflow with a new photo, scene and prompt. All label text matched without a repair step.',
     job: { credits: '8.43', seconds: '30.9', reviews: 'One AI reviewer passed it, one failed it.' },
   },
   {
@@ -89,7 +89,7 @@ export const products: Product[] = [
     job: {
       credits: '8.81',
       seconds: '32.2',
-      reviews: 'Both AI reviewers failed it before the charging symbol was repaired. It was not reviewed again.',
+      reviews: 'Both AI reviewers failed it. These scores predate the repair.',
     },
   },
 ];

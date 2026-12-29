@@ -33,6 +33,13 @@ function stop(player: Player) {
   player.video.muted = true;
 }
 
+/** Back to the poster, so that a film never waits on a random frame. A film paused by the visitor keeps its frame. */
+function rewind({ box, video, held }: Player) {
+  if (held || !box.classList.contains('started')) return;
+  box.classList.remove('started');
+  video.currentTime = 0;
+}
+
 function refresh() {
   const inView = players.filter((p) => p.visible >= 0.5);
   // A picked film holds on until little more than its buttons is left on the screen.
@@ -40,7 +47,11 @@ function refresh() {
   const best = inView.reduce<Player | null>((a, b) => (a && a.visible >= b.visible ? a : b), null);
   const active = picked ?? (still.matches ? null : best);
 
-  for (const player of players) if (player !== active) stop(player);
+  for (const player of players) {
+    if (player === active) continue;
+    stop(player);
+    rewind(player);
+  }
   if (!active || active.held) return;
   load(active);
   active.video.play().catch(() => label(active));
@@ -51,7 +62,7 @@ for (const player of players) {
   box.querySelector<HTMLElement>('.film-buttons')!.hidden = false;
   for (const event of ['play', 'pause', 'volumechange']) video.addEventListener(event, () => label(player));
   // The poster stays on top until there is a moving picture to show.
-  video.addEventListener('playing', () => box.classList.add('started'));
+  video.addEventListener('playing', () => video.paused || box.classList.add('started'));
 
   box.querySelector('[data-play]')!.addEventListener('click', () => {
     if (video.paused) {

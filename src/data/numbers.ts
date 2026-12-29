@@ -9,7 +9,7 @@ export const coffeeVersions = [
   { version: 13, images: 2, credits: 8.31 },
 ];
 
-/** Before version 6: old methods (61.13) and a model comparison (21.77), coffee and a vase together. */
+/** Everything before version 6, coffee and a vase together. */
 export const sharedEarlierCredits = 82.9;
 
 /** Four tracks, one for each product, from two jobs (2.85 + 3.73). */
@@ -19,7 +19,7 @@ export const music = { tracks: 4, credits: 6.58 };
 export const steamClipCredits = 23.46;
 
 export const licences = [
-  { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use below 5 million USD yearly revenue' },
+  { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use of images, below 5 million USD yearly revenue' },
   { name: 'Qwen3-VL 4B', use: 'reads the prompt', licence: 'Apache 2.0' },
   { name: 'FLUX.2 VAE', use: 'encodes and decodes the image', licence: 'Apache 2.0, according to its author' },
   { name: 'BiRefNet', use: 'cuts out the product', licence: 'MIT' },

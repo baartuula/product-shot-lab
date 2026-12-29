@@ -60,6 +60,32 @@ test('Pause holds the film, Play starts it again', async ({ page }) => {
   await expect.poll(() => state(page)).toEqual([MUTED, OFF]);
 });
 
+test('a film that leaves the screen goes back to its poster, a paused one keeps its frame', async ({ page }) => {
+  await page.goto(TEST_DATA);
+  const video = film(page, 0).locator('video');
+  const time = () => video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  const leave = () => page.locator('#numbers').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+
+  await show(page, 0);
+  await expect.poll(time).toBeGreaterThan(0.2);
+  await expect(video).toBeVisible();
+  await leave();
+  await expect(film(page, 0)).not.toHaveClass(/started/);
+  await expect(video).toBeHidden();
+  await expect.poll(time).toBe(0);
+  await expect(film(page, 0).getByRole('img', { name: 'Sample film one.' })).toBeVisible();
+
+  await show(page, 0);
+  await expect.poll(time).toBeGreaterThan(0.2);
+  await page.getByRole('button', { name: 'Pause the Ground coffee film' }).click();
+  const frame = await time();
+  await leave();
+  await expect(film(page, 0)).not.toBeInViewport();
+  await page.waitForTimeout(300);
+  expect(await time()).toBe(frame);
+  await expect(video).toBeVisible();
+});
+
 test('films load only near the screen', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => r.url().endsWith('.webm') && asked.push(r.url()));
@@ -120,6 +146,7 @@ test('every real film starts muted, can be heard, and stops out of view', async 
       if (plays) await expect.poll(() => state(page)).toEqual(only(n, LOUD));
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       await expect.poll(() => state(page)).toEqual(only(n, OFF));
+      await expect(video).toBeHidden();
     });
   }
   expect(problems).toEqual([]);

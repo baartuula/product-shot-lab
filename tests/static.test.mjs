@@ -52,7 +52,9 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /controlled product fidelity/);
+  const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
+  assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
+  assert.equal(text.match(/overnight|approved/g)?.length ?? 0, approval.match(/overnight|approved/g)?.length ?? 0, 'no other text about approval');
   assert.match(pages.dist.querySelector('.hero').text, /Speculative work/);
   assert.match(pages.dist.querySelector('.footer').text, /not commissioned by the brands/);
 });
@@ -66,7 +68,7 @@ test('films, music and new products show up only when they are in the data', () 
   assert.match(pages['dist-probne'].text, /Sample Music Model/);
   const music = /musicModel: FilmTool \| undefined = \{\s+name: '([^']+)'/.exec(real)?.[1];
   const text = pages.dist.querySelector('body').text;
-  if (music) assert.ok(text.includes(music) && /The music is AI-generated/.test(text));
+  if (music) assert.ok(text.includes(`${music} generated the music`));
   else assert.doesNotMatch(text, /music/i);
   for (const page of Object.values(pages)) {
     for (const product of page.querySelectorAll('.product')) {
