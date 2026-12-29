@@ -6,6 +6,8 @@ import coffeeRejected from '../assets/work/coffee-rejected.jpg';
 import oilAd from '../assets/work/oil-ad.jpg';
 import oilOriginal from '../assets/work/oil-original.jpg';
 import oilRejected from '../assets/work/oil-rejected.jpg';
+import coffeeFilm from '../assets/films/coffee.mp4';
+import coffeePoster from '../assets/films/coffee.jpg';
 import lampFilm from '../assets/films/lamp.mp4';
 import lampPoster from '../assets/films/lamp.jpg';
 import lampAd from '../assets/work/lamp-ad.jpg';
@@ -29,6 +31,13 @@ export const products: Product[] = [
       { src: coffeeRejected, alt: 'Coffee take that was not kept: the mug is cut off more and the shadow is wider.' },
     ],
     note: 'The shop photo was straightened first, because the base of the bag leaned by about 1.9 degrees. A script put the label print back from that photo.',
+    film: {
+      src: coffeeFilm,
+      poster: coffeePoster,
+      alt: 'Film: the coffee bag lands on the table, the beans jump, the camera moves in on the name, then the mug steams next to the bag.',
+      madeWith:
+        'The first 2.75 seconds are a 3D render from Blender. The rest is the FLUX 3 Klein photo, where Wan 2.2 added only the steam. The lettering comes from the photo and the render, not from the video model.',
+    },
     job: { credits: '8.31', seconds: '30.4', reviews: 'Version 13 of this scene. One AI reviewer passed it, one failed it.' },
   },
   {

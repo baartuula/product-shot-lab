@@ -91,7 +91,8 @@ test('a finger drags the edge sideways and still scrolls the page', async ({ pag
   expect(await page.evaluate(() => scrollY)).toBe(0);
 
   await cdp.send('Input.synthesizeScrollGesture', { x: 200, y: 400, yDistance: -350, gestureSourceType: 'touch', speed: 1200 });
-  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  // On a busy computer the browser may draw the scroll after the gesture has ended.
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBeGreaterThan(200);
   expect(Math.abs((await edge(page)).h - after.h)).toBeLessThan(15);
 });
 

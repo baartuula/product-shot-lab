@@ -41,7 +41,7 @@ Układ w Work, nagłówek "Eight takes. Four kept." i zdjęcia w Numbers przelic
 
 ## Film przy produkcie
 
-Film jest kwadratowy, trwa 5-9 s i ma muzykę. Najpierw przygotuj lekki plik z dźwiękiem. Gdy film jest już kwadratowy, w H.264 i AAC i waży do 3 MB, nie koduj go drugi raz:
+Film jest kwadratowy, trwa 5-9 s i ma muzykę. Najpierw przygotuj lekki plik z dźwiękiem. Gdy film jest już kwadratowy, w H.264 i AAC i waży do 6 MB, nie koduj go drugi raz:
 
 ```bash
 mkdir -p src/assets/films
@@ -56,7 +56,7 @@ ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
   -map 0:v:0 -map 0:a:0 -c:a aac -b:a 128k -movflags +faststart src/assets/films/coffee.mp4
 ```
 
-`-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 3 MB, dźwięku i `faststart`.
+`-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 6 MB, dźwięku i `faststart`. Test w przeglądarce sam obejmuje każdy film z danych.
 
 Plakat to ostatnia klatka, bo widać na niej gotowy produkt. Osoba z ograniczonym ruchem lub bez JavaScriptu zobaczy tylko plakat:
 
@@ -110,9 +110,13 @@ Usuń `noindex` z `src/layouts/Page.astro` i zmień `public/robots.txt`. Testy p
 | Kawa, wersje 6-13 razem: 59.62, 19 zdjęć | suma powyższych, zgodna z pulą 60 kredytów |
 | Wcześniejsze próby kawy i wazonu: 82.90 (61.13 + 21.77) | `proba/v5/raport-runda2.md` |
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
-| Fragment scenariusza filmu | `wideo/dynamiczne/scenariusz.md` |
+| Fragment scenariusza filmu kawy, plan 9 s | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |
 | Muzyka: 4 utwory, 6.58 kredytu (2.85 + 3.73) | `noc/BUDZET.md`, wiersz 03:13 |
+| Film kawy: 6 s, render do 2.75 s | `portfolio/filmy/kawa.mp4`, `strona/film-kawa-zlecenie.md` |
+| Film kawy: ujęcie z parą 23.46 kredytu | `wideo/klip-1/raport.md` |
+| Film kawy: render za 0 kredytów, krótsze zwolnienie, słońce od pierwszej klatki | `wideo/dynamiczne/poprawki-2.md`, `wideo/dynamiczne/poprawki-3.md` |
+| Film kawy: realizm 4/5 i 4/5, ruch 3/5 i 2/5, wysoki lot ziaren, skrócone zbliżenie | `noc/BUDZET.md`, wiersz 03:31; `wideo/dynamiczne/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |

@@ -82,31 +82,45 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('the real lamp film starts muted and the button turns the sound on', async ({ page }, info) => {
+test('every real film starts muted, can be heard, and stops out of view', async ({ page }, info) => {
   const problems = watch(page);
   await page.goto('/');
-  const sound = page.getByRole('button', { name: 'Sound for the Brass desk lamp film' });
-  const box = page.locator('[data-film]').filter({ has: sound });
-  const video = box.locator('video');
-  await expect(page.getByText('This film is a 3D render from Blender, not video from a generative model.')).toBeVisible();
+  const products = page.locator('.product').filter({ has: page.locator('[data-film]') });
+  const count = await products.count();
+  expect(count).toBeGreaterThan(0);
   // Some builds of Chromium cannot play H.264. The buttons must work there too.
-  const plays = await video.evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') !== '');
+  const plays = await page.evaluate(
+    () => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') !== '',
+  );
   if (!plays) info.annotations.push({ type: 'not checked', description: 'this browser cannot play H.264, only the buttons were tested' });
+  const only = (n: number, on: typeof OFF) => Array.from({ length: count }, (_, i) => (i === n ? on : OFF));
 
-  await box.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect(video).toHaveAttribute('src', /lamp.*\.mp4$/);
-  if (plays) {
-    await expect(box).toHaveClass(/started/);
-    expect(await video.evaluate((v: HTMLVideoElement) => v.duration)).toBeCloseTo(6.5, 1);
+  for (let n = 0; n < count; n++) {
+    const product = products.nth(n);
+    const name = await product.getByRole('heading').innerText();
+    await test.step(name, async () => {
+      const video = product.locator('video');
+      const sound = product.getByRole('button', { name: `Sound for the ${name} film` });
+      await expect(product.locator('.film-note')).toBeVisible();
+      await expect(product.locator('.film-note')).not.toBeEmpty();
+      await show(page, n);
+      await expect(video).toHaveAttribute('src', /\.mp4$/);
+      if (plays) {
+        await expect(film(page, n)).toHaveClass(/started/);
+        const seconds = await video.evaluate((v: HTMLVideoElement) => v.duration);
+        expect(seconds).toBeGreaterThan(5);
+        expect(seconds).toBeLessThan(9);
+        await expect.poll(() => state(page)).toEqual(only(n, MUTED));
+      }
+      await expect(video).toHaveJSProperty('muted', true);
+      await expect(sound).toHaveAttribute('aria-pressed', 'false');
+      await sound.click();
+      await expect(video).toHaveJSProperty('muted', false);
+      await expect(sound).toHaveAttribute('aria-pressed', 'true');
+      if (plays) await expect.poll(() => state(page)).toEqual(only(n, LOUD));
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await expect.poll(() => state(page)).toEqual(only(n, OFF));
+    });
   }
-  await expect(video).toHaveJSProperty('muted', true);
-  await expect(sound).toHaveAttribute('aria-pressed', 'false');
-  await sound.click();
-  await expect(video).toHaveJSProperty('muted', false);
-  await expect(sound).toHaveAttribute('aria-pressed', 'true');
-  if (plays) await expect(video).toHaveJSProperty('paused', false);
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await expect(video).toHaveJSProperty('muted', true);
-  await expect(video).toHaveJSProperty('paused', true);
   expect(problems).toEqual([]);
 });

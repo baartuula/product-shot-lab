@@ -496,6 +496,7 @@ section {
   .row-solo .product {
     --high: min(700px, 80svh, 48vw);
     display: flex;
+    align-items: flex-end;
     gap: 56px;
   }
   .row-solo.flip .product {
@@ -641,6 +642,9 @@ th small {
 }
 .script tbody th {
   white-space: nowrap;
+}
+.light-below {
+  display: none;
 }
 .scenes, .symbol, .motion {
   display: grid;
@@ -1011,6 +1015,10 @@ th small {
   }
   .script .light, .script tbody tr:nth-child(3) {
     display: none;
+  }
+  .light-below {
+    display: block;
+    margin-top: 6px;
   }
   .script th, .script td {
     padding-right: 12px;

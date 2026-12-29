@@ -15,6 +15,9 @@ export const sharedEarlierCredits = 82.9;
 /** Four tracks, one for each product, from two jobs (2.85 + 3.73). */
 export const music = { tracks: 4, credits: 6.58 };
 
+/** The only paid clip in the coffee film. The Blender renders cost nothing. */
+export const steamClipCredits = 23.46;
+
 export const licences = [
   { name: 'FLUX 3 Klein', use: 'makes the image', licence: 'FLUX Kommunity v1.0, commercial use below 5 million USD yearly revenue' },
   { name: 'Qwen3-VL 4B', use: 'reads the prompt', licence: 'Apache 2.0' },

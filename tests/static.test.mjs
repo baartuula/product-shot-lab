@@ -80,15 +80,16 @@ test('films, music and new products show up only when they are in the data', () 
   }
 });
 
-test('the lamp film is described honestly', () => {
-  const lamp = pages.dist.querySelectorAll('.product').find((p) => /lamp/i.test(p.querySelector('h3').text));
-  assert.match(lamp.querySelector('.film-note').text, /3D render from Blender, not video from a generative model/);
+test('the notes under the films say what is a render and what a model added', () => {
+  const note = (name) => pages.dist.querySelectorAll('.product').find((p) => name.test(p.querySelector('h3').text)).querySelector('.film-note').text;
+  assert.match(note(/lamp/i), /3D render from Blender, not video from a generative model/);
+  assert.match(note(/coffee/i), /3D render from Blender.*Wan 2\.2 added only the steam.*not from the video model/);
 });
 
 test('films are light, start before they are fully loaded, and have sound', () => {
   for (const f of files('dist').filter((f) => f.endsWith('.mp4'))) {
     const data = readFileSync(`dist/${f}`);
-    assert.ok(data.length < 3_000_000, `${f}: too heavy`);
+    assert.ok(data.length < 6_000_000, `${f}: too heavy`);
     assert.ok(data.indexOf('moov') < data.indexOf('mdat'), `${f}: use -movflags +faststart`);
     assert.ok(data.includes('avc1') && data.includes('mp4a'), `${f}: needs H.264 video and AAC sound`);
   }

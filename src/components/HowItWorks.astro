@@ -7,16 +7,16 @@ import pitchersScene from '../assets/graph/pitchers-3d-scene.jpg';
 import before from '../assets/graph/lamp-symbol-before.jpg';
 import after from '../assets/graph/lamp-symbol-after.jpg';
 import sketch from '../assets/graph/motion-1-sketch.jpg';
-import steam from '../assets/graph/motion-2-wan.jpg';
-import assembled from '../assets/graph/motion-3-assembled.jpg';
+import render from '../assets/graph/motion-2-render.jpg';
+import steam from '../assets/graph/motion-3-steam.jpg';
 import Graph from './Graph.astro';
 import Licence from './Licence.astro';
 
 const photo = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
 const motion = [
-  { src: sketch, alt: 'Grey Blender sketch of the coffee shot.', name: 'Blender sketch, free' },
-  { src: steam, alt: 'The same shot from the video model, with steam over the mug.', name: 'Clip with steam' },
-  { src: assembled, alt: 'The assembled frame: the approved photo with the steam added.', name: 'Assembled' },
+  { src: sketch, alt: 'First Blender sketch: a plain mug and a clump of beans next to the bag that has just landed.', name: 'First sketch' },
+  { src: render, alt: 'The same moment in the finished film: single beans fly over a stoneware mug.', name: 'Final render' },
+  { src: steam, alt: 'The end of the film: the photo of the bag, the mug and the beans, with steam over the mug.', name: 'Photo with steam' },
 ];
 ---
 
@@ -41,7 +41,8 @@ const motion = [
       <h3>Film script</h3>
       <p>
         Claude, a language model, writes the film second by second, with camera and light values. This is part of the
-        coffee script, translated from Polish.
+        coffee script, translated from Polish. The finished film is faster: 6 seconds in place of 9, with shorter slow
+        motion and sunlight from the first frame.
       </p>
       <table class="script">
         <thead>
@@ -51,7 +52,7 @@ const motion = [
           {script.map((row) => (
             <tr>
               <th scope="row">{row.time}<small>frames {row.frames}</small></th>
-              <td>{row.screen}</td>
+              <td>{row.screen}<small class="light-below">Light: {row.light}</small></td>
               <td>{row.camera}</td>
               <td class="light">{row.light}</td>
             </tr>
@@ -109,8 +110,9 @@ const motion = [
           the air was cut shorter. An agent approved the film overnight.
         </p>
         <p>
-          <strong>Coffee, shown below.</strong> A video model adds only the steam, and a script lays it over the approved
-          photo, so the small print stays readable.
+          <strong>Coffee, shown below.</strong> Rendered in Blender until the cut to the photo, where a video model adds
+          only the steam. GPT and Gemini gave it 4/5 for realism, but 3/5 and 2/5 for motion. An agent kept the high
+          flight of the beans as an effect, made the close-up shorter and approved the film overnight.
         </p>
       </div>
       <div class="motion">

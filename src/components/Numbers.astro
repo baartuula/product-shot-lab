@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { musicModel, products, videoModels } from '#work';
-import { coffeeVersions, licences, music, sharedEarlierCredits } from '../data/numbers';
+import { coffeeVersions, licences, music, sharedEarlierCredits, steamClipCredits } from '../data/numbers';
 import type { FilmTool } from '../data/types';
 import { inWords, ratio } from '../lib/rows';
 import Licence from './Licence.astro';
@@ -82,10 +82,10 @@ const crosses = ['M8 10 94 92M92 6 6 96', 'M6 14 92 88M95 10 10 92', 'M10 8 90 9
       </p>
       {musicModel && (
         <>
-          <h3 class="next">What the music cost</h3>
+          <h3 class="next">What the films cost</h3>
           <p>
-            {inWords(music.tracks)} tracks, one for each product, cost {music.credits.toFixed(2)} credits. The picture in the
-            lamp film cost 0 credits, because it was rendered in Blender.
+            {inWords(music.tracks)} music tracks, one for each product, cost {music.credits.toFixed(2)} credits. The steam clip
+            in the coffee film cost {steamClipCredits.toFixed(2)}. The Blender renders cost 0 credits.
           </p>
         </>
       )}

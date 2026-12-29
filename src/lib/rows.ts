@@ -31,7 +31,9 @@ export function toRows(products: Product[]): Row[] {
     }
   }
   flush();
-  return rows.map((row, i) => ({ ...row, flip: i % 2 === 1 && row.kind !== 'pair' }));
+  // Wide rows take turns: photo on the left, then photo on the right.
+  let wide = 0;
+  return rows.map((row) => ({ ...row, flip: row.kind !== 'pair' && wide++ % 2 === 1 }));
 }
 
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
