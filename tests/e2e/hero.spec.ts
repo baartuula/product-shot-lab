@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { headerContrast } from './contrast';
 import { edge, introDone, TEST_DATA } from './helpers';
 
@@ -15,7 +15,7 @@ test('the edge slides in from the left and stops in the middle of the bag', asyn
 test('both photos stay aligned at every width', async ({ page }) => {
   await page.goto('/');
   await introDone(page);
-  const sizes = phone() ? [320, 360, 390, 430, 600, 768] : [1024, 1180, 1280, 1440, 1920, 2560];
+  const sizes = phone() ? [320, 360, 375, 390, 430, 600, 768] : [1024, 1180, 1280, 1440, 1920, 2560];
   for (const width of sizes) {
     await page.setViewportSize({ width, height: phone() ? 844 : 900 });
     const [shop, ad, title, pic] = await Promise.all(
@@ -26,8 +26,12 @@ test('both photos stay aligned at every width', async ({ page }) => {
     expect(Math.abs(shop!.height - ad!.height), `${width}: height`).toBeLessThan(0.6);
     expect(Math.abs(shop!.width * 0.625 - ad!.width), `${width}: scale`).toBeLessThan(0.6);
     expect(title!.x + title!.width, `${width}: headline fits`).toBeLessThanOrEqual(width);
-    if (phone()) expect(title!.y, `${width}: headline below the photo`).toBeGreaterThanOrEqual(pic!.y + pic!.height);
-    await expect(page.locator('.hero-text .button')).toBeInViewport({ ratio: 1 });
+    if (phone()) {
+      expect(title!.y, `${width}: headline below the photo`).toBeGreaterThanOrEqual(pic!.y + pic!.height);
+      const line = await page.locator('h1').evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+      expect(Math.round(title!.height / line), `${width}: lines of the headline`).toBe(2);
+    }
+    await expect(page.locator('.hero-text .button'), `${width}: button on the first screen`).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -142,24 +146,59 @@ test('mouse drags the edge', async ({ page }) => {
   expect((await edge(page)).h).toBeCloseTo(595, 0);
 });
 
+/** One finger on the photo. After every step the page draws a frame, as with a real finger. */
+async function finger(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  return async (from: [number, number], to: [number, number], steps: number) => {
+    const start = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, from);
+    expect(start, 'the finger starts on the photo').toBe('grab');
+    await send('touchStart', ...from);
+    for (let i = 1; i <= steps; i += 1) {
+      await send('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+    await send('touchEnd');
+  };
+}
+
+/** Moves a finger up the photo by 370 px. The browser has to take the gesture over and scroll. */
+async function scrollsByFinger(page: Page, move: Awaited<ReturnType<typeof finger>>) {
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'scroll', 'scrollend']) {
+      document.addEventListener(type, () => seen.push(`${type} ${Math.round(scrollY)}`), { capture: true, passive: true });
+    }
+  });
+  const before = await edge(page);
+  await move([300, 430], [300, 60], 37);
+  const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  // The page learns about the last step one frame later.
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000, message: `scrolled; ${(await seen()).join(', ')}` }).toBeGreaterThan(200);
+  const events = (await seen()).map((entry) => entry.split(' ')[0]);
+  expect(events, 'the browser takes the gesture over').toContain('pointercancel');
+  expect(events, 'the page does not get the gesture back').not.toContain('pointerup');
+  expect(Math.abs((await edge(page)).h - before.h), 'the edge stays').toBeLessThan(15);
+}
+
 test('a finger drags the edge sideways and still scrolls the page', async ({ page }) => {
   test.skip(!phone(), 'phone only');
   await page.goto('/');
   await introDone(page);
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  await touch('touchStart', 200, 300);
-  for (let x = 190; x >= 100; x -= 10) await touch('touchMove', x, 300);
-  await touch('touchEnd');
-  const after = await edge(page);
-  expect(after.h).toBeLessThan(400);
+  const move = await finger(page);
+  await move([200, 300], [100, 300], 10);
+  expect((await edge(page)).h).toBeLessThan(400);
   expect(await page.evaluate(() => scrollY)).toBe(0);
+  await scrollsByFinger(page, move);
+});
 
-  await cdp.send('Input.synthesizeScrollGesture', { x: 200, y: 400, yDistance: -350, gestureSourceType: 'touch', speed: 1200 });
-  // On a busy computer the browser may draw the scroll after the gesture has ended.
-  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBeGreaterThan(200);
-  expect(Math.abs((await edge(page)).h - after.h)).toBeLessThan(15);
+test('a finger scrolls the page from the photo without touching the edge first', async ({ page }) => {
+  test.skip(!phone(), 'phone only');
+  await page.goto('/');
+  await introDone(page);
+  await scrollsByFinger(page, await finger(page));
 });
 
 test.describe('reduced motion', () => {

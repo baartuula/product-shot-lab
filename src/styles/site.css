@@ -420,7 +420,8 @@ h1 {
   }
   h1 {
     max-width: none;
-    font-size: min(14.1cqw, 88px);
+    /* From the width of the text, not of the screen: always two lines. */
+    font-size: min((100cqw - 32px) * 0.1515, 88px);
   }
   .hero .lead {
     margin: 16px 0;
