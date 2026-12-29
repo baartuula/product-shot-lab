@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { introDone, OUT, watch } from './helpers';
 
 const steam = (page: Page) => page.locator('[data-steam]');
@@ -109,6 +109,36 @@ test('when one film does not load, the button works and the posters and facts st
   await page.unroute(/steam-mac.*\.mp4$/);
   await play(page);
   await expect(steam(page).getByRole('status')).toBeEmpty();
+});
+
+test('when one film hangs, the start ends after 20 s and Play works again', async ({ page }) => {
+  const held: Route[] = [];
+  await page.route(/steam-mac.*\.mp4$/, (route) => void held.push(route)); // no answer and no error
+  await open(page);
+  await page.clock.install();
+  await button(page).click();
+  await expect(button(page)).toHaveText('Loading both films');
+  await expect.poll(() => held.length).toBeGreaterThan(0);
+  await page.clock.fastForward(12_000);
+  await expect(button(page)).toHaveText('Loading both films');
+  expect(await plays(page), 'the ready film waits for the other one').toEqual([false, false]);
+
+  await page.clock.fastForward(9_000);
+  await expect(steam(page).getByRole('status')).toHaveText('The films did not start. Press Play to try again.');
+  await expect(button(page)).toHaveText('Play both films');
+  expect((await films(page)).map(({ plays, src }) => ({ plays, src }))).toEqual(Array(2).fill({ plays: false, src: false }));
+
+  // The late answer to the old start changes nothing.
+  await page.unroute(/steam-mac.*\.mp4$/);
+  for (const route of held) await route.continue().catch(() => {});
+  await page.waitForTimeout(500);
+  expect(await plays(page)).toEqual([false, false]);
+  await expect(button(page)).toHaveText('Play both films');
+
+  await play(page);
+  await expect(steam(page).getByRole('status')).toBeEmpty();
+  await page.clock.fastForward(21_000);
+  expect(await plays(page), 'the limit ends with a good start').toEqual([true, true]);
 });
 
 test('a refused start leaves the button ready', async ({ page }) => {

@@ -102,7 +102,7 @@ export const usableStraight = series.filter((p) => p.usable).length;
 export const usableAfterRepair = series.filter((p) => p.usableAfter).length;
 
 /** Wall time of one job, from the shortest to the longest. */
-export const jobSeconds = '20-39';
+export const jobSeconds = '20 to 39';
 
 /** The checker on edited shop photos of these six products: README.md, "What the checker can and cannot do". */
 export const checker = { bad: 62, badPassed: 3, good: 36, goodRejected: 0, goodToReview: 16 };

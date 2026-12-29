@@ -122,7 +122,7 @@ Filmy z parą (`steam-cloud.mp4`, `steam-mac.mp4`) to surowe klipy z tego samego
 ffmpeg -i klip.mp4 -c copy -an -movflags +faststart src/assets/local/steam-cloud.mp4
 ```
 
-Plakat (`steam-*.webp`, jakość 92) to klatka z 4.8 s każdego filmu, bo na początku pary prawie nie ma. Liczby i opisy są w `clips` i `clipNotes` w `src/data/local.ts`. Odtwarzanie jest w `src/scripts/steam.ts`: jeden przycisk dla obu filmów, wspólna pętla, start tylko po naciśnięciu i dopiero wtedy pobranie plików. Para i filmy produktów zatrzymują się nawzajem zdarzeniami `pair:start`, `pair:stop` i `film:picked` (druga strona jest w `films.ts`). Poniżej 600 px CSS pokazuje z obu filmów tę samą lewą część, 300x480 z 640x640. Bez JavaScriptu zostają plakaty i linki do plików.
+Plakat (`steam-*.webp`, jakość 92) to klatka z 4.8 s każdego filmu, bo na początku pary prawie nie ma. Liczby i opisy są w `clips` i `clipNotes` w `src/data/local.ts`. Odtwarzanie jest w `src/scripts/steam.ts`: jeden przycisk dla obu filmów, wspólna pętla, start tylko po naciśnięciu i dopiero wtedy pobranie plików. Cały start ma 20 s, potem wracają plakaty i komunikat. Para i filmy produktów zatrzymują się nawzajem zdarzeniami `pair:start`, `pair:stop` i `film:picked` (druga strona jest w `films.ts`). Poniżej 600 px CSS pokazuje z obu filmów tę samą lewą część, 300x480 z 640x640. Bez JavaScriptu zostają plakaty i linki do plików.
 
 Obramowanie zaznaczenia z klawiatury (tu i w porównaniu modeli) ma drugą regułę, `[data-keys] label:focus-within`, z `src/scripts/keys.ts`. W WebKit po strzałce fokus był na dobrym polu, ale `label:has(:focus-visible)` nie rysowało ramki. Test strzałek w `local.spec.ts` zapisuje w `wynik.json` (adnotacja `focus`), która część tego selektora zawodzi.
 

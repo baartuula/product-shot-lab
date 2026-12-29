@@ -34,7 +34,8 @@ const cost = (p: SeriesProduct) =>
   </dl>
   <p class="judge">
     <strong>An AI assistant judged what is usable, not Bartosz.</strong> It compared each picture with the shop photo. The
-    checker is a separate script. It still asks for a review of all three repaired pictures.
+    checker is a separate script. It still asks for a review of all three repaired pictures. The model made three products
+    14-29% larger than in the 3D scene, and the print repair does not change that.
   </p>
 
   <div class="cards">
@@ -78,7 +79,7 @@ const cost = (p: SeriesProduct) =>
       <h3>Cost</h3>
       <p>
         The series cost {seriesCredits.toFixed(2)} credits and the second shot of the planter {secondShotCredits.toFixed(2)},
-        together {seriesTotal.toFixed(2)}. The print repair cost 0 credits. One job took {jobSeconds} s.
+        together {seriesTotal.toFixed(2)}. The print repair cost 0 credits. Each of the six jobs took {jobSeconds} seconds.
       </p>
     </div>
     <div>
@@ -90,7 +91,7 @@ const cost = (p: SeriesProduct) =>
     </div>
     <div>
       <h3>Safeguards</h3>
-      <p>The script has a hard credit limit, resumes after a break and never writes the API key to a file or a log.</p>
+      <p>The script checks the remaining budget before starting each job, resumes after a break and never writes the API key to a file or a log.</p>
     </div>
   </div>
 </section>

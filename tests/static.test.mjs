@@ -52,7 +52,7 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /There are four films on this page\. The film work cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, four of them used\./);
+  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, four of them used\./);
   assert.match(text.replace(/\s+/g, ' '), /A Python script made the sounds of the objects, and the final chord in the coffee film\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
@@ -145,7 +145,7 @@ test('model benchmark: numbers as in summary.md, no row without a measurement', 
   assert.doesNotMatch(section.text, /MacBook|not measured/i);
 
   const text = section.text.replace(/\s+/g, ' ');
-  for (const words of ['GPT first, Gemini second', 'One image per model and product', 'refined earlier on FLUX 3', 'same vendor as Nano Banana 3', 'cost of FLUX 3 was measured once', 'AI judges, not from a person', 'raw, before any lettering repair']) {
+  for (const words of ['GPT first, Gemini second', 'One image per model and product', 'refined earlier on FLUX 3', 'same vendor as Nano Banana 3', 'cost of FLUX 3 was measured once. For three products, the costs of Qwen and FLUX.2 are averages of one job with three images', 'Nano Banana 3 ran at 1024 px, the others at 1440 px. All were compared at 1024 px', 'AI judges, not from a person', 'raw, before any lettering repair']) {
     assert.ok(text.includes(words), words);
   }
   assert.equal(section.querySelectorAll('details').length, 0, 'the limits are not folded');
@@ -266,9 +266,10 @@ test('series: six products as in report.csv, the planter as a failure', () => {
   for (const words of [
     'records its cost. Before that, each product needs one short entry with its size and description, and a script builds its 3D scene in Blender.',
     'An AI assistant judged what is usable, not Bartosz.',
-    'The series cost 27.35 credits and the second shot of the planter 4.13, together 31.48. The print repair cost 0 credits. One job took 20-39 s.',
+    'The series cost 27.35 credits and the second shot of the planter 4.13, together 31.48. The print repair cost 0 credits. Each of the six jobs took 20 to 39 seconds.',
+    'The model made three products 14-29% larger than in the 3D scene, and the print repair does not change that.',
     'edited shop photos of these six products, not on pictures from the model. It passed 3 of 62 bad ones. It rejected none of the 36 good ones, but sent 16 of them to a person.',
-    'hard credit limit, resumes after a break and never writes the API key to a file or a log',
+    'The script checks the remaining budget before starting each job, resumes after a break and never writes the API key to a file or a log',
   ]) assert.ok(text.includes(words), words);
   assert.equal(section.querySelectorAll('details, script, input').length, 0, 'everything is visible, without JavaScript');
   for (const img of section.querySelectorAll('img')) assert.equal(img.getAttribute('loading'), 'lazy');

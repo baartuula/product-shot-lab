@@ -8,12 +8,13 @@ if (box) {
   const word = box.querySelector<HTMLElement>('[data-steam-word]')!;
   const message = box.querySelector<HTMLElement>('[role=status]')!;
   const WORDS = { still: 'Play', loading: 'Loading', playing: 'Pause' };
-  /** How long both films may take to get ready before they are started anyway. */
-  const PATIENCE = 10_000;
+  /** The time for a whole start, from the press to both films playing. Long enough for 1.6 MB on a slow link. */
+  const START_LIMIT = 20_000;
 
   let state: keyof typeof WORDS = 'still';
   /** Grows with every start and stop, so that an answer from an older start changes nothing. */
   let run = 0;
+  let limit: ReturnType<typeof setTimeout> | undefined;
 
   const set = (next: typeof state) => {
     state = next;
@@ -23,6 +24,7 @@ if (box) {
   /** Both films stop. They keep their frame, or go back to the posters. */
   function stop(toPosters: boolean) {
     run += 1;
+    clearTimeout(limit);
     const wasOn = state !== 'still';
     set('still');
     for (const video of videos) {
@@ -47,7 +49,9 @@ if (box) {
   async function playBoth(mine: number) {
     try {
       await Promise.all(videos.map((video) => video.play()));
-      if (mine === run) set('playing');
+      if (mine !== run) return;
+      clearTimeout(limit);
+      set('playing');
     } catch {
       if (mine === run) fail();
     }
@@ -58,15 +62,19 @@ if (box) {
     const mine = run;
     set('loading');
     message.textContent = '';
+    clearTimeout(limit);
+    limit = setTimeout(() => mine === run && fail(), START_LIMIT);
     document.dispatchEvent(new Event('pair:start'));
     for (const video of videos) {
       video.muted = true;
       video.preload = 'auto';
-      if (!video.hasAttribute('src')) video.src = video.dataset.src!;
+      if (video.hasAttribute('src')) continue;
+      video.src = video.dataset.src!;
+      video.load(); // called in the press itself: an iPhone may otherwise load only the metadata, and `canplay` never comes
     }
     // No waiting when both are ready: play() then still counts as an answer to the press.
     if (!videos.every(ready)) {
-      await Promise.race([Promise.all(videos.map(untilReady)), new Promise((done) => setTimeout(done, PATIENCE))]);
+      await Promise.all(videos.map(untilReady));
       if (mine !== run) return;
     }
     // After a pause both go on from the same moment.
