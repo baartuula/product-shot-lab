@@ -1,22 +1,14 @@
 ---
-import { about, isTodo } from '../data/about';
+import { about } from '../data/about';
 ---
 
-<section class="about" id="contact" aria-labelledby="about-title">
+<section class="about" id="about" aria-labelledby="about-title">
   <h2 id="about-title">About {about.name}.</h2>
   <div class="about-text">
     <p class="lead">
       In this project {about.name} built the workflow together with AI agents, chose from the results and set the limits for
       quality and cost.
     </p>
-    {isTodo(about.bio) ? <p><span class="todo">To fill in: {about.bio.todo}</span></p> : <p>{about.bio}</p>}
-    <div class="actions">
-      {isTodo(about.contactUrl)
-        ? <span class="todo">To fill in: {about.contactUrl.todo}</span>
-        : <a class="button" href={about.contactUrl}>{about.contactLabel}</a>}
-      {isTodo(about.cvUrl)
-        ? <span class="todo">To fill in: {about.cvUrl.todo}</span>
-        : <a class="tap" href={about.cvUrl}>Read the CV</a>}
-    </div>
+    <p class="bio">{about.bio}</p>
   </div>
 </section>

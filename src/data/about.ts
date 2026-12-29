@@ -1,19 +1,6 @@
-// Everything about Bartosz lives here. To fill a gap, replace todo('...') with
-// the finished text or link. Nothing else has to change.
-export interface Todo {
-  todo: string;
-}
-export type Field = string | Todo;
-const todo = (what: string): Todo => ({ todo: what });
-export const isTodo = (field: Field): field is Todo => typeof field !== 'string';
-
+// Everything about Bartosz lives here. No contact, no CV, no e-mail and no phone: his decision.
 export const about = {
-  name: 'Bartosz' as string,
-  /** Two or three sentences. */
-  bio: todo('short bio, two or three sentences') as Field,
-  /** Address of the CV, for example a PDF in public/. */
-  cvUrl: todo('link to the CV') as Field,
-  /** Address of a public profile or form. No email and no phone. */
-  contactUrl: todo('contact link, for example a public profile') as Field,
-  contactLabel: 'Get in touch',
+  name: 'Bartosz',
+  /** Agreed word for word. A test compares it. */
+  bio: 'I build image and video workflows with ComfyUI, Blender and Python, working together with AI agents. My background is biomedical engineering, software testing and nine years of managing teams, so I care about accuracy, repeatability and cost as much as about the picture.',
 };

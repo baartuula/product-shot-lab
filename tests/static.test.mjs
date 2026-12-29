@@ -61,6 +61,17 @@ test('text follows the rules', () => {
   assert.match(pages.dist.querySelector('.footer').text, /not commissioned by the brands/);
 });
 
+test('about: the agreed bio, nothing about contact or a CV', () => {
+  const html = read('dist');
+  assert.equal(
+    pages.dist.querySelector('#about .bio').text,
+    'I build image and video workflows with ComfyUI, Blender and Python, working together with AI agents. My background is biomedical engineering, software testing and nine years of managing teams, so I care about accuracy, repeatability and cost as much as about the picture.',
+  );
+  assert.equal(pages.dist.querySelectorAll('#about a, #about button').length, 0);
+  assert.doesNotMatch(html, /to fill in|mailto:|tel:|#contact|get in touch/i);
+  assert.doesNotMatch(html, /\bcontact\b|\bCV\b/i);
+});
+
 test('films, music and new products show up only when they are in the data', () => {
   const real = readFileSync('src/data/work.ts', 'utf8');
   const count = (page, selector) => page.querySelectorAll(selector).length;

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { introDone, loadAll, OUT, TEST_DATA, watch } from './helpers';
 
-const LINKS = ['Work', 'How it works', 'Numbers', 'Contact'];
+const LINKS = ['Work', 'How it works', 'Numbers', 'About'];
 
 for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as const) {
   test(`${name}: no errors, no sideways scroll, screenshots`, async ({ page }, info) => {
@@ -123,7 +123,7 @@ test('menu links lead to their sections', async ({ page }, info) => {
     const target = (await link.getAttribute('href'))!;
     await link.click();
     await expect.poll(() => page.locator(target).evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 5000 })
-      .toBeLessThan(name === 'Contact' ? 900 : 5);
+      .toBeLessThan(name === 'About' ? 900 : 5);
     await expect(page.locator(target)).toBeInViewport();
     if (info.project.name === '390') await expect(page.locator('.nav-small')).not.toHaveAttribute('open');
   }

@@ -118,9 +118,9 @@ Ocenę "usable" wystawił asystent AI, nie Bartosz, i strona ma to mówić. Doni
 
 Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i cztery filmy głównych produktów. Serii 6 produktów to nie dotyczy. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
 
-## O Bartoszu i kontakt
+## O Bartoszu
 
-Wszystko jest w `src/data/about.ts`. Pola z `todo('...')` widać na stronie jako ramki "To fill in". Zamień `todo('...')` na zwykły tekst lub link. Bez e-maila i telefonu.
+Wszystko jest w `src/data/about.ts`. Bio jest zatwierdzone słowo w słowo i pilnuje go test. Na stronie są tylko imię i bio, bez danych do kontaktu.
 
 ## Przed publikacją
 
