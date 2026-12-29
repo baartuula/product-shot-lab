@@ -1,0 +1,122 @@
+---
+import { Picture } from 'astro:assets';
+import { cost, count, drape, firstRun, fixes, lengths, licences, pairs, picture, resultName, scale, type Result } from '../data/tryon';
+
+// Without fallbackFormat Astro makes a heavy PNG fallback from every WebP source.
+const lazy = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], fallbackFormat: 'jpg' as const, loading: 'lazy' as const };
+const results: Result[] = ['PASS', 'DETAIL', 'FAIL'];
+const under: Record<Result, string> = { PASS: 'match the garment', DETAIL: 'have a changed detail, such as an open collar', FAIL: 'is broken' };
+const hem = (cm: number) => scale.shoulder + cm * scale.pxPerCm;
+---
+
+<section class="tryon" id="try-on" aria-labelledby="try-on-title">
+  <h2 id="try-on-title">Twenty garments, worn to the centimetre table.</h2>
+  <p class="scope">
+    An online shop has a photo of each garment on a hanger and a size table. It needs photos of the garments on a person, and a
+    longer shirt has to look longer. This ComfyUI graph takes the hanger photo, one photo of a model and the length in centimetres.
+  </p>
+
+  <div class="sizing">
+    <div class="sizing-text">
+      <h3>The length comes from the table</h3>
+      <p>
+        On its own, the image model came within 3 cm of the right length in only 4 of the 18 pairs that could be measured. So the
+        graph corrects the hem: it stretches a short one and cuts a long one straight.
+      </p>
+      <p class="formula"><span>length laid flat</span> x <strong>{drape}</strong> = <span>length on the body</span></p>
+      <p>
+        {drape} is the drape factor, because fabric on a body hangs shorter than on a table. The face, hands, jeans and background
+        come from the original photo.
+      </p>
+      <p class="small">
+        The final length follows from this correction, so it is not an independent measurement. The scale assumes a height of 170 cm
+        and is accurate to about 5%. The lengths were read from the hanger photos, not from labels. Width is not enforced.
+      </p>
+    </div>
+    <div class="lengths">
+      {lengths.map((l) => (
+        <figure>
+          <div class="ruler">
+            <Picture src={picture(`${l.id}-length`)} alt={`${l.name} on the model, with a line from the shoulder to the hem.`} widths={[320, 480, 640, 832]} sizes="(min-width: 900px) 28vw, 46vw" {...lazy} />
+            <svg viewBox="0 0 832 1248" aria-hidden="true">
+              <path d={`M70 ${scale.shoulder}H762M70 ${hem(l.body)}H762`} class="level" />
+              <path d={`M110 ${scale.shoulder}V${hem(l.body)}`} />
+            </svg>
+          </div>
+          <figcaption><strong>{l.body.toFixed(1)} cm on the body</strong>{l.name}, {l.flat} cm laid flat</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <dl class="score">
+    {results.map((r) => <div><dt>{under[r]}</dt><dd>{count(r)}<span> {resultName[r]}</span></dd></div>)}
+  </dl>
+  <p class="judge">
+    Judged by eye, pair by pair, after three failed pairs were run once more. The first run gave {firstRun.PASS} pass, {firstRun.DETAIL} with
+    a changed detail and {firstRun.FAIL} fail.
+  </p>
+
+  <ul class="pairs" role="list">
+    {pairs.map((p) => (
+      <li data-pair={p.id} class={p.result.toLowerCase()}>
+        <Picture src={picture(p.id)} alt={`${p.name}: on the hanger and on the model.`} widths={[240, 360, 480, 720, 960]} sizes="(min-width: 1200px) 18vw, (min-width: 700px) 30vw, 46vw" {...lazy} />
+        <h3>{p.name}</h3>
+        <p><strong>{resultName[p.result]}</strong>, {p.flat} cm{p.note && <span>{p.note}</span>}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h3 class="sub">Failures and fixes</h3>
+  <p class="sub-text">Three pairs failed in the first run. A clearer prompt fixed two of them. The third one stays a failure.</p>
+  <div class="cards">
+    {fixes.map((f) => (
+      <article class:list={['card', { failure: !f.fixed }]} data-fix={f.id}>
+        <h4>{f.name}</h4>
+        <p class="result"><strong>{f.fixed ? 'Fixed' : 'Not fixed'}</strong></p>
+        <div class="shots tall" style="--n:3">
+          {[['hanger', 'Hanger'], ['before', 'First run'], ['after', 'After the repeat']].map(([file, label]) => (
+            <figure>
+              <Picture src={picture(`${f.id}-${file}`)} alt={`${f.name}, ${label!.toLowerCase()}.`} widths={[160, 320, 480, 640]} sizes="(min-width: 1200px) 10vw, (min-width: 700px) 16vw, 31vw" {...lazy} />
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>{f.wrong}</p>
+        <p>{f.change}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="tables">
+    <div>
+      <h3>Cost and colour</h3>
+      <p>
+        The whole benchmark cost {(cost.first + cost.repeat).toFixed(2)} Comfy Cloud credits: {cost.first.toFixed(2)} for the 20 pairs and {cost.repeat.toFixed(2)} for
+        the repeat. That is {cost.perPair} credits per pair. A job with five pairs took about 236 seconds.
+      </p>
+      <p>
+        The median colour difference between the hanger and the result is 3.1 dE2000, without the failed pair. The largest is 6.6, on
+        the striped shirt.
+      </p>
+      <h3 class="next">Limits</h3>
+      <p>
+        The automatic check of length and hands let two broken pairs through in the first run, and the sun print again after the
+        repeat. It does not see changed details, so a person has to look at every picture. Stretching by more than 1.35 times can
+        flatten the texture, and some pairs have thin stripes at the hips.
+      </p>
+    </div>
+    <div>
+      <h3>Models and licences</h3>
+      <p>Every model in this graph is Apache 2.0 or MIT, so commercial use is allowed.</p>
+      <table class="licences">
+        <thead><tr><th scope="col">Name</th><th scope="col">Licence</th></tr></thead>
+        <tbody>{licences.map((l) => <tr><th scope="row">{l.name}<small>{l.use}</small></th><td>{l.licence}</td></tr>)}</tbody>
+      </table>
+      <p class="small">
+        Licences read on Hugging Face and GitHub on 29 December 2026. This is not a full audit, and training data was not checked. The
+        person is fictional. The garment photos were made with an AI image model and show no brands.
+      </p>
+    </div>
+  </div>
+</section>

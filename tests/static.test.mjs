@@ -278,6 +278,47 @@ test('series: six products as in report.csv, the planter as a failure', () => {
   assert.match(flat(pages.dist.querySelector('.footer')), /six photos of the series also got a new background and light, and on three of them the print was partly put back/);
 });
 
+test('try-on: the numbers as in the report, the sun print as a failure', () => {
+  const section = pages.dist.querySelector('#try-on');
+  const flat = (el) => el.text.replace(/\s+/g, ' ').trim();
+  const text = flat(section);
+  assert.deepEqual(section.querySelectorAll('.score dd').map(flat), ['15 Pass', '4 Detail changed', '1 Fail']);
+  const pairs = section.querySelectorAll('[data-pair]');
+  assert.deepEqual(pairs.map((p) => p.getAttribute('data-pair')), Array.from({ length: 20 }, (_, i) => `u${String(i + 1).padStart(2, '0')}`));
+  // Copied from seria/metryki.csv: the length laid flat.
+  assert.deepEqual(pairs.map((p) => Number(/(\d+) cm/.exec(flat(p.querySelector('p')))[1])), [69, 66, 66, 64, 66, 66, 59, 66, 71, 65, 68, 70, 59, 68, 70, 58, 64, 67, 70, 66]);
+  const marked = (name) => pairs.filter((p) => p.classNames.split(' ').includes(name)).map((p) => p.getAttribute('data-pair'));
+  assert.deepEqual(marked('detail'), ['u08', 'u09', 'u12', 'u20']);
+  assert.deepEqual(marked('fail'), ['u15']);
+  assert.deepEqual(section.querySelectorAll('[data-fix]').map((c) => [c.getAttribute('data-fix'), flat(c.querySelector('.result'))]), [['u11', 'Fixed'], ['u17', 'Fixed'], ['u15', 'Not fixed']]);
+  for (const words of [
+    'The first run gave 13 pass, 4 with a changed detail and 3 fail.',
+    'cost 69.38 Comfy Cloud credits: 58.76 for the 20 pairs and 10.62 for the repeat',
+    'only 4 of the 18 pairs', '0.94 is the drape factor', 'not an independent measurement', '3.1 dE2000', 'The person is fictional',
+  ]) assert.ok(text.includes(words), words);
+  for (const img of section.querySelectorAll('img')) assert.equal(img.getAttribute('loading'), 'lazy');
+});
+
+test('quality gate: the numbers as in the report, the planter as a missed defect', () => {
+  const section = pages.dist.querySelector('#quality-gate');
+  const flat = (el) => el.text.replace(/\s+/g, ' ').trim();
+  const text = flat(section);
+  assert.deepEqual(section.querySelectorAll('[data-decision]').map((c) => [c.getAttribute('data-decision'), flat(c.querySelector('strong'))]), [
+    ['tea-box', 'PASS'], ['hand-soap', 'REVIEW'], ['dutch-oven', 'REJECT'], ['planter', 'PASS'],
+  ]);
+  assert.deepEqual(section.querySelectorAll('.failure').map((c) => c.getAttribute('data-decision')), ['planter']);
+  assert.deepEqual(section.querySelectorAll('.score dd').map(flat), ['40 of 40', '225']);
+  // Copied from evaluation/results/comfyui-loader/summary.md.
+  assert.deepEqual(section.querySelectorAll('.gate-results tbody tr').map((r) => r.querySelectorAll('td').map(flat)), [
+    ['104', '0 of 68', '0 of 36', '12 of 36'],
+    ['98', '3 of 62', '0 of 36', '16 of 36'],
+    ['13', '0 of 7', '0 of 6', '6 of 6'],
+    ['10', '2 of 5', '0 of 5', '3 of 5'],
+  ]);
+  for (const words of ['ComfyUI 0.50.0, on a CPU', '3 decisions changed', 'Surface texture is not compared', 'does not replace a person', 'GPL-3.0']) assert.ok(text.includes(words), words);
+  for (const img of section.querySelectorAll('img')) assert.equal(img.getAttribute('loading'), 'lazy');
+});
+
 test('phone: the button stands right after the description', () => {
   const order = pages.dist.querySelector('.hero-text').childNodes.filter((n) => n.tagName).map((n) => n.classNames || n.tagName);
   assert.deepEqual(order, ['H1', 'lead', 'button', 'by', 'spec']);

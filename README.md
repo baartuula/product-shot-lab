@@ -134,6 +134,20 @@ Obrazy w `src/assets/series/` to WebP z folderu `seria`: `-shop` (zdjęcie ze sk
 
 Ocenę "usable" wystawił asystent AI, nie Bartosz, i strona ma to mówić. Donica zostaje porażką.
 
+## Przymierzalnia i bramka jakości
+
+Dwa osobne projekty po sekcji Numbers: `src/components/TryOn.astro` (dane `src/data/tryon.ts`) i `src/components/QualityGate.astro` (dane `src/data/gate.ts`). Bez własnego JavaScriptu. Źródła są w `/home/ubuntu/shared/robocze/`: `comfyui-virtual-tryon/` i `comfyui-quality-gate/`.
+
+Obrazy w `src/assets/tryon/` to WebP, jakość 88, z plików `input/gen/uNN.jpg` (wieszak) i `uNN__final_cm.png` (wynik). Wynik jest przycięty do 640x960 od punktu 96,70. `uNN.webp` to para obok siebie (960x720), `-hanger`, `-before` i `-after` to trzy powtórzone pary, a `-length` to cały kadr 832x1248. Czerwone linie na nim rysuje strona z długości na ciele i skali 8,99 px/cm od barku w y=365. Zrzut grafu bramki to kopia `examples/screenshot.png`, a zdjęcia produktów są te same co w serii.
+
+| Na stronie | Plik |
+|---|---|
+| Przymierzalnia: oceny, koszt 69.38, czas, dE2000, 4 z 18, licencje, powody błędów | `comfyui-virtual-tryon/README.md` |
+| Przymierzalnia: długości i uwagi do par | `comfyui-virtual-tryon/seria/metryki.csv` |
+| Bramka: tabela wyników, decyzje i powody | `comfyui-quality-gate/evaluation/results/comfyui-loader/summary.md` |
+| Bramka: testy 40 z 40 | `comfyui-quality-gate/tests/last-run.txt` |
+| Bramka: ComfyUI 0.50.0, 21 s, 3 zmienione decyzje, ograniczenia, licencje | `comfyui-quality-gate/README.md` |
+
 ## Kto zatwierdził wyniki
 
 Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i cztery filmy głównych produktów. Serii 6 produktów to nie dotyczy. Nowy film wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.

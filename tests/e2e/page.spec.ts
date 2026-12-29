@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { introDone, loadAll, OUT, TEST_DATA, watch } from './helpers';
 
-const LINKS = ['Work', 'How it works', 'Numbers', 'About'];
+const LINKS = ['Work', 'How it works', 'Numbers', 'Try-on', 'Quality gate', 'About'];
 
 for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as const) {
   test(`${name}: no errors, no sideways scroll, screenshots`, async ({ page }, info) => {

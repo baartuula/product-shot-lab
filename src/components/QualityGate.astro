@@ -1,0 +1,106 @@
+---
+import { Picture } from 'astro:assets';
+import graph from '../assets/gate/quality-gate-graph.png';
+import { comfy, decisions, decoderChanges, goodRejected, licences, measured, results, tests } from '../data/gate';
+import { picture } from '../data/series';
+import Enlarge from './Enlarge.astro';
+
+const lazy = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], fallbackFormat: 'jpg' as const, loading: 'lazy' as const };
+const columns = ['Pictures', 'Broken, but passed', 'Good, but rejected', 'Good, sent to a person'];
+---
+
+<section class="gate" id="quality-gate" aria-labelledby="quality-gate-title">
+  <h2 id="quality-gate-title">A quality gate inside ComfyUI.</h2>
+  <p class="scope">
+    Image models make a good scene and quietly change the product: a narrower bag, a wrong digit, a garbled logo. In a batch,
+    somebody has to compare every picture with the shop photo. This custom Python node does the first sorting and gives its reasons.
+  </p>
+
+  <div class="cards four">
+    {decisions.map((d) => (
+      <article class:list={['card', { failure: !d.right }]} data-decision={d.id}>
+        <h3>{d.name}</h3>
+        <p class="result"><strong>{d.decision}</strong>{!d.right && <span>Missed defect</span>}</p>
+        <div class="shots" style="--n:2">
+          {[['shop', 'Shop photo'], ['first', 'AI picture']].map(([file, label]) => (
+            <figure>
+              <Picture src={picture(`${d.id}-${file}`)} alt={`${d.name}, ${label === 'AI picture' ? label : label!.toLowerCase()}.`} widths={[160, 320, 480, 640]} sizes="(min-width: 1200px) 11vw, (min-width: 700px) 23vw, 46vw" {...lazy} />
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p>{d.text}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="gate-node">
+    <div class="workflow-shots">
+      <Enlarge shot={{ src: graph, name: 'Quality gate graph', alt: 'The node in ComfyUI. The tea box gets PASS and the dutch oven with a damaged logo gets REJECT, each with a JSON report.' }} widths={[480, 720, 1056]} sizes="(min-width: 900px) 46vw, 92vw" />
+    </div>
+    <div>
+      <h3>What the node checks</h3>
+      <ul>
+        <li><strong>Shape:</strong> proportions, outline, missing and extra parts.</li>
+        <li><strong>Colour:</strong> the main colours. A warm or cool cast from the scene light is forgiven, a green one is not.</li>
+        <li><strong>Print:</strong> every line is read again. A changed digit always means REJECT.</li>
+        <li><strong>Position:</strong> only if you connect the planned place of the product.</li>
+      </ul>
+      <p>
+        Any doubt gives REVIEW. If the check itself fails, the answer is REVIEW too, never PASS. The node makes no network calls and
+        needs no GPU.
+      </p>
+      <dl class="score">
+        <div><dt>pytest tests passed</dt><dd>{tests.passed} of {tests.all}</dd></div>
+        <div><dt>pictures measured</dt><dd>{measured}</dd></div>
+      </dl>
+      <p class="small">
+        The example graph ran in a real ComfyUI {comfy}, on a CPU, in 21 seconds. Not checked: Windows, macOS, a GPU, Comfy Cloud and
+        ComfyUI Manager. Select the picture to enlarge it.
+      </p>
+    </div>
+  </div>
+
+  <h3 class="sub">Results on {measured} pictures</h3>
+  <p class="sub-text">
+    The node rejected {goodRejected === 0 ? 'no' : goodRejected} good picture. On the only set not used for tuning it let 2 of 5 broken ones through, both the planter.
+  </p>
+  <table class="gate-results" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Set</th>{columns.map((c) => <th role="columnheader" scope="col">{c}</th>)}</tr></thead>
+    <tbody role="rowgroup">
+      {results.map((r) => (
+        <tr role="row">
+          <th role="rowheader" scope="row">{r.set}</th>
+          {[r.pictures, `${r.passed} of ${r.broken}`, `${r.rejected} of ${r.good}`, `${r.review} of ${r.good}`].map((v, i) => <td role="cell" data-label={columns[i]}>{v}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="small gate-note">
+    202 are edited shop photos with a known defect or none. 23 are AI pictures, labelled by an AI assistant and not blind. ComfyUI
+    decodes JPEG files a little differently than Pillow, so all {measured} were measured both ways: {decoderChanges} decisions changed. The table shows the
+    ComfyUI way.
+  </p>
+
+  <div class="tables">
+    <div>
+      <h3>Known limits</h3>
+      <ul>
+        <li>Surface texture is not compared. Stains and blotches on a plain glaze pass.</li>
+        <li>It sends a lot to people. Most good AI pictures got REVIEW.</li>
+        <li>Print under about 14 px cannot be checked and always gives REVIEW.</li>
+        <li>Small dents and lumps on wide products can pass.</li>
+        <li>The product must be seen from the same side as in the shop photo, with a good mask.</li>
+      </ul>
+      <p>It is a filter for bad pictures. It does not replace a person.</p>
+    </div>
+    <div>
+      <h3>Licences</h3>
+      <p>None of the packages is limited to non-commercial use. The LGPL and MPL terms matter if you pass the packages on.</p>
+      <table class="licences">
+        <thead><tr><th scope="col">Name</th><th scope="col">Licence</th></tr></thead>
+        <tbody>{licences.map((l) => <tr><th scope="row">{l.name}<small>{l.use}</small></th><td>{l.licence}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
