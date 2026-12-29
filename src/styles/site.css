@@ -1332,13 +1332,25 @@ html:not(.js) .local-pair :is(.local-slider, .local-pull, .local-line, .local-kn
   .local:has([value='lamp']:checked) [data-pair='lamp'] {
     display: grid;
   }
-  /* One square for all four products, so the page never jumps. */
+  /* One square for all four products, so the page never jumps. The photos lie on top of it and cannot stretch it:
+     the files have whole pixels, so their proportions differ a little from one width to the next. */
   .js .local-box {
+    position: relative;
     align-self: start;
-    display: grid;
-    justify-items: center;
-    align-items: start;
+    width: 100%;
     aspect-ratio: 1;
+  }
+  .js .local-pair {
+    position: absolute;
+    inset: 0;
+    margin: 0 auto;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .js .local-pair :is(picture, img) {
+    height: 100%;
+  }
+  .js .local-pair img {
+    object-fit: cover;
   }
   /* The upright photo stands on a plain colour. */
   .js .local:has([value='oil']:checked) .local-box {

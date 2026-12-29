@@ -62,9 +62,15 @@ for (const [id, name] of SETS) {
 test('the arrow keys change the product and the focus is visible', async ({ page }) => {
   await open(page);
   await page.locator('.benchmark').getByRole('radio', { name: 'Eucalyptus oil' }).focus();
-  for (const [id, name] of [...SETS.slice(1), SETS[0]]) {
-    await page.keyboard.press('ArrowRight');
+  // To the last one and back. Going round from the last to the first is left out: Chromium does it, WebKit does not.
+  const steps = [
+    ...SETS.slice(1).map((set) => ['ArrowRight', ...set] as const),
+    ...SETS.slice(0, -1).reverse().map((set) => ['ArrowLeft', ...set] as const),
+  ];
+  for (const [key, id, name] of steps) {
+    await page.keyboard.press(key);
     await expect(page.locator('.benchmark').getByRole('radio', { name })).toBeFocused();
+    await expect(page.locator('.benchmark').getByRole('radio', { name })).toBeChecked();
     await shows(page, id);
     await expect(label(page, name)).toHaveCSS('outline-style', 'solid');
   }
