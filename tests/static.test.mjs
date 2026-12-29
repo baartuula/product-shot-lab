@@ -116,6 +116,37 @@ test('the ComfyUI graphs come with the cleaned files, unchanged', () => {
   assert.equal(new Set(labels).size, labels.length);
 });
 
+test('model benchmark: numbers as in summary.md, no row without a measurement', () => {
+  const section = pages.dist.querySelector('#benchmark');
+  const rows = section.querySelectorAll('tbody tr').map((row) => row.querySelectorAll('th, td').map((cell) => cell.text.trim()));
+  // Copied from benchmark/summary.md: GPT (Codex Astra) / Gemini (Neon).
+  assert.deepEqual(rows.map((row) => row.slice(0, 5)), [
+    ['FLUX 3 Klein', '5.0 / 4.25', '4.5 / 5.0', '4.25 / 4.0', '4.65 (measured once)'],
+    ['FLUX.2 klein 4B', '4.25 / 4.5', '3.5 / 3.75', '3.5 / 3.5', '1.8-2.6'],
+    ['Nano Banana 3', '5.0 / 4.5', '4.75 / 4.75', '5.0 / 4.75', '16.8-17.9'],
+    ['Qwen-Image-Edit-2511', '2.25 / 2.25', '3.75 / 3.0', '3.25 / 3.25', '2.8-5.3'],
+  ]);
+  for (const row of rows) assert.ok(row.length === 7 && row.every(Boolean), `empty cell: ${row}`);
+  assert.deepEqual(rows.map((row) => row[5].split(',')[0]), ['FLUX Kommunity v1.0', 'Apache 2.0', 'Google API terms', 'Apache 2.0']);
+  assert.match(rows[3][6], /4 steps.*More steps were not tested/);
+  assert.doesNotMatch(section.text, /MacBook|not measured/i);
+
+  const text = section.text.replace(/\s+/g, ' ');
+  for (const words of ['GPT first, Gemini second', 'One image per model and product', 'refined earlier on FLUX 3', 'same vendor as Nano Banana 3', 'cost of FLUX 3 was measured once', 'AI judges, not from a person', 'raw, before any lettering repair']) {
+    assert.ok(text.includes(words), words);
+  }
+  assert.equal(section.querySelectorAll('details').length, 0, 'the limits are not folded');
+
+  const names = rows.map((row) => row[0]);
+  const sets = section.querySelectorAll('.set');
+  assert.deepEqual(sets.map((set) => set.getAttribute('data-set')), section.querySelectorAll('input[type=radio]').map((input) => input.getAttribute('value')));
+  assert.equal(section.querySelectorAll('input[checked]').length, 1);
+  for (const set of sets) {
+    assert.deepEqual(set.querySelectorAll('figcaption').map((c) => c.text), ['Shop photo', '3D scene', ...names]);
+    for (const img of set.querySelectorAll('img')) assert.equal(img.getAttribute('loading'), 'lazy');
+  }
+});
+
 test('without a graph in the data nothing stands in its place', () => {
   const steps = pages['dist-probne'].querySelectorAll('.step');
   assert.ok(steps[3].querySelector('[data-workflow]'));

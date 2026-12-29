@@ -27,7 +27,7 @@ export const edge = (page: Page) =>
     return { h: Number(style.getPropertyValue('--h')), k: Number(style.getPropertyValue('--k')) };
   });
 
-/** Scrolls through the page, so that every lazy photo loads. */
+/** Scrolls through the page, so that every lazy photo loads. Hidden ones, in dialogs and in the benchmark, do not load. */
 export async function loadAll(page: Page) {
   await page.evaluate(async () => {
     const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -35,7 +35,7 @@ export async function loadAll(page: Page) {
       scrollTo({ top: y, behavior: 'instant' });
       await wait(60);
     }
-    await Promise.all([...document.images].filter((img) => !img.closest('dialog')).map((img) => img.decode().catch(() => {})));
+    await Promise.all([...document.images].filter((img) => img.checkVisibility()).map((img) => img.decode().catch(() => {})));
     scrollTo({ top: 0, behavior: 'instant' });
     await wait(200);
   });

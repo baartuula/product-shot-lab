@@ -97,6 +97,14 @@ Ten graf nie zrobił wszystkich zdjęć i podpis ma to mówić: lampka i dzbanki
 
 Test porównuje JSON-y z oryginałami, liczy węzły i szuka ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zabezpieczenie, nie zamiast czyszczenia.
 
+## Porównanie modeli
+
+Sekcja "Model benchmark" to `src/components/Benchmark.astro`, a dane są w `src/data/benchmark.ts`. Liczby są przepisane z `benchmark/summary.md`, strona niczego sama nie liczy. Kolejność modeli jest alfabetyczna, bo to nie ranking. Obrazy w `src/assets/benchmark/` to pliki z `benchmark/wyniki/` i `benchmark/wejscia/` zmniejszone do JPG (wyniki 1024 px, sceny 480 px).
+
+Przełącznik to zwykłe pola wyboru i CSS, bez JavaScriptu. Zdjęcia niewybranych produktów są ukryte i leniwe, więc przeglądarka pobiera je dopiero po wybraniu.
+
+Wiersz "MacBook, local" to pole `macbook`. Dopóki ma wartość `undefined`, na stronie nic o nim nie widać. Wypełnij je dopiero po pomiarze i popraw test w `tests/static.test.mjs`.
+
 ## Kto zatwierdził wyniki
 
 Jedno pole: `approval` w `src/data/process.ts`. Strona pokazuje je w kroku "Check" i nigdzie indziej nie mówi o zatwierdzaniu. Bartosz zatwierdził wszystkie cztery zdjęcia i trzy filmy. Nowy film (np. dzbanków) wchodzi na stronę dopiero po jego zgodzie, a wtedy popraw w tym zdaniu liczbę filmów. Test pilnuje, że stoi na stronie raz.
@@ -154,4 +162,5 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |
+| Porównanie modeli: oceny, kredyty, kiedy użyć, ograniczenia | `benchmark/summary.md`, dane surowe `benchmark/wyniki.csv` |
 | Licencje, w tym LoRA lightx2v, UMT5-XXL i Wan 2.1 VAE | `portfolio/graf/licencje.md`, `licencje.md`, muzyka `noc/plan-klipow.md` |

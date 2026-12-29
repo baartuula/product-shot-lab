@@ -10,7 +10,7 @@ for (const [name, url] of [['strona', '/'], ['strona-probna', TEST_DATA]] as con
     await introDone(page);
     if (name === 'strona') await page.screenshot({ path: `${OUT}/hero-${info.project.name}.png` });
     await loadAll(page);
-    const empty = await page.evaluate(() => [...document.images].filter((i) => !i.closest('dialog') && !i.naturalWidth).map((i) => i.alt));
+    const empty = await page.evaluate(() => [...document.images].filter((i) => i.checkVisibility() && !i.naturalWidth).map((i) => i.alt));
     expect(empty).toEqual([]);
     await page.screenshot({ path: `${OUT}/${name}-${info.project.name}.png`, fullPage: true });
 

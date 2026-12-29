@@ -1043,6 +1043,187 @@ html:has(.full[open]) {
   }
 }
 
+/* ---------- Model benchmark ---------- */
+.benchmark .scope {
+  margin-bottom: 24px;
+}
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+.picker label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.picker label:hover {
+  background: #f3ede8;
+}
+.picker label:has(:checked) {
+  background: var(--ink);
+  color: #fff;
+}
+.picker label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.set {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.set + .set {
+  margin-top: 32px;
+}
+/* An old browser without :has() shows all four sets. */
+@supports selector(:has(a)) {
+  .set {
+    display: none;
+  }
+  .set + .set {
+    margin-top: 0;
+  }
+  .benchmark:has([value='oil']:checked) [data-set='oil'],
+  .benchmark:has([value='coffee']:checked) [data-set='coffee'],
+  .benchmark:has([value='pitchers']:checked) [data-set='pitchers'],
+  .benchmark:has([value='lamp']:checked) [data-set='lamp'] {
+    display: grid;
+  }
+}
+.set img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.set figcaption {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.given {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.given figcaption {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.sets + .small {
+  margin-top: 14px;
+}
+.reading {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 16px 56px;
+  margin: 40px 0 20px;
+  font-size: 16px;
+}
+.reading ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.benchmark table {
+  font-size: 15px;
+}
+.benchmark tbody th {
+  min-width: 9em;
+}
+.benchmark td:nth-child(-n + 4) {
+  white-space: nowrap;
+}
+.benchmark td:nth-child(6) {
+  width: 20%;
+}
+.benchmark td:nth-child(7) {
+  width: 32%;
+  padding-right: 0;
+}
+@media (max-width: 1023px) {
+  /* Every model becomes a block: the scores in one row, the rest under them. */
+  .benchmark table, .benchmark tbody {
+    display: block;
+  }
+  /* Every cell then says its own column. */
+  .benchmark thead {
+    display: none;
+  }
+  .benchmark tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .benchmark tbody th, .benchmark tbody td:nth-child(n) {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .benchmark tbody th, .benchmark td:nth-child(7) {
+    grid-column: 1 / -1;
+  }
+  .benchmark tbody th {
+    font-size: 17px;
+  }
+  .benchmark td:nth-child(6) {
+    grid-column: span 2;
+  }
+  .benchmark td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+  }
+}
+@media (max-width: 899px) {
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picker label {
+    padding: 8px;
+  }
+  .set {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+  .given {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .given figure {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .given picture {
+    flex: 0 0 50%;
+  }
+  .reading {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 28px;
+  }
+}
+
 /* ---------- Numbers ---------- */
 .scope {
   max-width: 40em;
