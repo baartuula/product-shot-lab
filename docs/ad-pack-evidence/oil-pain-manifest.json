@@ -1,0 +1,84 @@
+{
+  "product": "oil",
+  "angle": "pain",
+  "lang": "en",
+  "cost": {
+    "mode": "offline-reuse",
+    "productId": "oil",
+    "productName": "Eucalyptus oil",
+    "usdPerCredit": 0.01,
+    "formatsCount": 3,
+    "anglesCount": 3,
+    "creativeCount": 9,
+    "items": [
+      {
+        "id": "base-photo",
+        "label": "Base product shot",
+        "detail": "Reuses the existing repo product photo offline (0 new generation calls)",
+        "credits": 0,
+        "usd": 0
+      },
+      {
+        "id": "format-renders",
+        "label": "Format renders (3 sizes)",
+        "detail": "Deterministic 1:1, 4:5 and 9:16 layout via Canvas / Sharp SVG -> PNG",
+        "credits": 0,
+        "usd": 0
+      },
+      {
+        "id": "copy-variants",
+        "label": "Ad copy variants (3 angles)",
+        "detail": "Pain, Outcome and Proof copy templates (EN / PL), no LLM API call",
+        "credits": 0,
+        "usd": 0
+      },
+      {
+        "id": "layout-guard",
+        "label": "Automated layout guard QA",
+        "detail": "Product bounding-box collision check + WCAG AA contrast verification",
+        "credits": 0,
+        "usd": 0
+      }
+    ],
+    "totalCredits": 0,
+    "totalUsd": 0,
+    "creditsPerCreative": 0,
+    "usdPerCreative": 0,
+    "note": "Offline mode: reuses an existing product shot from the repo. Rendering 3 formats, 3 copy angles and layout QA costs 0 credits ($0.00)."
+  },
+  "outputs": [
+    {
+      "format": "1:1",
+      "file": "oil-pain-1x1.png",
+      "size": "1080x1080",
+      "zone": "top-left",
+      "status": "ok",
+      "overlapPct": 0,
+      "contrast": "4.88:1",
+      "wcagAaPass": true,
+      "scrimApplied": false
+    },
+    {
+      "format": "4:5",
+      "file": "oil-pain-4x5.png",
+      "size": "1080x1350",
+      "zone": "top-left",
+      "status": "relocated",
+      "overlapPct": 0,
+      "contrast": "5.89:1",
+      "wcagAaPass": true,
+      "scrimApplied": false
+    },
+    {
+      "format": "9:16",
+      "file": "oil-pain-9x16.png",
+      "size": "1080x1920",
+      "zone": "top-left",
+      "status": "warning",
+      "overlapPct": 35,
+      "contrast": "7.87:1",
+      "wcagAaPass": true,
+      "scrimApplied": false
+    }
+  ]
+}
