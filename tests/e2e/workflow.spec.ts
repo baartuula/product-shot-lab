@@ -96,7 +96,8 @@ test('a full-size picture loads only after its own link is opened', async ({ pag
   await loadAll(page);
   const links = page.locator('[data-enlarge]');
   const full = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
-  expect(new Set(full).size).toBe(5);
+  // Five in the workflow steps, one in the quality gate.
+  expect(new Set(full).size).toBe(6);
   const loaded = () => asked.filter((path) => full.includes(path));
   expect(loaded(), 'before opening').toEqual([]);
   for (const [i, href] of full.entries()) {

@@ -283,10 +283,16 @@ html.intro .handle {
   display: flex;
 }
 .nav-wide a {
-  margin-left: 32px;
-  font-size: 17px;
+  /* Six links have to fit to the right of the ad shot. */
+  margin-left: clamp(18px, 5.2cqw - 44px, 28px);
+  font-size: 16px;
   font-weight: 600;
   text-decoration: none;
+}
+@media (max-width: 1199px) {
+  .nav-wide a[href='#numbers'] {
+    display: none;
+  }
 }
 .nav-wide a:hover {
   text-decoration: underline;
@@ -1789,6 +1795,208 @@ input.local-slider:focus-visible ~ .local-knob {
 }
 .licences tbody th {
   width: 46%;
+}
+
+/* ---------- Try-on and quality gate ---------- */
+.sizing {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 32px 56px;
+  align-items: center;
+}
+.sizing-text p {
+  margin-top: 12px;
+  font-size: 17px;
+}
+.sizing-text .small, .gate-node .small {
+  font-size: 15px;
+}
+.sizing-text .formula {
+  margin: 20px 0;
+  font-size: clamp(20px, 1.9vw, 27px);
+  line-height: 1.3;
+}
+.lengths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.ruler {
+  position: relative;
+}
+.ruler img {
+  width: 100%;
+}
+.ruler svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 5;
+}
+.ruler .level {
+  stroke-width: 3;
+  stroke-dasharray: 14 10;
+}
+.lengths figcaption {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.lengths strong {
+  display: block;
+  font-size: 18px;
+  color: var(--ink);
+}
+.tryon .score {
+  margin-top: 64px;
+}
+.tryon .score dd span {
+  font-size: 0.42em;
+  letter-spacing: -0.01em;
+}
+.tryon .score dt {
+  max-width: 14em;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pairs img {
+  width: 100%;
+}
+.pairs h3 {
+  margin-top: 8px;
+  font-size: 16px;
+}
+.pairs p {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.pairs p span {
+  display: block;
+}
+.pairs strong {
+  color: var(--ink);
+}
+.pairs .fail {
+  outline: 3px solid var(--red);
+  outline-offset: 6px;
+}
+.pairs .fail strong {
+  color: #b81814;
+}
+.sub {
+  margin-top: 72px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.sub-text {
+  max-width: 44em;
+  margin-top: 8px;
+}
+.card h4 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 680;
+  line-height: 1.2;
+}
+.shots.tall img {
+  aspect-ratio: 2 / 3;
+}
+.gate .cards {
+  margin-top: 0;
+}
+.cards.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gate-node {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 56px;
+  align-items: center;
+}
+.gate ul {
+  margin: 12px 0 16px;
+  padding-left: 1.1em;
+  font-size: 17px;
+}
+.gate li + li {
+  margin-top: 6px;
+}
+.gate-results {
+  margin-top: 20px;
+}
+.gate-note {
+  max-width: 56em;
+  margin-top: 14px;
+}
+@media (max-width: 1199px) {
+  .pairs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cards.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899px) {
+  .sizing, .gate-node {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sub {
+    margin-top: 48px;
+  }
+}
+@media (max-width: 699px) {
+  .pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+  .cards.four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tryon .score {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+  .tryon .score dt {
+    max-width: none;
+  }
+  /* Every set becomes a block, and every cell says its own column. */
+  .gate-results, .gate-results tbody {
+    display: block;
+  }
+  .gate-results thead {
+    display: none;
+  }
+  .gate-results tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .gate-results tbody th, .gate-results tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .gate-results tbody th {
+    grid-column: 1 / -1;
+  }
+  .gate-results td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+  }
 }
 
 /* ---------- About, footer ---------- */
