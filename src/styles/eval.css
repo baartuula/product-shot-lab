@@ -197,6 +197,21 @@
   color: var(--ink);
 }
 
+.data-notice {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 4px;
+}
+
+.data-notice[hidden] {
+  display: none;
+}
+
 /* Model comparison table */
 .eval-section-title {
   margin-top: 32px;
@@ -551,8 +566,13 @@
   line-height: 1.2;
 }
 
-.col-dimmed {
-  opacity: 0.42;
+.col-selected {
+  background: #f3ece4;
+}
+
+.eval-table thead th.col-selected {
+  background: #e9dfd3;
+  color: var(--ink);
 }
 
 .empty-state {

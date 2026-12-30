@@ -29,7 +29,8 @@ for (const [path, meta] of Object.entries(workFiles)) {
   images[key] = optimized.src;
 }
 
-const bootstrapJson = JSON.stringify({ dataset, images });
+// Escape "<" so embedded JSON can never close the enclosing <script> tag.
+const bootstrapJson = JSON.stringify({ dataset, images }).replace(/</g, '\\u003c');
 const initialSuite = dataset.suites[0];
 ---
 
@@ -69,7 +70,9 @@ const initialSuite = dataset.suites[0];
             class="eval-tab"
             role="tab"
             id={`tab-${suite.id}`}
+            aria-controls="eval-tabpanel"
             aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
             data-suite={suite.id}
           >
             <span>{suite.shortTitle}</span>
@@ -80,7 +83,7 @@ const initialSuite = dataset.suites[0];
         ))}
       </div>
 
-      <section aria-labelledby="suite-title">
+      <section id="eval-tabpanel" role="tabpanel" aria-labelledby={`tab-${initialSuite.id}`}>
         <div class="suite-head">
           <h2 id="suite-title">{initialSuite.title}</h2>
           <span class="origin-pill is-real" id="suite-origin">{initialSuite.dataBadge}</span>
@@ -104,6 +107,10 @@ const initialSuite = dataset.suites[0];
             <tbody id="summary-body"></tbody>
           </table>
         </div>
+
+        <p class="data-notice" id="table-notice">
+          <strong>Scope note:</strong> Four-product VLM means, credit costs and licences come directly from <code>src/data/benchmark.ts</code>. Per-product PASS/FAIL, critical error counts and individual product scores are an illustrative decomposition fitted to those published means.
+        </p>
 
         <details class="methodology">
           <summary>Methodology, rubric and data provenance</summary>
@@ -141,7 +148,7 @@ const initialSuite = dataset.suites[0];
           </table>
         </div>
 
-        <section class="drilldown" id="case-drilldown" aria-labelledby="drilldown-title" hidden>
+        <section class="drilldown" id="case-drilldown" aria-labelledby="drilldown-title" tabindex="-1" hidden>
           <div class="drilldown-head">
             <div class="drilldown-title-wrap">
               <span class="case-id" id="drilldown-id"></span>

@@ -52,8 +52,8 @@
             "avgLatencySec": 15.0,
             "latencyNote": "15.0 s (oil only)",
             "costPerUnit": 465,
-            "costDisplay": "465 credits",
-            "notes": "Default workflow model. Matches Nano Banana 3 on realism and fidelity at a quarter of the cost, weaker on layout."
+            "costDisplay": "465 credits (extrapolated from 1 measurement of 4.65)",
+            "notes": "Default workflow model. Close to Nano Banana 3 on realism and fidelity at a quarter of the cost, weaker on layout."
           },
           "vlmScores": {
             "realism": [5.0, 4.25],

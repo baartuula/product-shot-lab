@@ -16,7 +16,13 @@ const esc = (value: string): string =>
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+const fmtNum = (value: unknown): string => {
+  const num = Number(value);
+  return Number.isFinite(num) ? esc(String(num)) : '-';
+};
 
 const formatJson = (raw: string): string => {
   try {
@@ -32,10 +38,12 @@ function initDashboard() {
   const { dataset, images } = JSON.parse(rawScript.textContent) as DashboardBootstrap;
 
   const tabsRoot = el<HTMLDivElement>('eval-tabs');
+  const tabPanel = el<HTMLElement>('eval-tabpanel');
   const suiteTitle = el<HTMLHeadingElement>('suite-title');
   const suiteOrigin = el<HTMLSpanElement>('suite-origin');
   const suiteSubtitle = el<HTMLParagraphElement>('suite-subtitle');
   const suiteBanner = el<HTMLDivElement>('suite-banner');
+  const tableNotice = el<HTMLParagraphElement>('table-notice');
   const summaryHead = el<HTMLTableSectionElement>('summary-head');
   const summaryBody = el<HTMLTableSectionElement>('summary-body');
   const methodologyList = el<HTMLUListElement>('methodology-list');
@@ -65,6 +73,8 @@ function initDashboard() {
   let selectedCaseId: string | null = null;
 
   const getSuite = (): EvalSuite => dataset.suites.find((s) => s.id === activeSuiteId) ?? dataset.suites[0];
+  const getTabs = (): HTMLButtonElement[] =>
+    Array.from(tabsRoot.querySelectorAll<HTMLButtonElement>('[role="tab"][data-suite]'));
 
   const getFilteredCases = (suite: EvalSuite): EvalCase[] =>
     suite.cases.filter((c) => {
@@ -78,17 +88,17 @@ function initDashboard() {
       return true;
     });
 
-  const renderTabs = () => {
-    tabsRoot.innerHTML = dataset.suites
-      .map((s) => {
-        const active = s.id === activeSuiteId;
-        const pillClass = s.dataOrigin === 'synthetic-demo' ? 'origin-pill is-synthetic' : 'origin-pill is-real';
-        return `<button type="button" class="eval-tab" role="tab" id="tab-${esc(s.id)}" aria-selected="${active}" data-suite="${esc(s.id)}">
-          <span>${esc(s.shortTitle)}</span>
-          <span class="${pillClass}">${esc(s.dataOrigin === 'synthetic-demo' ? 'Synthetic / Demo' : 'Real repo data')}</span>
-        </button>`;
-      })
-      .join('');
+  // Update existing tab buttons in place so keyboard focus is preserved.
+  const syncTabs = (focusActive = false) => {
+    for (const btn of getTabs()) {
+      const active = btn.dataset.suite === activeSuiteId;
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+      if (active && focusActive) {
+        btn.focus();
+      }
+    }
+    tabPanel.setAttribute('aria-labelledby', `tab-${activeSuiteId}`);
   };
 
   const renderSummaryTable = (suite: EvalSuite) => {
@@ -107,15 +117,17 @@ function initDashboard() {
         const critBadge =
           m.summary.criticalErrors === 0
             ? '<span class="badge badge-zero">0 critical</span>'
-            : `<span class="badge badge-critical">${m.summary.criticalErrors} critical</span>`;
+            : `<span class="badge badge-critical">${fmtNum(m.summary.criticalErrors)} critical</span>`;
         const vlmHtml = m.vlmScores
           ? `<div class="vlm-strip" aria-label="VLM judge means (GPT / Gemini)">
-              <span>Realism ${m.vlmScores.realism[0]}/${m.vlmScores.realism[1]}</span>
-              <span>Fidelity ${m.vlmScores.fidelity[0]}/${m.vlmScores.fidelity[1]}</span>
-              <span>Layout ${m.vlmScores.layout[0]}/${m.vlmScores.layout[1]}</span>
+              <span>Realism ${fmtNum(m.vlmScores.realism[0])}/${fmtNum(m.vlmScores.realism[1])}</span>
+              <span>Fidelity ${fmtNum(m.vlmScores.fidelity[0])}/${fmtNum(m.vlmScores.fidelity[1])}</span>
+              <span>Layout ${fmtNum(m.vlmScores.layout[0])}/${fmtNum(m.vlmScores.layout[1])}</span>
             </div>`
           : '';
-        return `<tr role="row" data-model-row="${esc(m.id)}">
+        const passPct = Number.isFinite(m.summary.passRatePct) ? m.summary.passRatePct : 0;
+        const rowHighlight = selectedModel === m.id ? ' class="col-selected"' : '';
+        return `<tr role="row" data-model-row="${esc(m.id)}"${rowHighlight}>
           <th scope="row">
             ${esc(m.name)}
             <span class="model-sub">${esc(m.summary.notes)}</span>
@@ -123,11 +135,11 @@ function initDashboard() {
           </th>
           <td data-label="Accuracy" class="acc-cell">
             <div class="acc-top">
-              <span class="acc-pct">${m.summary.passRatePct.toFixed(1)}%</span>
-              <span class="acc-ratio">${m.summary.passedCases}/${m.summary.totalCases}</span>
+              <span class="acc-pct">${esc(passPct.toFixed(1))}%</span>
+              <span class="acc-ratio">${fmtNum(m.summary.passedCases)}/${fmtNum(m.summary.totalCases)}</span>
             </div>
             <div class="acc-bar" aria-hidden="true">
-              <div class="acc-bar-fill" style="width:${m.summary.passRatePct}%"></div>
+              <div class="acc-bar-fill" style="width:${esc(String(Math.max(0, Math.min(100, passPct))))}%"></div>
             </div>
           </td>
           <td data-label="Critical errors">${critBadge}</td>
@@ -167,8 +179,8 @@ function initDashboard() {
       <th scope="col">Category</th>
       ${suite.models
         .map((m) => {
-          const dim = selectedModel !== 'all' && selectedModel !== m.id ? ' class="col-dimmed"' : '';
-          return `<th scope="col"${dim}>${esc(m.name)}</th>`;
+          const highlight = selectedModel !== 'all' && selectedModel === m.id ? ' class="col-selected"' : '';
+          return `<th scope="col"${highlight}>${esc(m.name)}</th>`;
         })
         .join('')}
     </tr>`;
@@ -184,10 +196,10 @@ function initDashboard() {
         const cells = suite.models
           .map((m) => {
             const res = c.results[m.id];
-            const dim = selectedModel !== 'all' && selectedModel !== m.id ? ' class="col-dimmed"' : '';
+            const highlight = selectedModel !== 'all' && selectedModel === m.id ? ' class="col-selected"' : '';
             const badgeClass = res.verdict === 'PASS' ? 'badge badge-pass' : 'badge badge-fail';
             const crit = res.criticalError ? `<span class="cell-crit-label">${esc(res.criticalError)}</span>` : '';
-            return `<td${dim}><span class="cell-verdict"><span class="${badgeClass}">${res.verdict}</span>${crit}</span></td>`;
+            return `<td${highlight}><span class="cell-verdict"><span class="${badgeClass}">${esc(res.verdict)}</span>${crit}</span></td>`;
           })
           .join('');
         return `<tr role="row" data-case-id="${esc(c.id)}" class="${isSelected ? 'is-selected' : ''}">
@@ -204,7 +216,7 @@ function initDashboard() {
       .join('');
   };
 
-  const renderDrilldown = (suite: EvalSuite, scrollIntoView = false) => {
+  const renderDrilldown = (suite: EvalSuite, focusPanel = false) => {
     const item = suite.cases.find((c) => c.id === selectedCaseId);
     if (!item) {
       drilldown.hidden = true;
@@ -217,6 +229,10 @@ function initDashboard() {
     drilldownCategory.textContent = item.category;
 
     const isImageSuite = Boolean(item.input.originalImage && item.input.sceneImage);
+    const honestyNoticeHtml = isImageSuite
+      ? '<p class="data-notice" style="margin-top:0"><strong>Scope note:</strong> Images shown below are the real benchmark renders from <code>src/assets/benchmark/</code>. Per-product scores, PASS/FAIL verdicts and critical error flags are an illustrative decomposition fitted to the real 4-product means published in <code>src/data/benchmark.ts</code>.</p>'
+      : '';
+
     const inputHtml = isImageSuite
       ? `<div class="drilldown-input-grid">
           <div class="drilldown-box">
@@ -265,21 +281,23 @@ function initDashboard() {
         const cardClasses = ['model-card', isFail ? 'is-fail' : '', isHighlighted ? 'is-highlighted' : '']
           .filter(Boolean)
           .join(' ');
-        const verdictBadge = `<span class="badge ${isFail ? 'badge-fail' : 'badge-pass'}">${res.verdict}</span>`;
+        const verdictBadge = `<span class="badge ${isFail ? 'badge-fail' : 'badge-pass'}">${esc(res.verdict)}</span>`;
         const critBadge = res.criticalError
           ? `<span class="badge badge-critical">${esc(res.criticalError)}</span>`
           : '';
         const latencyHtml =
-          typeof res.latencySec === 'number' ? `<span class="latency-pill">${res.latencySec.toFixed(1)} s</span>` : '';
+          typeof res.latencySec === 'number' && Number.isFinite(res.latencySec)
+            ? `<span class="latency-pill">${esc(res.latencySec.toFixed(1))} s</span>`
+            : '';
 
         const outputBlock = res.imageKey
           ? `<img class="model-output-img" src="${esc(images[res.imageKey] ?? '')}" alt="${esc(item.title)} generated by ${esc(m.name)}" loading="lazy" />
              ${
                res.scores
                  ? `<div class="score-row">
-                     <div class="score-chip"><span>Realism</span><strong>${res.scores.realism[0]} / ${res.scores.realism[1]}</strong></div>
-                     <div class="score-chip"><span>Fidelity</span><strong>${res.scores.fidelity[0]} / ${res.scores.fidelity[1]}</strong></div>
-                     <div class="score-chip"><span>Layout</span><strong>${res.scores.layout[0]} / ${res.scores.layout[1]}</strong></div>
+                     <div class="score-chip"><span>Realism</span><strong>${fmtNum(res.scores.realism[0])} / ${fmtNum(res.scores.realism[1])}</strong></div>
+                     <div class="score-chip"><span>Fidelity</span><strong>${fmtNum(res.scores.fidelity[0])} / ${fmtNum(res.scores.fidelity[1])}</strong></div>
+                     <div class="score-chip"><span>Layout</span><strong>${fmtNum(res.scores.layout[0])} / ${fmtNum(res.scores.layout[1])}</strong></div>
                    </div>`
                  : ''
              }`
@@ -301,7 +319,7 @@ function initDashboard() {
       })
       .join('');
 
-    drilldownBody.innerHTML = `${inputHtml}
+    drilldownBody.innerHTML = `${honestyNoticeHtml}${inputHtml}
       <div>
         <h4 style="margin:0 0 12px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);">
           Model outputs side by side (${visibleModels.length})
@@ -309,14 +327,38 @@ function initDashboard() {
         <div class="outputs-grid">${cardsHtml}</div>
       </div>`;
 
-    if (scrollIntoView) {
+    if (focusPanel) {
+      drilldown.focus({ preventScroll: true });
       drilldown.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   };
 
-  const renderAll = () => {
+  const closeDrilldown = (restoreFocus = true) => {
+    const previousCaseId = selectedCaseId;
+    selectedCaseId = null;
     const suite = getSuite();
-    renderTabs();
+    renderCases(suite);
+    renderDrilldown(suite, false);
+    if (restoreFocus && previousCaseId) {
+      const trigger = casesBody.querySelector<HTMLButtonElement>(`button[data-open-case="${CSS.escape(previousCaseId)}"]`);
+      trigger?.focus();
+    }
+  };
+
+  const activateSuite = (nextSuiteId: string, focusActiveTab = false) => {
+    if (!nextSuiteId || nextSuiteId === activeSuiteId) return;
+    activeSuiteId = nextSuiteId;
+    onlyFail = false;
+    selectedCategory = 'all';
+    selectedModel = 'all';
+    selectedCaseId = null;
+    history.replaceState(null, '', `#${activeSuiteId}`);
+    renderAll(focusActiveTab);
+  };
+
+  const renderAll = (focusActiveTab = false) => {
+    const suite = getSuite();
+    syncTabs(focusActiveTab);
     suiteTitle.textContent = suite.title;
     suiteOrigin.textContent = suite.dataBadge;
     suiteOrigin.className =
@@ -327,8 +369,10 @@ function initDashboard() {
       suiteBanner.hidden = false;
       suiteBanner.innerHTML =
         '<strong>Synthetic / Demo dataset:</strong> All 20 RFQ emails and outputs are anonymized demonstration fixtures with zero customer data and zero live API calls.';
+      tableNotice.hidden = true;
     } else {
       suiteBanner.hidden = true;
+      tableNotice.hidden = false;
     }
 
     methodologyList.innerHTML = suite.methodologyNotes.map((n) => `<li>${esc(n)}</li>`).join('');
@@ -340,16 +384,26 @@ function initDashboard() {
 
   tabsRoot.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-suite]');
-    if (!btn) return;
-    const next = btn.dataset.suite;
-    if (!next || next === activeSuiteId) return;
-    activeSuiteId = next;
-    onlyFail = false;
-    selectedCategory = 'all';
-    selectedModel = 'all';
-    selectedCaseId = null;
-    history.replaceState(null, '', `#${activeSuiteId}`);
-    renderAll();
+    if (!btn?.dataset.suite) return;
+    activateSuite(btn.dataset.suite, true);
+  });
+
+  tabsRoot.addEventListener('keydown', (e) => {
+    const tabs = getTabs();
+    const currentIdx = tabs.findIndex((t) => t.dataset.suite === activeSuiteId);
+    if (currentIdx === -1) return;
+
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const targetId = tabs[nextIdx].dataset.suite;
+      if (targetId) activateSuite(targetId, true);
+    }
   });
 
   failToggle.addEventListener('click', () => {
@@ -381,6 +435,7 @@ function initDashboard() {
     if (selectedCaseId && !filtered.some((c) => c.id === selectedCaseId)) {
       selectedCaseId = null;
     }
+    renderSummaryTable(suite);
     renderCases(suite);
     renderDrilldown(suite, false);
   });
@@ -392,6 +447,7 @@ function initDashboard() {
     const suite = getSuite();
     categorySelect.value = 'all';
     modelSelect.value = 'all';
+    renderSummaryTable(suite);
     renderCases(suite);
     renderDrilldown(suite, false);
   });
@@ -406,22 +462,16 @@ function initDashboard() {
   });
 
   drilldownClose.addEventListener('click', () => {
-    selectedCaseId = null;
-    const suite = getSuite();
-    renderCases(suite);
-    renderDrilldown(suite, false);
+    closeDrilldown(true);
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && selectedCaseId) {
-      selectedCaseId = null;
-      const suite = getSuite();
-      renderCases(suite);
-      renderDrilldown(suite, false);
+      closeDrilldown(true);
     }
   });
 
-  renderAll();
+  renderAll(false);
 }
 
 initDashboard();
