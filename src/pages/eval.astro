@@ -1,0 +1,172 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import Footer from '../components/Footer.astro';
+import rawDataset from '../data/eval-dashboard.json';
+import { validateEvalDataset, type EvalDataset } from '../lib/eval-schema';
+import '../styles/eval.css';
+
+const dataset = rawDataset as EvalDataset;
+const validationErrors = validateEvalDataset(dataset);
+if (validationErrors.length > 0) {
+  throw new Error(`Invalid eval-dashboard.json:\n${validationErrors.join('\n')}`);
+}
+
+// Optimize real benchmark & original shop photos at build time (zero external APIs).
+const benchFiles = import.meta.glob<ImageMetadata>('../assets/benchmark/*.jpg', { eager: true, import: 'default' });
+const workFiles = import.meta.glob<ImageMetadata>('../assets/work/*-original.jpg', { eager: true, import: 'default' });
+
+const images: Record<string, string> = {};
+for (const [path, meta] of Object.entries(benchFiles)) {
+  const key = path.split('/').pop()!.replace(/\.jpg$/, '');
+  const optimized = await getImage({ src: meta, width: 640, format: 'webp' });
+  images[key] = optimized.src;
+}
+for (const [path, meta] of Object.entries(workFiles)) {
+  const key = path.split('/').pop()!.replace(/\.jpg$/, '');
+  const optimized = await getImage({ src: meta, width: 480, format: 'webp' });
+  images[key] = optimized.src;
+}
+
+// Escape "<" so embedded JSON can never close the enclosing <script> tag.
+const bootstrapJson = JSON.stringify({ dataset, images }).replace(/</g, '\\u003c');
+const initialSuite = dataset.suites[0];
+---
+
+<Page
+  title="Eval Dashboard - Product Shot Lab"
+  description="Static AI evaluation dashboard comparing image generation models on real studio benchmark data and LLMs on a 20-case synthetic email quote extraction suite."
+>
+  <div class="eval-page">
+    <header class="eval-header">
+      <div class="eval-header-in">
+        <a class="eval-brand" href="/">Product Shot Lab</a>
+        <nav class="eval-header-nav" aria-label="Dashboard navigation">
+          <a href="/#benchmark">Studio benchmark</a>
+          <a href="/#quality-gate">Quality gate</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="eval-main" id="work">
+      <div class="eval-intro">
+        <div>
+          <h1>Eval Dashboard.</h1>
+          <p class="eval-intro-lead">
+            Static model evaluation harness comparing accuracy, critical failure rates, latency, unit cost and commercial licensing across real studio image benchmarks and a 20-case synthetic structured-extraction suite.
+          </p>
+        </div>
+        <div class="eval-meta">
+          <span>Schema v{dataset.version} - Updated {dataset.updatedAt}</span>
+          <span>0 live API calls - Static validated JSON</span>
+        </div>
+      </div>
+
+      <div class="eval-tabs" id="eval-tabs" role="tablist" aria-label="Evaluation suites">
+        {dataset.suites.map((suite, i) => (
+          <button
+            type="button"
+            class="eval-tab"
+            role="tab"
+            id={`tab-${suite.id}`}
+            aria-controls="eval-tabpanel"
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-suite={suite.id}
+          >
+            <span>{suite.shortTitle}</span>
+            <span class={`origin-pill ${suite.dataOrigin === 'synthetic-demo' ? 'is-synthetic' : 'is-real'}`}>
+              {suite.dataOrigin === 'synthetic-demo' ? 'Synthetic / Demo' : 'Real repo data'}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <section id="eval-tabpanel" role="tabpanel" aria-labelledby={`tab-${initialSuite.id}`}>
+        <div class="suite-head">
+          <h2 id="suite-title">{initialSuite.title}</h2>
+          <span class="origin-pill is-real" id="suite-origin">{initialSuite.dataBadge}</span>
+        </div>
+        <p class="suite-subtitle" id="suite-subtitle">{initialSuite.subtitle}</p>
+        <div class="suite-banner" id="suite-banner" hidden></div>
+
+        <h3 class="eval-section-title">Model comparison</h3>
+        <div class="table-wrap">
+          <table class="eval-table summary-table" aria-label="Model comparison summary">
+            <thead id="summary-head">
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Critical errors</th>
+                <th scope="col">Avg latency</th>
+                <th scope="col">Cost ({initialSuite.costUnit})</th>
+                <th scope="col">Commercial licence</th>
+              </tr>
+            </thead>
+            <tbody id="summary-body"></tbody>
+          </table>
+        </div>
+
+        <p class="data-notice" id="table-notice">
+          <strong>Scope note:</strong> Four-product VLM means, credit costs and licences come directly from <code>src/data/benchmark.ts</code>. Per-product PASS/FAIL, critical error counts and individual product scores are an illustrative decomposition fitted to those published means.
+        </p>
+
+        <details class="methodology">
+          <summary>Methodology, rubric and data provenance</summary>
+          <ul id="methodology-list">
+            {initialSuite.methodologyNotes.map((note) => <li>{note}</li>)}
+          </ul>
+        </details>
+
+        <h3 class="eval-section-title">Per-case evaluation results</h3>
+        <div class="filter-bar" role="region" aria-label="Filter test cases">
+          <button type="button" class="filter-toggle" id="filter-fail" aria-pressed="false">
+            Failures only (FAIL)
+          </button>
+          <label class="filter-field">
+            <span>Category</span>
+            <select id="filter-category" aria-label="Filter by category">
+              <option value="all">All categories</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Model</span>
+            <select id="filter-model" aria-label="Filter by model">
+              <option value="all">All models</option>
+            </select>
+          </label>
+          <span class="filter-spacer" aria-hidden="true"></span>
+          <span class="filter-count" id="filter-count" aria-live="polite"></span>
+          <button type="button" class="filter-reset" id="filter-reset" hidden>Reset filters</button>
+        </div>
+
+        <div class="table-wrap cases-wrap">
+          <table class="eval-table cases-table" aria-label="Evaluation test cases">
+            <thead id="cases-head"></thead>
+            <tbody id="cases-body"></tbody>
+          </table>
+        </div>
+
+        <section class="drilldown" id="case-drilldown" aria-labelledby="drilldown-title" tabindex="-1" hidden>
+          <div class="drilldown-head">
+            <div class="drilldown-title-wrap">
+              <span class="case-id" id="drilldown-id"></span>
+              <h3 id="drilldown-title"></h3>
+              <span class="cat-tag" id="drilldown-category"></span>
+            </div>
+            <button type="button" class="drilldown-close" id="drilldown-close">Close</button>
+          </div>
+          <div class="drilldown-body" id="drilldown-body"></div>
+        </section>
+      </section>
+    </main>
+
+    <Footer />
+  </div>
+
+  <script id="eval-bootstrap" type="application/json" set:html={bootstrapJson}></script>
+  <script>
+    import '../scripts/eval-dashboard';
+  </script>
+</Page>
