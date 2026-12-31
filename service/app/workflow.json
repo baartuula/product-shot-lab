@@ -1,0 +1,167 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  },
+  "_meta": {
+   "title": "Product photo"
+  }
+ },
+ "2": {
+  "class_type": "ResizeAndPadImage",
+  "inputs": {
+   "target_width": 1440,
+   "target_height": 1440,
+   "padding_color": "white",
+   "interpolation": "lanczos",
+   "image": [
+    "1",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Pad to a 1440 square"
+  }
+ },
+ "3": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux3-image-klein-int8-convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "FLUX 3 Image Klein"
+  }
+ },
+ "4": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+   "type": "flux3",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Text encoder (Qwen3-VL 4B)"
+  }
+ },
+ "5": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAE"
+  }
+ },
+ "6": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "4",
+    0
+   ],
+   "text": ""
+  },
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "7": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "6",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Empty negative prompt"
+  }
+ },
+ "8": {
+  "class_type": "ReferenceMultiLatent",
+  "inputs": {
+   "resolution": "resize",
+   "resolution.megapixels": 2,
+   "positive": [
+    "6",
+    0
+   ],
+   "negative": [
+    "7",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "images.image0": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Reference photo"
+  }
+ },
+ "9": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 0,
+   "steps": 16,
+   "cfg": 1,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1,
+   "model": [
+    "3",
+    0
+   ],
+   "positive": [
+    "8",
+    0
+   ],
+   "negative": [
+    "8",
+    1
+   ],
+   "latent_image": [
+    "8",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Generate"
+  }
+ },
+ "10": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Picture"
+  }
+ },
+ "11": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "",
+   "images": [
+    "10",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Save"
+  }
+ }
+}

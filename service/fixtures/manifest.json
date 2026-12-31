@@ -1,0 +1,43 @@
+{
+ "about": "Saved pictures for dry runs. The verdicts were written down when the pictures were reviewed in December 2026. They did not come from the vision model in app/qa.py.",
+ "model": "FLUX 3 Image Klein",
+ "model_version": "flux3-image-klein-int8-convrot.safetensors, 16 steps, cfg 1, euler/simple",
+ "license": "FLUX Kommunity License v1.0",
+ "products": {
+  "tea-box": {
+   "input": "tea-box-input.jpg",
+   "scene": "Light oak kitchen worktop and a plain warm off-white wall. Soft morning daylight from the left with gentle fill from the front; the black label stays deep and the white text stays crisp. No props.",
+   "takes": [
+    {"picture": "tea-box-seed-4101.jpg", "seed": 4101, "credits": 5.19, "credits_note": "billed",
+     "verdict": {"status": "pass", "defects": [], "reason": "All print is right, shape and colour match the shop photo."}}
+   ]
+  },
+  "pitchers": {
+   "input": "pitchers-input.jpg",
+   "scene": "Warm home kitchen: a matte light oak countertop and a plain warm cream plaster wall. Warm natural daylight from the left with gentle fill from the front. At most two props: a folded natural linen cloth and two lemons.",
+   "takes": [
+    {"picture": "pitchers-seed-4101.jpg", "seed": 4101, "credits": 3.79, "credits_note": "half of a 7.58 credit job that made two pictures",
+     "verdict": {"status": "reject", "reason": "The dark shadow edge under both pitchers looks artificial and the glaze has specks that are not in the shop photo.",
+      "defects": [
+       {"kind": "artifact", "severity": "major", "where": "bottom_right", "description": "Dark airbrushed shadow edge around the bases."},
+       {"kind": "texture", "severity": "minor", "where": "top_left", "description": "Small dark specks in the cream glaze."},
+       {"kind": "scene", "severity": "minor", "where": "bottom_left", "description": "The cloth and the lemons are cut off by the frame."}]}},
+    {"picture": "pitchers-seed-4102.jpg", "seed": 4102, "credits": 3.79, "credits_note": "half of a 7.58 credit job that made two pictures",
+     "verdict": {"status": "review", "reason": "Softer shadow and closer colours, but the reviewers disagreed with each other, so a person decides.",
+      "defects": [
+       {"kind": "colour", "severity": "minor", "where": "full", "description": "Colours are darker than in the shop photo."},
+       {"kind": "scene", "severity": "minor", "where": "bottom_left", "description": "The cloth and one lemon are cut off by the frame."}]}}
+   ]
+  },
+  "dutch-oven": {
+   "input": "dutch-oven-input.jpg",
+   "scene": "Pale grey honed stone kitchen worktop seen from slightly above and a plain light grey wall. Soft daylight from the left with gentle fill from the front; clean highlights on the enamel. No props.",
+   "takes": [
+    {"picture": "dutch-oven-seed-4101.jpg", "seed": 4101, "credits": 4.91, "credits_note": "billed",
+     "verdict": {"status": "reject", "reason": "Pot shape and colour are right, but the logo on the knob is garbled.",
+      "defects": [
+       {"kind": "print", "severity": "major", "where": "top_right", "description": "The logo \"amazonbasics\" on the knob reads \"oruasonbaslce\"."}]}}
+   ]
+  }
+ }
+}
