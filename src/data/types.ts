@@ -59,3 +59,30 @@ export interface FilmTool {
   licence: string;
   licenceUrl?: string;
 }
+
+/** One video model in the comparison on a single shot. Every text comes from a report. */
+export interface ShotModel {
+  /** Used in the address of the clip, so it has to be unique. */
+  id: string;
+  name: string;
+  /** H.264, with `-movflags +faststart`. Sound is not used. */
+  src: string;
+  /** The same moment for every model. */
+  poster: ImageMetadata;
+  /** What this clip shows, for screen readers. */
+  alt: string;
+  time: string;
+  cost: string;
+  /** From 1 to 5. */
+  scores: { pattern: number; hand: number; water: number; background: number };
+  licence: string;
+  licenceUrl?: string;
+  /** What went well and what did not, in one or two sentences. */
+  note: string;
+}
+
+export interface ShotComparison {
+  /** What the shot is, what every model got and how many tries it had. */
+  shot: string;
+  models: ShotModel[];
+}

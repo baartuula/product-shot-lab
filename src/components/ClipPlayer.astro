@@ -1,0 +1,41 @@
+---
+// A film that starts only when someone presses Play, and is not downloaded before that. See src/scripts/clips.ts.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  /** The end of the button: "Play the ad". */
+  name: string;
+  /** What the film shows, for screen readers. */
+  alt: string;
+  /** With more than one file, the radio buttons in the slot `pick` choose it: their values, joined with a hyphen, are the id. */
+  files: { id: string; src: string; poster: ImageMetadata; name: string }[];
+  /** With sound from the start, and a button to turn it off. Without it the film is silent and goes round. */
+  sound?: boolean;
+}
+const { name, alt, files, sound = false } = Astro.props;
+const list = await Promise.all(files.map(async (file) => ({ ...file, title: (await getImage({ src: file.poster, format: 'webp' })).src })));
+const first = list[0]!;
+---
+
+<div class="clip" data-clip>
+  <slot name="pick" />
+  <div class="clip-stage">
+    <p class="sr">{alt}</p>
+    <video muted loop={!sound} playsinline preload="none" width={first.poster.width} height={first.poster.height} poster={first.title} aria-hidden="true" tabindex="-1"></video>
+    <slot />
+    <div class="film-buttons" hidden>
+      <button type="button" data-clip-play><span data-clip-word>Play</span> {name}</button>
+      {sound && <button type="button" data-clip-sound aria-pressed="true">Sound<span class="sr"> for {name}</span> <span data-clip-sound-word aria-hidden="true">on</span></button>}
+    </div>
+  </div>
+  <p class="small" role="status"></p>
+  {/* Without JavaScript these are the films. With it they are hidden, and the script reads the addresses from here. */}
+  <ul class="clip-files">
+    {list.map((file) => <li><a class="tap" href={file.src} data-file={file.id} data-poster={file.title}>Watch {name}{list.length > 1 && `, ${file.name}`} (MP4)</a></li>)}
+  </ul>
+</div>
+
+<script>
+  import '../scripts/clips';
+</script>

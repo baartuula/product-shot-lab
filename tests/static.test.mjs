@@ -343,8 +343,8 @@ test('films are light, start before they are fully loaded, and the product films
     assert.ok(data.length < 6_000_000, `${f}: too heavy`);
     assert.ok(data.indexOf('moov') < data.indexOf('mdat'), `${f}: use -movflags +faststart`);
     assert.ok(data.includes('avc1'), `${f}: needs H.264 video`);
-    // The cloud and MacBook clips have no sound on purpose.
-    if (!/steam-(cloud|mac)\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
+    // The cloud and MacBook clips, and the motion guide with its result, have no sound on purpose.
+    if (!/(steam-(cloud|mac)|guide-and-result)\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
   }
 });
 
@@ -356,4 +356,29 @@ test('no sample data in dist', () => {
 
 test('no single photo is too heavy', () => {
   for (const f of files('dist').filter((f) => /\.(avif|webp)$/.test(f))) assert.ok(statSync(`dist/${f}`).size < 700_000, f);
+});
+
+test('the evening ad: six versions, honest about the project, and no empty comparison', () => {
+  const section = pages.dist.querySelector('#evening');
+  const text = section.text.replace(/\s+/g, ' ');
+  const links = section.querySelectorAll('.evening > .clip [data-file]');
+  assert.deepEqual(links.map((a) => a.getAttribute('data-file')), ['16x9-en', '16x9-sv', '1x1-en', '1x1-sv', '9x16-en', '9x16-sv']);
+  for (const a of links) {
+    const id = a.getAttribute('data-file');
+    assert.match(a.getAttribute('href'), new RegExp(`/evening-${id}\\..*mp4$`));
+    assert.match(a.getAttribute('data-poster'), new RegExp(`/title-${id}\\.`));
+  }
+  for (const video of section.querySelectorAll('video')) {
+    assert.equal(video.getAttribute('src'), undefined, 'nothing is downloaded before Play');
+    assert.equal(video.getAttribute('preload'), 'none');
+  }
+  assert.match(text, /my own project, not a commission: the brand behind it is invented, and the woman was generated with AI/);
+  assert.match(text, /A language model wrote the script/);
+  const costs = section.querySelectorAll('.ad-costs dd').map((d) => Number.parseFloat(d.text));
+  assert.deepEqual(costs, [411.54, 422.42, 0, 833.96]);
+  assert.equal((costs[0] + costs[1] + costs[2]).toFixed(2), costs[3].toFixed(2), 'the rows add up');
+  assert.match(text, /Only Comfy credits, without subscriptions, work and electricity/);
+  assert.equal(section.querySelectorAll('.ad-text [lang=sv]').length, 4);
+  assert.equal(pages.dist.querySelectorAll('.shot-models').length, 0);
+  assert.equal(pages['dist-probne'].querySelectorAll('.shot-models [data-model]').length, 4);
 });

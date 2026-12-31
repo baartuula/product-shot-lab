@@ -1,0 +1,32 @@
+---
+// 3-4 video models on one shot. Evening.astro shows it only when src/data/shot-comparison.ts has models.
+import type { ShotComparison } from '../data/types';
+import ClipPlayer from './ClipPlayer.astro';
+import Licence from './Licence.astro';
+
+interface Props {
+  comparison: ShotComparison;
+}
+const { shot, models } = Astro.props.comparison;
+const scores = [['Pitcher pattern', 'pattern'], ['Hand', 'hand'], ['Water', 'water'], ['Background', 'background']] as const;
+---
+
+<div class="shot-models">
+  <h3>One shot, {models.length} video models.</h3>
+  <p class="evening-text">{shot} One try per model is an example, not a ranking.</p>
+  <div class="model-grid">
+    {models.map((model) => (
+      <article class="card" data-model={model.id}>
+        <ClipPlayer name={model.name} alt={model.alt} files={[model]} />
+        <h4>{model.name}</h4>
+        <p>{model.note}</p>
+        <dl class="brief">
+          <div><dt>Time</dt><dd>{model.time}</dd></div>
+          <div><dt>Cost</dt><dd>{model.cost}</dd></div>
+          {scores.map(([label, key]) => <div><dt>{label}</dt><dd>{model.scores[key]}/5</dd></div>)}
+          <div><dt>Licence</dt><dd><Licence tool={{ ...model, use: '' }} /></dd></div>
+        </dl>
+      </article>
+    ))}
+  </div>
+</div>

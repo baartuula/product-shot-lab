@@ -2,5 +2,5 @@
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "src/**/*", "tests/**/*", "playwright.config.ts"],
   "exclude": ["dist", "dist-probne"],
-  "compilerOptions": { "types": ["node"], "paths": { "#work": ["./src/data/work.ts"] } }
+  "compilerOptions": { "types": ["node"], "paths": { "#work": ["./src/data/work.ts"], "#shot-comparison": ["./src/data/shot-comparison.ts"] } }
 }

@@ -41,6 +41,7 @@ Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1
 - `hero-1440.png`, `hero-390.png`, `hero-660.png` (390x660, telefon z paskami przeglądarki): pierwszy ekran,
 - `local-1440.png`, `local-390.png`, `local-oil-*.png`: porównanie chmury i MacBooka,
 - `local-film-1440.png`, `local-film-390.png`: dwa filmy z parą, plakaty,
+- `evening-320.png` do `evening-1920.png`: reklama "An evening at home", `shot-models-*.png`: porównanie modeli wideo na danych próbnych,
 - `series-320.png` do `series-1440.png`: sekcja z serią,
 - `strona-1440.png`, `strona-390.png`: cała strona,
 - `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
@@ -112,6 +113,31 @@ Zrzuty i JSON-y to kopie bez zmian z `portfolio/graf/strona/`. Tylko ten folder 
 Ten graf nie zrobił wszystkich zdjęć i podpis ma to mówić: lampka i dzbanki mają ten sam układ, kawa i butelka powstały w mniejszym grafie. Lekkie pliki ładują się leniwie, a pełny rozmiar dopiero po otwarciu powiększenia.
 
 Test porównuje JSON-y z oryginałami, liczy węzły i szuka ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zabezpieczenie, nie zamiast czyszczenia.
+
+## Reklama "An evening at home"
+
+Sekcja po galerii: `src/components/Evening.astro`, dane w `src/data/evening.ts`, odtwarzacz `ClipPlayer.astro` ze skryptem `src/scripts/clips.ts`. Film rusza dopiero po kliknięciu i pobiera się tylko wybrana wersja. Napisy są częścią obrazu, więc każdy format i język to osobny plik `evening-<format>-<język>.mp4` z klatką tytułową `title-<format>-<język>.webp`.
+
+Źródła są w `wideo/wieczor-w-domu/etapy/` folderu roboczego. Filmy to `5-realizm/montaz-raz-podchodzi/out/wieczor-*.mp4`, zakodowane w dwóch przebiegach do ok. 5 MB:
+
+```bash
+ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 1 -an -f null -
+ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 2 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart src/assets/evening/evening-16x9-en.mp4
+```
+
+| Na stronie | Plik w `etapy/` |
+|---|---|
+| Rysunki, siedem planowanych ujęć | `2-storyboard/`, `plan-calosc.md` |
+| Szary układ | `3-szara-bryla/czyste/` |
+| Kapsuła i surowy wynik HappyWan (`guide-and-result.mp4`, jeden pod drugim) | `4a-pastylka-u1/`, `5-realizm/happywan-u1-pastylka/` |
+| Telefon: Wan 2.2 5B, M3 Max, ok. 25 minut na 3 sekundy | `5-realizm/u4-darmowy-wan5b/raport.md` |
+| Woda: Wan 2.2 5B | `5-realizm/u5-darmowy-wan5b/raport.md` |
+| Koszty: 833.96 kredytu, w tym 422.42 na trzy odrzucone próby; ok. 4 USD przy 211 kredytach za 1 USD | `6-porownanie/koszty-reklamy.md` |
+| Czasy ujęć, napisy, dźwięk, powiększenie SeedVR2 | `5-realizm/montaz-raz-podchodzi/` |
+
+**Porównanie modeli wideo na jednym ujęciu** (`ShotComparison.astro`) czeka na wyniki: uzupełnij `src/data/shot-comparison.ts`, a pojawi się na końcu tej sekcji. Dopóki lista jest pusta, na stronie nic po nim nie ma. Wygląd widać w `dist-probne/`.
+
+Zrzuty i film do strony "przed i po" robi `scripts/evening-przed-po.mjs`.
 
 ## Porównanie modeli
 
