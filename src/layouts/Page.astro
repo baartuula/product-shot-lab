@@ -24,6 +24,10 @@ const { title, description } = Astro.props;
       document.documentElement.classList.add('js');
       // Before the first paint: the hero starts as a plain shop photo.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
+      // Modules run before this event. When the one for the films did not, the links to the files stay.
+      addEventListener('DOMContentLoaded', () => {
+        if (document.querySelector('[data-clip] .film-buttons[hidden]')) document.documentElement.classList.add('no-clips');
+      });
     </script>
     <noscript><style>.compare-input, .handle, .grab, .grab + .sr { display: none !important; }</style></noscript>
   </head>

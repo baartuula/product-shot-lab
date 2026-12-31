@@ -20,7 +20,7 @@ export const sharedEarlierCredits = 82.9;
 export const filmCosts = [
   { credits: 23.46, what: 'the steam clip in the coffee film' },
   { credits: 6.6, what: 'the moving lemons and cloth in the pitchers film' },
-  { credits: 16.73, what: '16 music tracks, four of them used' },
+  { credits: 16.73, what: '16 music tracks, five of them used (one in the evening ad)' },
 ];
 
 export const licences = [
@@ -30,7 +30,9 @@ export const licences = [
   { name: 'lightx2v LoRA for Wan 2.2', use: 'makes the Wan clips in the product films in 4 steps', licence: 'Apache 2.0' },
   { name: 'UMT5-XXL', use: 'reads the prompts for the Wan clips', licence: 'Apache 2.0' },
   { name: 'Wan 2.1 VAE', use: 'encodes and decodes the video frames', licence: 'Apache 2.0' },
-  { name: 'Wan 2.2 5B and its VAE', use: 'made the test clip on the MacBook', licence: 'Apache 2.0' },
+  { name: 'Wan 2.2 5B and its VAE', use: 'made the test clip on the MacBook, and the phone and the water in the evening ad', licence: 'Apache 2.0' },
+  { name: 'HappyWan', use: 'made the two shots with the whole woman in the evening ad', licence: 'Alibaba Cloud terms', licenceUrl: 'https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0' },
+  { name: 'SeedVR2', use: 'enlarged shots of the evening ad', licence: 'Apache 2.0' },
   { name: 'BiRefNet', use: 'cuts out the product', licence: 'MIT' },
   { name: 'TRELLIS.2', use: 'made the 3D shape of the pitchers', licence: 'MIT' },
   { name: 'RapidOCR, PaddleOCR', use: 'read the print', licence: 'Apache 2.0' },

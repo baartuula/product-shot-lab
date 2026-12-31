@@ -41,6 +41,7 @@ Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1
 - `hero-1440.png`, `hero-390.png`, `hero-660.png` (390x660, telefon z paskami przeglądarki): pierwszy ekran,
 - `local-1440.png`, `local-390.png`, `local-oil-*.png`: porównanie chmury i MacBooka,
 - `local-film-1440.png`, `local-film-390.png`: dwa filmy z parą, plakaty,
+- `evening-320.png` do `evening-1920.png`: reklama "An evening at home", `shot-models-*.png`: porównanie modeli wideo,
 - `series-320.png` do `series-1440.png`: sekcja z serią,
 - `strona-1440.png`, `strona-390.png`: cała strona,
 - `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
@@ -113,6 +114,35 @@ Ten graf nie zrobił wszystkich zdjęć i podpis ma to mówić: lampka i dzbanki
 
 Test porównuje JSON-y z oryginałami, liczy węzły i szuka ścieżek z dysku, e-maili i kluczy. To tylko dodatkowe zabezpieczenie, nie zamiast czyszczenia.
 
+## Reklama "An evening at home"
+
+Sekcja po galerii: `src/components/Evening.astro`, dane w `src/data/evening.ts`, odtwarzacz `ClipPlayer.astro` ze skryptem `src/scripts/clips.ts`. Film rusza dopiero po kliknięciu i pobiera się tylko wybrana wersja. Napisy są częścią obrazu, więc każdy format i język to osobny plik `evening-<format>-<język>.mp4` z klatką tytułową `title-<format>-<język>.webp`.
+
+Źródła są w `wideo/wieczor-w-domu/etapy/` folderu roboczego. Filmy to `5-realizm/montaz-raz-podchodzi/out/wieczor-*.mp4`, zakodowane w dwóch przebiegach do ok. 5 MB:
+
+```bash
+ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 1 -an -f null -
+ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 2 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart src/assets/evening/evening-16x9-en.mp4
+```
+
+| Na stronie | Plik w `etapy/` |
+|---|---|
+| Rysunki, siedem planowanych ujęć | `2-storyboard/`, `plan-calosc.md` |
+| Szary układ | `3-szara-bryla/czyste/` |
+| Kapsuła i surowy wynik HappyWan (`guide-and-result.mp4`, jeden pod drugim) | `4a-pastylka-u1/`, `5-realizm/happywan-u1-pastylka/` |
+| Telefon: Wan 2.2 5B, M3 Max, ok. 25 minut na 3 sekundy | `5-realizm/u4-darmowy-wan5b/raport.md` |
+| Woda: Wan 2.2 5B, seed 922 (`u5-woda-s922.mp4`), potem skrypt podnosi poziom wody | `5-realizm/u5-darmowy-wan5b/v3-woda/`, `5-realizm/montaz-raz-podchodzi/src/woda-rosnie-hd.py` |
+| Koszty: 833.96 kredytu, w tym 422.42 na trzy odrzucone próby; ok. 4 USD przy 211 kredytach za 1 USD | `6-porownanie/koszty-reklamy.md` |
+| Czasy ujęć, napisy, dźwięk, powiększenie SeedVR2 | `5-realizm/montaz-raz-podchodzi/` |
+
+**Porównanie modeli wideo na jednym ujęciu** to `ShotComparison.astro`, a dane są w `src/data/shot-comparison.ts` (źródła: `6-porownanie/wyniki.json`, `oceny-w-ciemno.md`, `plan.md`). Pusta lista `models` chowa całą część. Jeden przycisk włącza cztery filmy (`src/scripts/steam.ts`, ten sam co przy parze z chmury i MacBooka).
+
+Filmy `model-*.mp4` to `6-porownanie/slepe/` bez ponownego kodowania: A = `wan`, B = `ltx`, C = `happywan`, D = `kling`. Klatka tytułowa to klatka 72 (3,0 s) każdego filmu. Punkty dał Gemini, a Bartosz tylko wybrał film D. Kling jest tylko do porównania: regulamin twórcy zabrania użycia komercyjnego bez pisemnej zgody. Żadnego z tych czterech plików nie ma w reklamie (woda w reklamie to inny przebieg Wan 2.2 5B, seed 922).
+
+Na ekranie do 599 px reklama startuje w 1:1 (`narrow` w `src/data/evening.ts`), bo 16:9 zostawia tam duże czarne pasy.
+
+Całe sprawdzenie na MacBooku (czyste klony, build, testy, zrzuty i strona "przed i po") robi `bash scripts/evening-mac.sh <SHA>`.
+
 ## Porównanie modeli
 
 Sekcja "Model benchmark" to `src/components/Benchmark.astro`, a dane są w `src/data/benchmark.ts`. Liczby są przepisane z `benchmark/summary.md`, strona niczego sama nie liczy. Kolejność modeli jest alfabetyczna, bo to nie ranking. Obrazy w `src/assets/benchmark/` to pliki z `benchmark/wyniki/` i `benchmark/wejscia/` zmniejszone do JPG (wyniki 1024 px, sceny 480 px).
@@ -149,7 +179,7 @@ Ocenę "usable" wystawił asystent AI, nie Bartosz, i strona ma to mówić. Doni
 
 ## Przymierzalnia i bramka jakości
 
-Dwa osobne projekty po sekcji Numbers: `src/components/TryOn.astro` (dane `src/data/tryon.ts`) i `src/components/QualityGate.astro` (dane `src/data/gate.ts`). Bez własnego JavaScriptu. Źródła są w `/home/ubuntu/shared/robocze/`: `comfyui-virtual-tryon/` i `comfyui-quality-gate/`.
+Dwa osobne projekty po sekcji Numbers: `src/components/TryOn.astro` (dane `src/data/tryon.ts`) i `src/components/QualityGate.astro` (dane `src/data/gate.ts`). Bez własnego JavaScriptu. Źródła są w dwóch osobnych folderach roboczych, poza tym repo: `comfyui-virtual-tryon/` i `comfyui-quality-gate/`.
 
 Obrazy w `src/assets/tryon/` to WebP, jakość 88, z plików `input/gen/uNN.jpg` (wieszak) i `uNN__final_cm.png` (wynik). Wynik jest przycięty do 640x960 od punktu 96,70. `uNN.webp` to para obok siebie (960x720), `-hanger`, `-before` i `-after` to trzy powtórzone pary, a `-length` to cały kadr 832x1248. Czerwone linie na nim rysuje strona z długości na ciele i skali 8,99 px/cm od barku w y=365. Zrzut grafu bramki to kopia `examples/screenshot.png`, a zdjęcia produktów są te same co w serii.
 
@@ -214,7 +244,7 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
 | Fragment scenariusza filmu kawy, plan 9 s | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |
-| Muzyka: 16 utworów (4 + 2 + 7 + 3 ujęcia poprawek), na stronie 4; 16.73 kredytu za wszystkie próby (6.58 + 1.05 + 9.10); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersze 03:13, 08:44 i 09:00; wybór Bartosza: wiersz 10:07 |
+| Muzyka: 16 utworów (4 + 2 + 7 + 3 ujęcia poprawek), na stronie 5: cztery w filmach z galerii i `lampka-retro` w reklamie "An evening at home"; 16.73 kredytu za wszystkie próby (6.58 + 1.05 + 9.10); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersze 03:13, 08:44 i 09:00; wybór Bartosza: wiersz 10:07 |
 | Muzyka lampki, olejku i dzbanków: finał z samego utworu, skrypt dodał ciche dźwięki przedmiotów | `wideo/reszta/muzyka-3/ocena.md`, `noc/muzyka/mix_muzyka3.py` |
 | Film kawy: 6 s, render do 2.75 s | `portfolio/filmy/kawa.mp4`, `strona/film-kawa-zlecenie.md` |
 | Film kawy: ujęcie z parą 23.46 kredytu | `wideo/klip-1/raport.md` |

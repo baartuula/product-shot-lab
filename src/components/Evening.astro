@@ -1,0 +1,174 @@
+---
+import { Picture } from 'astro:assets';
+import { comparison } from '#shot-comparison';
+import { costs, formats, guide, languages, shots, versions } from '../data/evening';
+import drawing from '../assets/evening/pour-drawing.webp';
+import grey from '../assets/evening/pour-grey.webp';
+import poured from '../assets/evening/pour-ad.webp';
+import phoneModel from '../assets/evening/phone-model.webp';
+import phoneAd from '../assets/evening/phone-ad.webp';
+import lampOff from '../assets/evening/lamp-off.webp';
+import lampOn from '../assets/evening/lamp-on.webp';
+import wide from '../assets/evening/crop-16x9.webp';
+import square from '../assets/evening/crop-1x1.webp';
+import upright from '../assets/evening/crop-9x16.webp';
+import ClipPlayer from './ClipPlayer.astro';
+import ShotComparison from './ShotComparison.astro';
+
+const photo = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], loading: 'lazy' as const };
+const stages = [
+  { src: drawing, name: 'Drawing', alt: 'Pencil drawing: a hand pours water from the small pitcher into a glass under the lamp. Only the light is in colour.' },
+  { src: grey, name: 'Grey 3D layout', alt: 'The same shot in plain grey 3D shapes: lamp, phone, glass, two pitchers and the arm of a mannequin.' },
+  { src: poured, name: 'In the ad', alt: 'The finished shot: a woman in a rust sweater pours water from the patterned pitcher next to the brass lamp.' },
+];
+const phone = [
+  { src: phoneModel, name: 'From the model', alt: 'A finger on the phone on the base of the lamp. The screen is plain pale grey.' },
+  { src: phoneAd, name: 'After the script', alt: 'The same shot in the ad: the dark screen shows a green charging ring.' },
+];
+const lamp = [
+  { src: lampOff, name: 'Off', alt: 'The brass lamp shade in front of a dark green wall, switched off.' },
+  { src: lampOn, name: 'On', alt: 'The same picture with the lamp on and warm light on the wall.' },
+];
+const crops = [
+  { src: wide, name: '16:9', alt: 'Wide frame: the whole room, with the door, the woman at the sideboard and the window.' },
+  { src: square, name: '1:1', alt: 'Square frame of the same moment, closer to the woman.' },
+  { src: upright, name: '9:16', alt: 'Upright frame of the same moment, only the woman and the lamp.' },
+];
+const pickers = [
+  { name: 'ad-format', legend: 'Format', options: formats },
+  { name: 'ad-language', legend: 'Words on screen', options: languages },
+];
+---
+
+<section class="evening" id="evening" aria-labelledby="evening-title">
+  <h2 id="evening-title">An evening at home.</h2>
+  <p class="scope">
+    A 13-second ad for the lamp and the pitchers above. This is my own project, not a commission: the brand behind it is
+    invented, and the woman was generated with AI.
+  </p>
+
+  <ClipPlayer name="the ad" alt="Film: a woman comes home in the evening, switches on a brass lamp, puts her phone on its charger and pours a glass of water." files={versions} sound>
+    <div class="ad-pickers" slot="pick">
+      {pickers.map(({ name, legend, options }) => (
+        <fieldset>
+          <legend>{legend}</legend>
+          {/* WebKit lays out a legend like one more button when the fieldset itself is a grid or flex box. */}
+          <div class="picker">
+            {options.map((option, i) => (
+              <label lang={option.value === 'sv' ? 'sv' : undefined}>
+                <input class="sr" type="radio" name={name} value={option.value} checked={i === 0} autocomplete="off" data-narrow={'narrow' in option || undefined} />
+                {option.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </div>
+  </ClipPlayer>
+
+  <details class="ad-text">
+    <summary>The ad in words</summary>
+    <p>Nobody speaks. You hear soul music with an electric piano, footsteps, the lamp switch, the phone and the water.</p>
+    <ol>
+      {shots.map((shot) => (
+        <li>
+          <span class="small">{shot.time}</span>
+          <p>{shot.shows}{shot.en && <> On screen: "{shot.en}" In Swedish: <span lang="sv">"{shot.sv}"</span></>}</p>
+        </li>
+      ))}
+    </ol>
+  </details>
+
+  <div class="making">
+    <h3>From a script to a shot.</h3>
+    <p class="evening-text">
+      A language model wrote the script and the shot list. An image model drew every shot in pencil. Then the cameras were
+      set in Blender, in a plain grey room. The table became a sideboard later, and one of the seven planned shots was dropped.
+    </p>
+    <div class="motion">
+      {stages.map((shot) => (
+        <div><Picture src={shot.src} alt={shot.alt} widths={[240, 360, 480, 720, 960]} sizes="30vw" {...photo} /><p>{shot.name}</p></div>
+      ))}
+    </div>
+  </div>
+
+  <div class="making guide">
+    <ClipPlayer
+      name="both"
+      alt="Two films, one above the other. Above, a red capsule with a ball for a head moves through a grey 3D room. Below, a woman walks the same way through the finished room, hangs up her coat and stops at the lamp."
+      files={[{ id: 'guide', name: 'guide and result', ...guide }]}
+    >
+      <p class="guide-label">Motion guide from Blender</p>
+      <p class="guide-label below">Result from HappyWan</p>
+    </ClipPlayer>
+    <div class="guide-text">
+      <h3>A red capsule shows the way.</h3>
+      <p>
+        HappyWan made the two shots with the whole woman. It got a film from Blender where a capsule stands in for her. The
+        capsule has no arms or legs, so it gives only the place, the direction and the pace.
+      </p>
+      <p>
+        An earlier guide used a mannequin, and the model copied its stiff walk. With the capsule, the walk was described in
+        the prompt and came out much more natural.
+      </p>
+      <p>
+        Not everything followed the prompt. She reaches for the lamp with her left hand, not the right one, and the lamp lit
+        up on its own, so the shot is cut just before that.
+      </p>
+      <p class="small">The lower film is the raw result, 854x480, before it was enlarged.</p>
+    </div>
+  </div>
+
+  <div class="cards">
+    <article class="card">
+      <div class="shots" style="--n:2">
+        {phone.map((shot) => <figure><Picture src={shot.src} alt={shot.alt} widths={[240, 360, 480, 720]} sizes="(min-width: 1200px) 15vw, (min-width: 700px) 24vw, 46vw" {...photo} /><figcaption>{shot.name}</figcaption></figure>)}
+      </div>
+      <h4>Phone and water, made on a MacBook</h4>
+      <p>
+        Wan 2.2 5B is a free, open model. It made the hand on the phone and the pouring water on a MacBook with an M3 Max. Three
+        seconds of the phone shot took about 25 minutes. Scripts added the charging screen and made the water rise in the glass.
+      </p>
+    </article>
+    <article class="card">
+      <div class="shots" style="--n:2">
+        {lamp.map((shot) => <figure><Picture src={shot.src} alt={shot.alt} widths={[240, 360, 480, 720]} sizes="(min-width: 1200px) 15vw, (min-width: 700px) 24vw, 46vw" {...photo} /><figcaption>{shot.name}</figcaption></figure>)}
+      </div>
+      <h4>Two shots are still photos</h4>
+      <p>
+        No video model here. For the close-up of the lamp, a script blends two photos, off and on. For the last shot, it slowly
+        pulls the camera back.
+      </p>
+    </article>
+    <article class="card">
+      <div class="shots crops">
+        {crops.map((shot) => <figure><Picture src={shot.src} alt={shot.alt} widths={[120, 240, 360, 480]} sizes="(min-width: 1200px) 16vw, (min-width: 700px) 24vw, 50vw" {...photo} /><figcaption>{shot.name}</figcaption></figure>)}
+      </div>
+      <h4>Edit, sound and size</h4>
+      <p>
+        Scripts cut the ad, add the words and crop each format so that the frame follows the woman. SeedVR2 enlarged most of the
+        shots to 1080p. ACE-Step 1.5 made the music. The other sounds are free recordings, plus a charging tone made in code.
+      </p>
+    </article>
+  </div>
+
+  <div class="ad-costs">
+    <h3>Half of the credits went on rejected takes.</h3>
+    <p class="evening-text">
+      The first two takes of her coming home and the first take with the phone in her hand did not make it into the ad.
+    </p>
+    <dl class="brief">
+      {costs.map((row) => <div><dt>{row.what}</dt><dd>{row.credits} credits</dd></div>)}
+    </dl>
+    <p class="small">
+      Only Comfy credits, without subscriptions, work and electricity. Tests of other video models, the comparison below
+      included, are not in this sum. The music, 4.12 credits, is also part of the cost of the gallery films.
+    </p>
+  </div>
+
+  {comparison.models.length > 0 && <ShotComparison comparison={comparison} />}
+</section>
+
+<script>
+  import '../scripts/keys';
+</script>

@@ -52,7 +52,7 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, four of them used\./);
+  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, five of them used \(one in the evening ad\)\./);
   assert.match(text.replace(/\s+/g, ' '), /A Python script made the sounds of the objects, and the final chord in the coffee film\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
@@ -343,8 +343,8 @@ test('films are light, start before they are fully loaded, and the product films
     assert.ok(data.length < 6_000_000, `${f}: too heavy`);
     assert.ok(data.indexOf('moov') < data.indexOf('mdat'), `${f}: use -movflags +faststart`);
     assert.ok(data.includes('avc1'), `${f}: needs H.264 video`);
-    // The cloud and MacBook clips have no sound on purpose.
-    if (!/steam-(cloud|mac)\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
+    // The cloud and MacBook clips, the motion guide with its result and the four models have no sound on purpose.
+    if (!/(steam-(cloud|mac)|guide-and-result|model-(wan|ltx|happywan|kling))\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
   }
 });
 
@@ -356,4 +356,56 @@ test('no sample data in dist', () => {
 
 test('no single photo is too heavy', () => {
   for (const f of files('dist').filter((f) => /\.(avif|webp)$/.test(f))) assert.ok(statSync(`dist/${f}`).size < 700_000, f);
+});
+
+test('the evening ad: six versions, honest about the project', () => {
+  const section = pages.dist.querySelector('#evening');
+  const text = section.text.replace(/\s+/g, ' ');
+  const links = pages.dist.querySelectorAll('.evening > .clip [data-file]');
+  assert.deepEqual(links.map((a) => a.getAttribute('data-file')), ['16x9-en', '16x9-sv', '1x1-en', '1x1-sv', '9x16-en', '9x16-sv']);
+  for (const a of links) {
+    const id = a.getAttribute('data-file');
+    assert.match(a.getAttribute('href'), new RegExp(`/evening-${id}\\..*mp4$`));
+    assert.match(a.getAttribute('data-poster'), new RegExp(`/title-${id}\\.`));
+  }
+  for (const video of section.querySelectorAll('video')) {
+    assert.equal(video.getAttribute('src'), undefined, 'nothing is downloaded before Play');
+    assert.equal(video.getAttribute('preload'), 'none');
+  }
+  assert.match(text, /my own project, not a commission: the brand behind it is invented, and the woman was generated with AI/);
+  assert.match(text, /A language model wrote the script/);
+  const costs = section.querySelectorAll('.ad-costs dd').map((d) => Number.parseFloat(d.text));
+  assert.deepEqual(costs, [411.54, 422.42, 0, 833.96]);
+  assert.equal((costs[0] + costs[1] + costs[2]).toFixed(2), costs[3].toFixed(2), 'the rows add up');
+  assert.match(text, /Only Comfy credits, without subscriptions, work and electricity/);
+  assert.equal(section.querySelectorAll('.ad-text [lang=sv]').length, 4);
+});
+
+test('four video models: numbers from the reports, who judged, and the limits', () => {
+  const box = pages.dist.querySelector('.shot-models');
+  const text = box.text.replace(/\s+/g, ' ');
+  // 6-porownanie/wyniki.json and oceny-w-ciemno.md: time, cost, then pattern, hand, water, background.
+  const report = {
+    'Wan 2.2 5B': ['31 min on a MacBook', '0 credits', 5, 5, 2, 5, 'Apache 2.0'],
+    'LTX-2.5 distilled': ['about 28 s, cloud', '4.14 credits', 5, 5, 5, 5, 'LTX-2.x Community License'],
+    HappyWan: ['about 216 s, cloud', '120.69 credits', 5, 5, 4, 5, 'Alibaba Cloud terms'],
+    'Kling 4.5 preview': ['about 218 s, cloud', '296.90 credits', 5, 5, 5, 5, 'Kling user policy: no commercial use without written consent'],
+  };
+  const rows = box.querySelectorAll('tbody tr').map((row) => [row.querySelector('th').text.trim(), row.querySelectorAll('td').map((td) => td.text.trim())]);
+  assert.deepEqual(rows, Object.entries(report).map(([name, cells]) => [name, cells.map((cell) => (typeof cell === 'number' ? `${cell}/5` : cell))]));
+  assert.deepEqual(box.querySelectorAll('thead th').slice(1).map((th) => th.text.trim()), box.querySelector('tbody tr').querySelectorAll('td').map((td) => td.getAttribute('data-label')));
+
+  const films = box.querySelectorAll('[data-model]');
+  assert.deepEqual(films.map((f) => f.getAttribute('data-model')), ['wan', 'ltx', 'happywan', 'kling']);
+  for (const film of films) {
+    assert.match(film.querySelector('video').getAttribute('data-src'), new RegExp(`/model-${film.getAttribute('data-model')}\\..*mp4$`));
+    assert.match(film.text, /AI-generated video/);
+    assert.equal(/Only for comparison, not used in the ad/.test(film.text), film.getAttribute('data-model') === 'kling');
+  }
+  assert.match(text, /the same photo and the same prompt.*one try, so this is an example, not a ranking/);
+  assert.match(text, /Gemini scored each film on its own, without the names of the models\. Bartosz gave no scores\./);
+  assert.match(text, /The times are not equal measurements/);
+  assert.match(text, /Kling film was made in 1080p and the others in about 720p, so the prices are not for the same size/);
+  assert.match(text, /None of these four films is in the ad/);
+  assert.equal(pages['dist-probne'].querySelectorAll('.shot-models [data-model]').length, 4);
 });

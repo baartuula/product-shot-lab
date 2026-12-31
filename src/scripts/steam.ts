@@ -1,14 +1,13 @@
-// The cloud film and the MacBook film: one button, both start together, nothing moves on its own.
-// Only one film plays on the page: `pair:start` stops the others (films.ts), `film:picked` stops this pair.
-const box = document.querySelector<HTMLElement>('[data-steam]');
-
-if (box) {
+// Films that start together with one button: the cloud and the MacBook film, and the four video models.
+// Nothing moves on its own. Only one group or film plays on the page: `film:picked` stops the groups and the clips
+// (clips.ts), `pair:start` holds the product films (films.ts) until `pair:stop`.
+for (const box of document.querySelectorAll<HTMLElement>('[data-steam], [data-together]')) {
   const videos = [...box.querySelectorAll('video')];
   const button = box.querySelector('button')!;
   const word = box.querySelector<HTMLElement>('[data-steam-word]')!;
   const message = box.querySelector<HTMLElement>('[role=status]')!;
   const WORDS = { still: 'Play', loading: 'Loading', playing: 'Pause' };
-  /** The time for a whole start, from the press to both films playing. Long enough for 1.6 MB on a slow link. */
+  /** The time for a whole start, from the press to all films playing. Long enough for 3.7 MB at 1.5 Mbit/s. */
   const START_LIMIT = 20_000;
 
   let state: keyof typeof WORDS = 'still';
@@ -21,7 +20,7 @@ if (box) {
     word.textContent = WORDS[next];
   };
 
-  /** Both films stop. They keep their frame, or go back to the posters. */
+  /** All films of the group stop. They keep their frame, or go back to the posters. */
   function stop(toPosters: boolean) {
     run += 1;
     clearTimeout(limit);
@@ -46,7 +45,7 @@ if (box) {
     ready(video) || new Promise((done) => video.addEventListener('canplay', done, { once: true }));
 
   /** Safari may refuse play(), for example in Low Power Mode. Then the button says Play again. */
-  async function playBoth(mine: number) {
+  async function playAll(mine: number) {
     try {
       await Promise.all(videos.map((video) => video.play()));
       if (mine !== run) return;
@@ -58,6 +57,7 @@ if (box) {
   }
 
   async function start() {
+    document.dispatchEvent(new Event('film:picked')); // the other groups stop first
     run += 1;
     const mine = run;
     set('loading');
@@ -72,15 +72,15 @@ if (box) {
       video.src = video.dataset.src!;
       video.load(); // called in the press itself: an iPhone may otherwise load only the metadata, and `canplay` never comes
     }
-    // No waiting when both are ready: play() then still counts as an answer to the press.
+    // No waiting when all are ready: play() then still counts as an answer to the press.
     if (!videos.every(ready)) {
       await Promise.all(videos.map(untilReady));
       if (mine !== run) return;
     }
-    // After a pause both go on from the same moment.
+    // After a pause all go on from the same moment.
     const at = videos.some((video) => video.ended) ? 0 : Math.min(...videos.map((video) => video.currentTime));
     for (const video of videos) if (video.currentTime !== at) video.currentTime = at;
-    await playBoth(mine);
+    await playAll(mine);
   }
 
   button.hidden = false;
@@ -89,13 +89,13 @@ if (box) {
 
   for (const video of videos) {
     video.addEventListener('error', () => state !== 'still' && fail());
-    // Stopped by the browser or the system, not by its end: the other one must not go on alone.
+    // Stopped by the browser or the system, not by its end: the others must not go on alone.
     video.addEventListener('pause', () => state === 'playing' && video.paused && !video.ended && stop(false));
-    // The lengths differ by about 0.02 s, so the loop waits for both and starts them together.
+    // The lengths differ by about 0.02 s, so the loop waits for all of them and starts them together.
     video.addEventListener('ended', () => {
       if (state !== 'playing' || !videos.every((v) => v.ended)) return;
       for (const v of videos) v.currentTime = 0;
-      playBoth(run);
+      playAll(run);
     });
   }
 
@@ -105,6 +105,6 @@ if (box) {
       if (entries.at(-1)!.intersectionRatio < 0.15 && state !== 'still') stop(true);
     },
     { threshold: [0, 0.15] },
-  ).observe(box.querySelector('.steam-pair')!);
+  ).observe(box.querySelector('.steam-pair, [data-together-films]')!);
   document.addEventListener('visibilitychange', () => document.hidden && state !== 'still' && stop(false));
 }
