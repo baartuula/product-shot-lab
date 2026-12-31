@@ -75,7 +75,7 @@ ffmpeg -i film.mp4 -vf "crop='min(iw,ih)':'min(iw,ih)',scale=1080:1080" \
 
 `-map 0:a:0` przerwie pracę, gdy plik nie ma dźwięku. Test pilnuje limitu 6 MB, dźwięku i `faststart`. Test w przeglądarce sam obejmuje każdy film z danych.
 
-Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy plakat i na nim link do pliku MP4. Osoba z ograniczonym ruchem zobaczy plakat do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, lampka: 2.0 s, dzbanki: 2.29 s):
+Plakat to ostra klatka z produktem w ruchu, a nie pierwsza ani ostatnia. Wyjątek: dzbanki mają ostatnią klatkę, na której cytryny już leżą. Widać go przed startem i znów, gdy film wyjdzie z kadru. Osoba bez JavaScriptu zobaczy plakat i na nim link do pliku MP4. Osoba z ograniczonym ruchem zobaczy plakat do chwili, gdy sama włączy film. Obejrzyj kilka sąsiednich klatek i weź najostrzejszą (kawa i olejek: 0.71 s, lampka: 2.0 s):
 
 ```bash
 ffmpeg -ss 0.7 -i src/assets/films/coffee.mp4 -frames:v 1 -update 1 -q:v 2 src/assets/films/coffee.jpg
@@ -251,9 +251,11 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Film kawy: render za 0 kredytów, krótsze zwolnienie, słońce od pierwszej klatki | `wideo/dynamiczne/poprawki-2.md`, `wideo/dynamiczne/poprawki-3.md` |
 | Film kawy: realizm 4/5 i 4/5, ruch 3/5 i 2/5, wysoki lot ziaren, skrócone zbliżenie | `noc/BUDZET.md`, wiersz 03:31; `wideo/dynamiczne/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Film olejku: render z Blendera, 0 kredytów, 4.67 s | `noc/BUDZET.md`, wiersze 04:31 i 04:36; `noc/olejek-dzwiek.md` |
-| Film dzbanków: ze zdjęcia, Wan 2.2 z LoRA lightx2v (4 kroki), klip odwrócony, dzbanki wklejone ze zdjęcia, 6.6 kredytu, 4.5 s | `wideo/reszta/dzbanki-wan/` (`README.md`, `koszt.md`, `skladanie.py`, `graf-wan-i2v.json`), `portfolio/filmy/dzbanki.mp4` |
+| Film dzbanków: nieruszone zdjęcie z FLUX 3 Klein, dwie cytryny to skan 3D "Lemon" z Poly Haven (CC0, https://polyhaven.com/a/lemon), ruch z silnika Bullet (pybullet, kolizje na siatce cytryny), render cytryn i cienia w Blenderze (Cycles) na MacBooku, złożenie w skrypcie, 0 kredytów, 5 s | `wideo/reszta/dzbanki-fizyka/` (`szkic-ruchu-v7/szukaj.py`, `final/warstwy/`, `final/film/dzbanki-cytryny-v1.mp4`) |
+| Film dzbanków: ten sam utwór ACE-Step co wcześniej, toczenie i stuknięcie z własnej syntezy | `wideo/reszta/dzbanki-fizyka/final/film/mix.py` |
+| Film dzbanków: wcześniejsza wersja, zastąpiona. Wan 2.2 z LoRA lightx2v (4 kroki), klip odwrócony, 6.6 kredytu, 4.5 s | `wideo/reszta/dzbanki-wan/` (`README.md`, `koszt.md`, `skladanie.py`, `graf-wan-i2v.json`), `portfolio/filmy/dzbanki.mp4` |
 | Film dzbanków: pierwsza wersja, render z Blendera, odpadła | `noc/BUDZET.md`, wiersz 07:30 |
-| Praca nad filmami razem: 46.79 kredytu (para 23.46 + klip dzbanków 6.6 + muzyka 16.73 + rendery 0) | suma wierszy o parze, dzbankach i muzyce w tej tabeli |
+| Praca nad filmami razem: 46.79 kredytu (para 23.46 + zastąpiony klip dzbanków 6.6 + muzyka 16.73 + rendery 0) | suma wierszy o parze, dzbankach i muzyce w tej tabeli |
 | Film lampki: obraz za 0 kredytów | `noc/BUDZET.md`, `noc/strona-film1.md` |
 | Film lampki: realizm 5/5 i 4/5, ruch 3/5 i 2/5 | `noc/BUDZET.md`, wiersz 03:07; `wideo/reszta/lampka/ocena/film-1080/` (`astra.txt`, `neon.txt`) |
 | Skrócony moment z wiszącym kloszem | `wideo/reszta/lampka/montaz.md` |

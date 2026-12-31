@@ -86,9 +86,9 @@ export const products: Product[] = [
     film: {
       src: pitchersFilm,
       poster: pitchersPoster,
-      alt: 'Film: a linen cloth slides in from the left and two lemons roll in and stop beside the pitchers, which stand still.',
+      alt: 'Film: two lemons roll in from the left, bump into each other and stop in front of the pitchers. The pitchers and the cloth stay still.',
       madeWith:
-        'Made from the FLUX 3 Klein photo, not a 3D render. Wan 2.2 moved the lemons and the cloth. A script played that clip backwards, so it ends on the photo, and put the pitchers from the photo on top.',
+        'The background and the pitchers are the FLUX 3 Klein photo, left as it was. The two rolling lemons are a 3D scan from Poly Haven. The Bullet physics engine worked out how they roll, collide and stop. Blender rendered them with their shadow, and a script put them into the photo.',
     },
     job: { credits: '7.58', seconds: '27.7', reviews: 'Both AI reviewers failed it. Bartosz kept it.' },
   },
@@ -120,7 +120,7 @@ export const products: Product[] = [
 
 /** Models used for the films. Shown in step 6 and in the licence list. */
 export const videoModels: FilmTool[] = [
-  { name: 'Wan 2.2 I2V', use: 'makes the steam for the coffee and moves the lemons and the cloth around the pitchers', licence: 'Apache 2.0' },
+  { name: 'Wan 2.2 I2V', use: 'makes the steam for the coffee', licence: 'Apache 2.0' },
 ];
 
 /** The model that made the music. While it is undefined, the page says nothing about music. */

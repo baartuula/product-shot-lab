@@ -52,7 +52,7 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, five of them used \(one in the evening ad\)\./);
+  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for an earlier pitchers film, now replaced by one that cost 0 credits, and 16\.73 for 16 music tracks, five of them used \(one in the evening ad\)\./);
   assert.match(text.replace(/\s+/g, ' '), /A Python script made the sounds of the objects, and the final chord in the coffee film\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
@@ -334,7 +334,11 @@ test('the notes under the films say what is a render and what a model added', ()
   const note = (name) => pages.dist.querySelectorAll('.product').find((p) => name.test(p.querySelector('h3').text)).querySelector('.film-note').text;
   for (const name of [/lamp/i, /oil/i]) assert.match(note(name), /3D render from Blender, not video from a generative model/);
   assert.match(note(/coffee/i), /3D render from Blender.*Wan 2\.2 added only the steam.*not from the video model/);
-  assert.match(note(/pitchers/i), /FLUX 3 Klein photo, not a 3D render.*Wan 2\.2 moved the lemons and the cloth.*backwards.*pitchers from the photo/);
+  assert.match(note(/pitchers/i), /FLUX 3 Klein photo, left as it was.*3D scan from Poly Haven.*Bullet physics engine.*Blender rendered them/);
+  assert.doesNotMatch(note(/pitchers/i), /Wan|backwards/);
+  const lemon = pages.dist.querySelectorAll('.licences tbody tr').find((row) => /Poly Haven/.test(row.text));
+  assert.equal(lemon.querySelector('a').getAttribute('href'), 'https://polyhaven.com/a/lemon');
+  assert.equal(lemon.querySelector('a').text, 'CC0');
 });
 
 test('films are light, start before they are fully loaded, and the product films have sound', () => {
