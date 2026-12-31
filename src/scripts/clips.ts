@@ -19,6 +19,8 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-clip]')) {
   /** This clip is sending the events itself. */
   let own = false;
   let loud = !!sound;
+  /** Where the loading film has to go on from. Until it knows its length, its own time is 0. */
+  let from = 0;
 
   const set = (next: typeof state) => {
     state = next;
@@ -50,6 +52,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-clip]')) {
   /** `at` is the moment to go on from after a change of the file. */
   async function start(at = 0) {
     run += 1;
+    from = at;
     const mine = run;
     set('loading');
     message.textContent = '';
@@ -62,7 +65,12 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-clip]')) {
     video.muted = !loud;
     if (!video.hasAttribute('src')) {
       video.src = picked().href;
-      if (at) video.addEventListener('loadedmetadata', () => mine === run && (video.currentTime = at), { once: true });
+      const goOn = () => {
+        if (mine !== run) return;
+        video.currentTime = at;
+        from = 0;
+      };
+      if (at) video.addEventListener('loadedmetadata', goOn, { once: true });
     }
     try {
       await video.play();
@@ -79,14 +87,13 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-clip]')) {
   /** Another format or language: a playing film goes on from the same moment, a still one shows its title frame. */
   function change() {
     const wasOn = state !== 'still';
-    const at = video.currentTime;
+    const at = from || video.currentTime;
     stop({ toPoster: true, tell: !wasOn });
     video.poster = picked().dataset.poster!;
     message.textContent = '';
     if (wasOn) start(at);
   }
 
-  box.querySelector<HTMLElement>('.film-buttons')!.hidden = false;
   button.addEventListener('click', toggle);
   video.addEventListener('click', toggle);
   sound?.addEventListener('click', () => {
@@ -115,4 +122,7 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-clip]')) {
     },
     { threshold: [0, 0.15] },
   ).observe(video);
+
+  // Last, when everything works. Page.astro shows the links to the files while the buttons are hidden.
+  box.querySelector<HTMLElement>('.film-buttons')!.hidden = false;
 }

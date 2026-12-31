@@ -131,7 +131,7 @@ ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 2 -pix_fmt yuv42
 | Szary układ | `3-szara-bryla/czyste/` |
 | Kapsuła i surowy wynik HappyWan (`guide-and-result.mp4`, jeden pod drugim) | `4a-pastylka-u1/`, `5-realizm/happywan-u1-pastylka/` |
 | Telefon: Wan 2.2 5B, M3 Max, ok. 25 minut na 3 sekundy | `5-realizm/u4-darmowy-wan5b/raport.md` |
-| Woda: Wan 2.2 5B | `5-realizm/u5-darmowy-wan5b/raport.md` |
+| Woda: Wan 2.2 5B, seed 922 (`u5-woda-s922.mp4`), potem skrypt podnosi poziom wody | `5-realizm/u5-darmowy-wan5b/v3-woda/`, `5-realizm/montaz-raz-podchodzi/src/woda-rosnie-hd.py` |
 | Koszty: 833.96 kredytu, w tym 422.42 na trzy odrzucone próby; ok. 4 USD przy 211 kredytach za 1 USD | `6-porownanie/koszty-reklamy.md` |
 | Czasy ujęć, napisy, dźwięk, powiększenie SeedVR2 | `5-realizm/montaz-raz-podchodzi/` |
 
@@ -179,7 +179,7 @@ Ocenę "usable" wystawił asystent AI, nie Bartosz, i strona ma to mówić. Doni
 
 ## Przymierzalnia i bramka jakości
 
-Dwa osobne projekty po sekcji Numbers: `src/components/TryOn.astro` (dane `src/data/tryon.ts`) i `src/components/QualityGate.astro` (dane `src/data/gate.ts`). Bez własnego JavaScriptu. Źródła są w `/home/ubuntu/shared/robocze/`: `comfyui-virtual-tryon/` i `comfyui-quality-gate/`.
+Dwa osobne projekty po sekcji Numbers: `src/components/TryOn.astro` (dane `src/data/tryon.ts`) i `src/components/QualityGate.astro` (dane `src/data/gate.ts`). Bez własnego JavaScriptu. Źródła są w dwóch osobnych folderach roboczych, poza tym repo: `comfyui-virtual-tryon/` i `comfyui-quality-gate/`.
 
 Obrazy w `src/assets/tryon/` to WebP, jakość 88, z plików `input/gen/uNN.jpg` (wieszak) i `uNN__final_cm.png` (wynik). Wynik jest przycięty do 640x960 od punktu 96,70. `uNN.webp` to para obok siebie (960x720), `-hanger`, `-before` i `-after` to trzy powtórzone pary, a `-length` to cały kadr 832x1248. Czerwone linie na nim rysuje strona z długości na ciele i skali 8,99 px/cm od barku w y=365. Zrzut grafu bramki to kopia `examples/screenshot.png`, a zdjęcia produktów są te same co w serii.
 

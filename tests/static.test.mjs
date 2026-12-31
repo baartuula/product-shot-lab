@@ -405,7 +405,7 @@ test('four video models: numbers from the reports, who judged, and the limits', 
   assert.match(text, /the same photo and the same prompt.*one try, so this is an example, not a ranking/);
   assert.match(text, /Gemini scored each film on its own, without the names of the models\. Bartosz gave no scores\./);
   assert.match(text, /The times are not equal measurements/);
-  assert.match(text, /made in 1080p, which is part of the higher price/);
+  assert.match(text, /Kling film was made in 1080p and the others in about 720p, so the prices are not for the same size/);
   assert.match(text, /None of these four films is in the ad/);
   assert.equal(pages['dist-probne'].querySelectorAll('.shot-models [data-model]').length, 4);
 });

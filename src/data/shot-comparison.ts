@@ -71,7 +71,7 @@ export const comparison: ShotComparison = {
   notes: [
     'The films are cut to the same 3.4 seconds, and the page shows only the left part of each frame. Wan and LTX also got a list of things to avoid, which the other two do not accept.',
     'The times are not equal measurements. In the cloud it is roughly the time from sending the job to its entry in the billing, with the queue. On the MacBook it is only the computing.',
-    'Kling has no 720p version. Its film was made in 1080p, which is part of the higher price.',
+    'The Kling film was made in 1080p and the others in about 720p, so the prices are not for the same size.',
     'None of these four films is in the ad. The water in the ad comes from another run of Wan 2.2 5B.',
   ],
 };

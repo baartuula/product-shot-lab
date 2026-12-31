@@ -80,6 +80,28 @@ test('a change of format or language goes on from the same moment and moves noth
   expect(asked).toEqual(['evening-16x9-en', 'evening-1x1-en', 'evening-9x16-en', 'evening-9x16-sv', 'evening-16x9-sv']);
 });
 
+test('quick changes before the new film loads keep the moment', async ({ page }) => {
+  await open(page);
+  await pick(page, '16:9');
+  await play(page).click();
+  await expect(play(page)).toHaveText('Pause the ad');
+  await ad(page).locator('video').evaluate((v: HTMLVideoElement) => (v.currentTime = 6));
+  await expect.poll(async () => (await film(page)).at).toBeGreaterThan(6);
+  // In one go, so that none of the films in between can load.
+  const loaded = await ad(page).evaluate((box) =>
+    ['1x1', '9x16', 'sv'].map((value) => {
+      box.querySelector<HTMLInputElement>(`input[value="${value}"]`)!.click();
+      return box.querySelector('video')!.readyState;
+    }),
+  );
+  expect(loaded).toEqual([0, 0, 0]);
+  await expect(play(page)).toHaveText('Pause the ad');
+  await expect.poll(async () => (await film(page)).at).toBeGreaterThan(5.9);
+  const now = await film(page);
+  expect(now.src).toContain('evening-9x16-sv');
+  expect(now.plays).toBe(true);
+});
+
 test('on a phone Play downloads only the square film, and nothing moves', async ({ page }, info) => {
   test.skip(info.project.name !== '390', 'phone only');
   const asked = await open(page);
@@ -208,6 +230,25 @@ test('without JavaScript there are links to all films and no dead buttons', asyn
   await expect(models(page).locator('button')).toBeHidden();
   await expect(play(page)).toBeHidden();
   await context.close();
+});
+
+test('when the scripts do not load, the links to the films stay', async ({ page }) => {
+  await page.goto('/');
+  await expect(play(page)).toBeVisible();
+  await expect(ad(page).locator('.clip-files')).toBeHidden();
+
+  let scripts = 0;
+  await page.route((url) => url.pathname === '/', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/type="module"/g, () => (scripts++, 'type="not-run"'));
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/');
+  expect(scripts, 'the page has modules to stop').toBeGreaterThan(0);
+  await expect(ad(page).getByRole('link')).toHaveCount(6);
+  await expect(guide(page).getByRole('link')).toHaveCount(1);
+  await expect(ad(page).locator('.ad-pickers')).toBeHidden();
+  await expect(play(page)).toBeHidden();
 });
 
 test('nothing sticks out, axe finds no problems, screenshots', async ({ page }, info) => {

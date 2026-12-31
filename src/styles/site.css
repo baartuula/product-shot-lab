@@ -688,7 +688,7 @@ section {
   font-size: 15px;
   color: var(--muted);
 }
-html:not(.js) .ad-pickers, .js .clip-files {
+html:not(.js) .ad-pickers, .no-clips .ad-pickers, .js:not(.no-clips) .clip-files {
   display: none;
 }
 .clip-files {
