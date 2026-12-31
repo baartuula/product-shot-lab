@@ -1,5 +1,18 @@
 # Product Shot Lab
 
+AI product photography for online shops, with a quality gate that stops bad pictures. Two parts:
+
+- **[The service](service/README.md)** (`service/`): FastAPI, a Redis queue and Docker. Shop photo in, checked advertising picture out. A vision model compares each picture with the shop photo, and a rejected one is made again with a new seed. Workers survive a crash without losing or repeating a job. It runs in dry run by default: no keys, no cost. Its README has the architecture, a model and licence comparison, and an honest list of what has only been tested on a mock.
+- **The portfolio site** (everything else): the results, the ComfyUI graphs and the benchmark, built with Astro. Its notes below are in Polish.
+
+```bash
+cd service && docker compose up --build --wait   # API docs: http://localhost:8000/docs
+```
+
+---
+
+## Strona portfolio
+
 Statyczna strona portfolio (Astro, bez Reacta). Strona jest po angielsku. Nie jest opublikowana i ma `noindex`.
 
 ## Uruchomienie

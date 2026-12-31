@@ -1,0 +1,62 @@
+name: product-shot-lab
+
+x-app: &app
+  build: .
+  image: product-shot-lab:local
+  environment: &env
+    REDIS_URL: redis://redis:6379/0
+    LIVE_ENABLED: ${LIVE_ENABLED:-false}
+    LEASE_SECONDS: ${LEASE_SECONDS:-30}
+    DRY_RUN_STEP_SECONDS: ${DRY_RUN_STEP_SECONDS:-0}
+  volumes:
+    - data:/data
+  depends_on:
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  redis:
+    image: redis:7.2-alpine
+    # Every write goes to disk before the answer, so an accepted job survives a restart of Redis
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always"]
+    volumes:
+      - queue:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    # Only this computer can reach it: the API has no login
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    # The keys go to the worker only
+    environment:
+      <<: *env
+      LIVE_CREDIT_LIMIT: ${LIVE_CREDIT_LIMIT:-0}
+      JOB_CREDIT_LIMIT: ${JOB_CREDIT_LIMIT:-24}
+      JOB_QA_USD_LIMIT: ${JOB_QA_USD_LIMIT:-1}
+      COMFY_CLOUD_API_KEY: ${COMFY_CLOUD_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    stop_grace_period: 30s
+    deploy:
+      replicas: ${WORKERS:-2}
+
+volumes:
+  data:
+  queue:

@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!app
+!fixtures
+**/__pycache__
