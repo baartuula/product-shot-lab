@@ -50,14 +50,17 @@ const pickers = [
   <ClipPlayer name="the ad" alt="Film: a woman comes home in the evening, switches on a brass lamp, puts her phone on its charger and pours a glass of water." files={versions} sound>
     <div class="ad-pickers" slot="pick">
       {pickers.map(({ name, legend, options }) => (
-        <fieldset class="picker">
+        <fieldset>
           <legend>{legend}</legend>
-          {options.map((option, i) => (
-            <label lang={option.value === 'sv' ? 'sv' : undefined}>
-              <input class="sr" type="radio" name={name} value={option.value} checked={i === 0} autocomplete="off" data-narrow={'narrow' in option || undefined} />
-              {option.name}
-            </label>
-          ))}
+          {/* WebKit lays out a legend like one more button when the fieldset itself is a grid or flex box. */}
+          <div class="picker">
+            {options.map((option, i) => (
+              <label lang={option.value === 'sv' ? 'sv' : undefined}>
+                <input class="sr" type="radio" name={name} value={option.value} checked={i === 0} autocomplete="off" data-narrow={'narrow' in option || undefined} />
+                {option.name}
+              </label>
+            ))}
+          </div>
         </fieldset>
       ))}
     </div>

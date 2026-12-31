@@ -49,6 +49,7 @@ if (known) > "$OUT/logi/przed-e2e.log" 2>&1; then echo "INFO  przed: benchmark i
 if serve "$OUT/repo-przed" 47331 && serve "$OUT/repo-po" 47332; then
   step zrzuty-przed in_after env BASE_URL=http://127.0.0.1:47331 WYNIKI="$OUT/przed" node scripts/evening-przed-po.mjs przed
   step zrzuty-po in_after env BASE_URL=http://127.0.0.1:47332 WYNIKI="$OUT/po" node scripts/evening-przed-po.mjs po
+  step po-webkit in_after env BASE_URL=http://127.0.0.1:47332 WYNIKI="$OUT/po" node scripts/evening-webkit.mjs
   RESULTS=()
   [ -f "$OUT/testy/wynik.json" ] && RESULTS=("$OUT/testy/wynik.json")
   step strona-html in_after node scripts/evening-przed-po.mjs strona "$OUT/przed" "$OUT/po" "$BEFORE" "$AFTER" ${RESULTS[@]+"${RESULTS[@]}"}

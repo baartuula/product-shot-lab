@@ -676,6 +676,12 @@ section {
   flex-wrap: wrap;
   gap: 0 48px;
 }
+.ad-pickers fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .ad-pickers legend {
   margin-bottom: 8px;
   padding: 0;
@@ -901,7 +907,7 @@ html:not(.js) .ad-pickers, .js .clip-files {
   }
 }
 @media (max-width: 899px) {
-  .ad-pickers .picker:first-child {
+  .ad-pickers fieldset:first-child .picker {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .guide {
