@@ -2201,6 +2201,277 @@ input.local-slider:focus-visible ~ .local-knob {
   }
 }
 
+/* ---- Ad pack generator ---- */
+.adpack {
+  padding: 96px var(--side);
+  border-top: 1px solid var(--line);
+}
+.adpack-controls {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  margin-bottom: 36px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #faf7f4;
+}
+.adpack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  align-items: flex-end;
+}
+.adpack-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.adpack-benefit-group {
+  flex: 1 1 320px;
+}
+.adpack-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.adpack-picker {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.adpack-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.adpack-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.adpack-upload-row input[type='file'] {
+  max-width: 100%;
+  font: 400 15px/1.4 inherit;
+  color: var(--ink);
+}
+.adpack-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.adpack-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+.adpack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+.adpack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.adpack-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.adpack-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.adpack-badge.status-ok {
+  background: #e6f4ea;
+  color: #135d2e;
+}
+.adpack-badge.status-relocated {
+  background: #fef3c7;
+  color: #78350f;
+}
+.adpack-badge.status-unverified {
+  background: #efe9e2;
+  color: #3d332c;
+}
+.adpack-badge.status-warning {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
+.adpack-stage {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #2b241f;
+}
+.adpack-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.adpack-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.adpack-metrics dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.adpack-metrics dd {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.adpack-guard-summary {
+  min-height: 42px;
+}
+.adpack-btn,
+.adpack-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 46px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  font: 600 15px/1.2 inherit;
+  cursor: pointer;
+}
+.adpack-btn {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.adpack-btn:hover {
+  background: #352922;
+}
+.adpack-btn-secondary {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.adpack-btn-secondary[hidden] {
+  display: none;
+}
+.adpack-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  margin-top: 48px;
+  align-items: start;
+}
+.adpack-sub {
+  margin: 8px 0 20px;
+}
+.adpack-angles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.adpack-angle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #faf7f4;
+}
+.adpack-angle-card h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 680;
+  line-height: 1.25;
+}
+.adpack-angle-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.adpack-cost-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.adpack-cost-table th,
+.adpack-cost-table td {
+  padding: 12px 10px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.adpack-cost-table th:not(:first-child),
+.adpack-cost-table td {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 0;
+  padding-left: 12px;
+}
+.adpack-cost-table tbody th small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+.adpack-cost-table tfoot th,
+.adpack-cost-table tfoot td {
+  border-top: 2px solid var(--ink);
+  border-bottom: none;
+  font-weight: 700;
+}
+.adpack-per-unit {
+  margin-top: 10px;
+}
+
+@media (max-width: 1099px) {
+  .adpack-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adpack-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .adpack {
+    padding: 64px 16px;
+  }
+  .adpack-controls {
+    padding: 16px;
+  }
+  .adpack-grid,
+  .adpack-angles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

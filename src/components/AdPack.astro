@@ -1,0 +1,221 @@
+---
+import coffeeAd from '../assets/work/coffee-ad.jpg';
+import lampAd from '../assets/work/lamp-ad.jpg';
+import oilAd from '../assets/work/oil-ad.jpg';
+import { AD_ANGLES, AD_PRODUCT_PRESETS, buildAdPackPlan } from '../lib/ad-pack/index.ts';
+
+const assetUrls: Record<string, string> = {
+  coffee: coffeeAd.src,
+  oil: oilAd.src,
+  lamp: lampAd.src,
+};
+
+const initial = buildAdPackPlan({
+  productId: 'coffee',
+  lang: 'en',
+  costMode: 'offline-reuse',
+});
+---
+
+<section class="adpack" id="ad-pack" aria-labelledby="ad-pack-title" data-adpack>
+  <h2 id="ad-pack-title">One product photo, one ad pack.</h2>
+  <p class="scope">
+    From one product shot and a short benefit line, this offline module builds a Meta and Instagram ad pack in three formats
+    (1:1, 4:5 and 9:16) with three copy angles (Pain, Outcome and Proof). An automated layout guard checks product overlap and
+    WCAG AA text contrast, moves the text zone when needed, and prints the exact pack cost at 0 new cloud credits.
+  </p>
+
+  <div class="adpack-controls" role="region" aria-label="Ad pack controls">
+    <div class="adpack-row">
+      <div class="adpack-group">
+        <span class="adpack-label">Product photo (from repo)</span>
+        <div class="picker adpack-picker" data-keys>
+          {AD_PRODUCT_PRESETS.map((p, idx) => (
+            <label>
+              <input
+                type="radio"
+                name="adpack-product"
+                value={p.id}
+                checked={idx === 0}
+                data-img={assetUrls[p.id]}
+              />
+              {p.name}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div class="adpack-group">
+        <label class="adpack-label" for="adpack-upload">Or load a local photo (offline)</label>
+        <div class="adpack-upload-row">
+          <input id="adpack-upload" type="file" accept="image/png,image/jpeg,image/webp" data-adpack-file />
+          <button type="button" class="adpack-btn-secondary" data-adpack-clear hidden>Use repo photo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="adpack-row">
+      <div class="adpack-group adpack-benefit-group">
+        <label class="adpack-label" for="adpack-benefit">Short benefit line</label>
+        <input
+          id="adpack-benefit"
+          class="adpack-input"
+          type="text"
+          maxlength="110"
+          value={initial.benefit}
+          data-adpack-benefit
+        />
+      </div>
+
+      <div class="adpack-group">
+        <span class="adpack-label">Copy angle on preview</span>
+        <div class="picker adpack-picker" data-keys>
+          <label><input type="radio" name="adpack-angle" value="pain" />Pain</label>
+          <label><input type="radio" name="adpack-angle" value="outcome" checked />Outcome</label>
+          <label><input type="radio" name="adpack-angle" value="proof" />Proof</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="adpack-row">
+      <div class="adpack-group">
+        <span class="adpack-label">Copy language</span>
+        <div class="picker adpack-picker" data-keys>
+          <label><input type="radio" name="adpack-lang" value="en" checked />EN</label>
+          <label><input type="radio" name="adpack-lang" value="pl" />PL</label>
+        </div>
+      </div>
+
+      <div class="adpack-group">
+        <span class="adpack-label">Cost view</span>
+        <div class="picker adpack-picker" data-keys>
+          <label><input type="radio" name="adpack-cost-mode" value="offline-reuse" checked />Offline reuse (0 cr)</label>
+          <label><input type="radio" name="adpack-cost-mode" value="cloud-base" />Cloud base (repo)</label>
+          <label><input type="radio" name="adpack-cost-mode" value="local-mac" />Local MacBook (0 cr)</label>
+        </div>
+      </div>
+
+      <div class="adpack-group">
+        <span class="adpack-label">Layout guard overlay</span>
+        <label class="adpack-check">
+          <input type="checkbox" data-adpack-boxes />
+          <span>Show product and safe-zone boxes</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="adpack-grid">
+    {initial.formats.map(({ format, guard }) => (
+      <article class="adpack-card" data-adpack-format={format.id}>
+        <div class="adpack-card-head">
+          <div>
+            <h3>{format.label}</h3>
+            <p class="small">{format.channel} - {format.width}x{format.height} px</p>
+          </div>
+          <span class={`adpack-badge status-${guard.status}`} data-guard-badge>
+            {guard.status.toUpperCase()}
+          </span>
+        </div>
+
+        <div class="adpack-stage" style={`aspect-ratio: ${format.width} / ${format.height}`}>
+          <canvas
+            width={Math.round(format.width / 2)}
+            height={Math.round(format.height / 2)}
+            aria-label={`${format.label} ad preview for ${initial.preset.name}`}
+            data-adpack-canvas={format.id}
+          ></canvas>
+        </div>
+
+        <dl class="adpack-metrics">
+          <div>
+            <dt>Zone</dt>
+            <dd data-guard-zone>{guard.selectedZone}</dd>
+          </div>
+          <div>
+            <dt>Overlap</dt>
+            <dd data-guard-overlap>{Math.round(guard.maxOverlapRatio * 100)}%</dd>
+          </div>
+          <div>
+            <dt>Contrast</dt>
+            <dd data-guard-contrast>{guard.effectiveContrastRatio.toFixed(1)}:1</dd>
+          </div>
+        </dl>
+
+        <p class="small adpack-guard-summary" data-guard-summary>{guard.summary}</p>
+
+        <button
+          type="button"
+          class="adpack-btn"
+          data-adpack-download={format.id}
+        >
+          Download {format.id} PNG ({format.width}x{format.height})
+        </button>
+      </article>
+    ))}
+  </div>
+
+  <div class="adpack-lower">
+    <div>
+      <h3>Three copy angles for every format</h3>
+      <p class="small adpack-sub">
+        Generated offline from the product data and your benefit line. Switch between EN and PL above.
+      </p>
+      <div class="adpack-angles" data-adpack-angles>
+        {AD_ANGLES.map((angleId) => {
+          const c = initial.formats[0]!.copyByAngle[angleId];
+          return (
+            <article class="adpack-angle-card" data-angle-card={angleId}>
+              <p class="adpack-angle-tag" data-angle-label>{c.angleLabel}</p>
+              <h4 data-angle-headline>{c.headline}</h4>
+              <p data-angle-body>{c.body}</p>
+              <p class="small">CTA: <strong data-angle-cta>{c.cta}</strong></p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="adpack-cost-box">
+      <h3>Pack cost breakdown</h3>
+      <p class="small adpack-sub" data-cost-note>{initial.cost.note}</p>
+      <table class="adpack-cost-table">
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col">Credits</th>
+            <th scope="col">USD</th>
+          </tr>
+        </thead>
+        <tbody data-cost-rows>
+          {initial.cost.items.map((item) => (
+            <tr>
+              <th scope="row">
+                {item.label}
+                <small>{item.detail}</small>
+              </th>
+              <td>{item.credits.toFixed(2)}</td>
+              <td>${item.usd.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">
+              Total ({initial.cost.creativeCount} creatives: {initial.cost.formatsCount} formats x {initial.cost.anglesCount} angles)
+            </th>
+            <td data-cost-total-credits>{initial.cost.totalCredits.toFixed(2)}</td>
+            <td data-cost-total-usd>${initial.cost.totalUsd.toFixed(2)}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="small adpack-per-unit" data-cost-per-unit>
+        Per creative: {initial.cost.creditsPerCreative.toFixed(2)} credits (${initial.cost.usdPerCreative.toFixed(3)} at ${initial.cost.usdPerCredit.toFixed(2)}/credit reference rate).
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/ad-pack';
+</script>
