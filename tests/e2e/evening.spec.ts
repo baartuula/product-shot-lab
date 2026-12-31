@@ -128,7 +128,7 @@ test('at the end the title stays, and Play starts from the beginning', async ({ 
 
 test('only one film plays: the ad, the guide, the product films and the steam pair', async ({ page }) => {
   await open(page);
-  const playing = () => page.locator('video').evaluateAll((all) => (all as HTMLVideoElement[]).filter((v) => !v.paused).map((v) => v.closest('[data-film]') ? 'product' : v.closest('[data-steam]') ? 'steam' : v.closest('.guide') ? 'guide' : 'ad'));
+  const playing = () => page.locator('video').evaluateAll((all) => (all as HTMLVideoElement[]).filter((v) => !v.paused).map((v) => v.closest('[data-film]') ? 'product' : v.closest('[data-steam]') ? 'steam' : v.closest('.guide') ? 'guide' : v.closest('.shot-models') ? 'models' : 'ad'));
   const press = (selector: string) => page.locator(selector).first().evaluate((el: HTMLElement) => el.click());
   await play(page).click();
   await expect.poll(playing).toEqual(['ad']);
@@ -204,6 +204,8 @@ test('without JavaScript there are links to all films and no dead buttons', asyn
   await page.goto('/');
   await expect(ad(page).getByRole('link')).toHaveCount(6);
   await expect(ad(page).locator('.ad-pickers')).toBeHidden();
+  await expect(models(page).locator('.steam-links a')).toHaveText(['Wan 2.2 5B', 'LTX-2.5 distilled', 'HappyWan', 'Kling 4.5 preview'].map((name) => `Watch the ${name} film (MP4)`));
+  await expect(models(page).locator('button')).toBeHidden();
   await expect(play(page)).toBeHidden();
   await context.close();
 });

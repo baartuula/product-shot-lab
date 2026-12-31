@@ -192,7 +192,7 @@ test('without JavaScript: posters and links to both files', async ({ browser, ba
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('.steam-links a')).toHaveText(['Watch the Cloud film (MP4)', 'Watch the MacBook film (MP4)']);
+  await expect(page.locator('[data-steam] .steam-links a')).toHaveText(['Watch the Cloud film (MP4)', 'Watch the MacBook film (MP4)']);
   await expect(page.locator('[data-steam] button')).toBeHidden();
   for (const video of await page.locator('[data-steam] video').all()) await expect(video).toHaveAttribute('poster', /\.webp$/);
   await context.close();

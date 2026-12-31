@@ -46,7 +46,7 @@ export const comparison: ShotComparison = {
       src: happywan,
       poster: happywanPoster,
       alt: 'The glass fills up slowly, and the hand and the pitcher stand still',
-      note: 'The water rises a little too slowly for such a stream.',
+      note: 'The water rises a little too slowly for such a stream. Near the end a dark spot shows up at the edge of the glass.',
       time: 'about 216 s, cloud',
       cost: '120.69 credits',
       scores: { pattern: 5, hand: 5, water: 4, background: 5 },
