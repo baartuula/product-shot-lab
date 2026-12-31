@@ -7,15 +7,20 @@ import type {
   NormalizedRect,
   Rect,
   Rgb,
+  ZoneBackground,
   ZoneId,
 } from './types.ts';
 
 const INK_RGB: Rgb = { r: 31, g: 23, b: 18 };
 const WHITE_RGB: Rgb = { r: 255, g: 255, b: 255 };
+const MUTED_ON_DARK_HEX = '#ede4dc';
+const MUTED_ON_LIGHT_HEX = '#4a4039';
+const MUTED_ON_DARK_RGB: Rgb = { r: 237, g: 228, b: 220 };
+const MUTED_ON_LIGHT_RGB: Rgb = { r: 74, g: 64, b: 57 };
 const DARK_SCRIM_RGB: Rgb = { r: 22, g: 17, b: 14 };
 const LIGHT_SCRIM_RGB: Rgb = { r: 255, g: 252, b: 248 };
-const DARK_SCRIM_ALPHA = 0.84;
-const LIGHT_SCRIM_ALPHA = 0.9;
+const DARK_SCRIM_ALPHA = 0.88;
+const LIGHT_SCRIM_ALPHA = 0.92;
 
 export const WCAG_AA_NORMAL = 4.5;
 
@@ -232,6 +237,7 @@ interface EvaluatedCandidate {
   maxOverlapRatio: number;
   rawContrastRatio: number;
   effectiveContrastRatio: number;
+  mutedContrastRatio: number;
   ctaContrastRatio: number;
   wcagAaPass: boolean;
   scrimApplied: boolean;
@@ -242,47 +248,77 @@ interface EvaluatedCandidate {
   ctaText: string;
 }
 
+function normalizeTiles(bg: ZoneBackground | undefined, fallback: Rgb): Rgb[] {
+  if (!bg) return [fallback];
+  if (Array.isArray(bg)) return bg.length > 0 ? bg : [fallback];
+  return [bg];
+}
+
+function minContrastAcrossTiles(fg: Rgb, tiles: Rgb[]): number {
+  let lowest = Number.POSITIVE_INFINITY;
+  for (const bg of tiles) {
+    const ratio = contrastRatio(fg, bg);
+    if (ratio < lowest) lowest = ratio;
+  }
+  return Number.isFinite(lowest) ? lowest : 1;
+}
+
 function evaluateCandidate(
   zone: CandidateZone,
   productBox: Rect,
-  bgRgb: Rgb,
+  tiles: Rgb[],
   allowScrim: boolean,
 ): EvaluatedCandidate {
   const textOverlapRatio = overlapRatio(zone.textBox, productBox);
   const ctaOverlapRatio = overlapRatio(zone.ctaBox, productBox);
   const maxOverlapRatio = Math.max(textOverlapRatio, ctaOverlapRatio);
 
-  const whiteContrast = contrastRatio(WHITE_RGB, bgRgb);
-  const inkContrast = contrastRatio(INK_RGB, bgRgb);
-  const preferWhite = whiteContrast >= inkContrast;
-  const rawContrastRatio = Math.max(whiteContrast, inkContrast);
+  const whitePrimaryMin = minContrastAcrossTiles(WHITE_RGB, tiles);
+  const whiteMutedMin = minContrastAcrossTiles(MUTED_ON_DARK_RGB, tiles);
+  const whiteWorst = Math.min(whitePrimaryMin, whiteMutedMin);
+
+  const inkPrimaryMin = minContrastAcrossTiles(INK_RGB, tiles);
+  const inkMutedMin = minContrastAcrossTiles(MUTED_ON_LIGHT_RGB, tiles);
+  const inkWorst = Math.min(inkPrimaryMin, inkMutedMin);
+
+  const preferWhite = whiteWorst >= inkWorst;
+  const rawContrastRatio = Math.max(whiteWorst, inkWorst);
 
   let scrimApplied = false;
   let effectiveContrastRatio = rawContrastRatio;
+  let mutedContrastRatio = preferWhite ? whiteMutedMin : inkMutedMin;
   let textColor = preferWhite ? '#ffffff' : '#1f1712';
-  let mutedColor = preferWhite ? '#ede4dc' : '#4a4039';
+  let mutedColor = preferWhite ? MUTED_ON_DARK_HEX : MUTED_ON_LIGHT_HEX;
   let scrimColor: string | null = null;
   let ctaBg = preferWhite ? '#ffffff' : '#1f1712';
   let ctaText = preferWhite ? '#1f1712' : '#ffffff';
 
   if (rawContrastRatio < WCAG_AA_NORMAL && allowScrim) {
-    const darkBlended = blendRgbaOverRgb(DARK_SCRIM_RGB, DARK_SCRIM_ALPHA, bgRgb);
-    const lightBlended = blendRgbaOverRgb(LIGHT_SCRIM_RGB, LIGHT_SCRIM_ALPHA, bgRgb);
-    const darkScrimContrast = contrastRatio(WHITE_RGB, darkBlended);
-    const lightScrimContrast = contrastRatio(INK_RGB, lightBlended);
+    const darkBlendedTiles = tiles.map((bg) => blendRgbaOverRgb(DARK_SCRIM_RGB, DARK_SCRIM_ALPHA, bg));
+    const lightBlendedTiles = tiles.map((bg) => blendRgbaOverRgb(LIGHT_SCRIM_RGB, LIGHT_SCRIM_ALPHA, bg));
+
+    const darkPrimaryMin = minContrastAcrossTiles(WHITE_RGB, darkBlendedTiles);
+    const darkMutedMin = minContrastAcrossTiles(MUTED_ON_DARK_RGB, darkBlendedTiles);
+    const darkWorst = Math.min(darkPrimaryMin, darkMutedMin);
+
+    const lightPrimaryMin = minContrastAcrossTiles(INK_RGB, lightBlendedTiles);
+    const lightMutedMin = minContrastAcrossTiles(MUTED_ON_LIGHT_RGB, lightBlendedTiles);
+    const lightWorst = Math.min(lightPrimaryMin, lightMutedMin);
 
     scrimApplied = true;
-    if (darkScrimContrast >= lightScrimContrast) {
-      effectiveContrastRatio = darkScrimContrast;
+    if (darkWorst >= lightWorst) {
+      effectiveContrastRatio = darkWorst;
+      mutedContrastRatio = darkMutedMin;
       textColor = '#ffffff';
-      mutedColor = '#ede4dc';
+      mutedColor = MUTED_ON_DARK_HEX;
       scrimColor = `rgba(${DARK_SCRIM_RGB.r}, ${DARK_SCRIM_RGB.g}, ${DARK_SCRIM_RGB.b}, ${DARK_SCRIM_ALPHA})`;
       ctaBg = '#ffffff';
       ctaText = '#1f1712';
     } else {
-      effectiveContrastRatio = lightScrimContrast;
+      effectiveContrastRatio = lightWorst;
+      mutedContrastRatio = lightMutedMin;
       textColor = '#1f1712';
-      mutedColor = '#4a4039';
+      mutedColor = MUTED_ON_LIGHT_HEX;
       scrimColor = `rgba(${LIGHT_SCRIM_RGB.r}, ${LIGHT_SCRIM_RGB.g}, ${LIGHT_SCRIM_RGB.b}, ${LIGHT_SCRIM_ALPHA})`;
       ctaBg = '#1f1712';
       ctaText = '#ffffff';
@@ -290,7 +326,10 @@ function evaluateCandidate(
   }
 
   const ctaContrastRatio = contrastRatio(hexToRgb(ctaText), hexToRgb(ctaBg));
-  const wcagAaPass = effectiveContrastRatio >= WCAG_AA_NORMAL && ctaContrastRatio >= WCAG_AA_NORMAL;
+  const wcagAaPass =
+    effectiveContrastRatio >= WCAG_AA_NORMAL &&
+    mutedContrastRatio >= WCAG_AA_NORMAL &&
+    ctaContrastRatio >= WCAG_AA_NORMAL;
 
   return {
     zone,
@@ -299,6 +338,7 @@ function evaluateCandidate(
     maxOverlapRatio,
     rawContrastRatio,
     effectiveContrastRatio,
+    mutedContrastRatio,
     ctaContrastRatio,
     wcagAaPass,
     scrimApplied,
@@ -313,13 +353,14 @@ function evaluateCandidate(
 /**
  * Automated Layout Guard:
  * 1. Checks textBox and ctaBox against the product bounding box.
- * 2. Checks WCAG AA contrast (>= 4.5:1) against the zone background, applying a scrim if allowed.
- * 3. Automatically relocates to a clear safe zone if the preferred zone collides with the product.
- * 4. Emits an explicit warning if no collision-free / WCAG-AA-passing zone exists.
+ * 2. Checks WCAG AA contrast (>= 4.5:1) for BOTH primary text and muted text across all local tiles in the zone.
+ * 3. Automatically applies a uniform scrim when any local tile drops below 4.5:1, and relocates to a clear safe zone on collision.
+ * 4. Emits an explicit warning on unresolved collision/contrast, or `unverified` for custom uploads without a product mask.
  */
 export function evaluateLayoutGuard(input: LayoutGuardInput): LayoutGuardResult {
   const preferredZone = input.preferredZone ?? input.format.preferredZone;
   const allowScrim = input.allowScrim ?? true;
+  const productMaskVerified = input.productMaskVerified ?? true;
   const maxAllowedOverlap = input.maxAllowedOverlap ?? 0.01;
   const fallbackRgb = hexToRgb(input.backdropHex);
 
@@ -330,15 +371,24 @@ export function evaluateLayoutGuard(input: LayoutGuardInput): LayoutGuardResult 
   const evaluated = orderedIds
     .map((id) => byId.get(id))
     .filter((z): z is CandidateZone => Boolean(z))
-    .map((zone) => evaluateCandidate(zone, input.productBox, input.zoneBackgrounds?.[zone.id] ?? fallbackRgb, allowScrim));
+    .map((zone) =>
+      evaluateCandidate(
+        zone,
+        input.productBox,
+        normalizeTiles(input.zoneBackgrounds?.[zone.id], fallbackRgb),
+        allowScrim,
+      ),
+    );
+
+  const overlapLimit = maxAllowedOverlap + 1e-9;
 
   // First try: collision-free AND WCAG AA passing, preserving priority order.
   const clearAndReadable = evaluated.find(
-    (c) => c.maxOverlapRatio <= maxAllowedOverlap && c.wcagAaPass,
+    (c) => c.maxOverlapRatio <= overlapLimit && c.wcagAaPass,
   );
 
   // Second try: collision-free even if contrast failed (e.g. scrim disabled).
-  const clearOnly = evaluated.find((c) => c.maxOverlapRatio <= maxAllowedOverlap);
+  const clearOnly = evaluated.find((c) => c.maxOverlapRatio <= overlapLimit);
 
   // Fallback: minimum overlap ratio, breaking ties by higher effective contrast.
   const bestFallback = [...evaluated].sort((a, b) => {
@@ -352,14 +402,14 @@ export function evaluateLayoutGuard(input: LayoutGuardInput): LayoutGuardResult 
   const relocated = chosen.zone.id !== preferredZone;
   const warnings: string[] = [];
 
-  if (chosen.maxOverlapRatio > maxAllowedOverlap) {
+  if (productMaskVerified && chosen.maxOverlapRatio > overlapLimit) {
     warnings.push(
       `Text/CTA overlaps product box by ${Math.round(chosen.maxOverlapRatio * 100)}% even after checking all ${evaluated.length} safe zones.`,
     );
   }
   if (!chosen.wcagAaPass) {
     warnings.push(
-      `Contrast ${chosen.effectiveContrastRatio.toFixed(2)}:1 is below WCAG AA (${WCAG_AA_NORMAL}:1).`,
+      `Contrast ${chosen.effectiveContrastRatio.toFixed(2)}:1 (muted ${chosen.mutedContrastRatio.toFixed(2)}:1) is below WCAG AA (${WCAG_AA_NORMAL}:1).`,
     );
   }
 
@@ -369,6 +419,9 @@ export function evaluateLayoutGuard(input: LayoutGuardInput): LayoutGuardResult 
   if (warnings.length > 0) {
     status = 'warning';
     summary = warnings.join(' ');
+  } else if (!productMaskVerified) {
+    status = 'unverified';
+    summary = `Custom upload - verify product clearance manually (${chosen.effectiveContrastRatio.toFixed(1)}:1 WCAG AA${chosen.scrimApplied ? ', scrim applied' : ''}).`;
   } else if (relocated) {
     status = 'relocated';
     summary = `Moved from ${preferredZone} to ${chosen.zone.id} to avoid product overlap (${chosen.effectiveContrastRatio.toFixed(1)}:1 WCAG AA).`;
@@ -379,6 +432,7 @@ export function evaluateLayoutGuard(input: LayoutGuardInput): LayoutGuardResult 
     preferredZone,
     selectedZone: chosen.zone.id,
     relocated,
+    productMaskVerified,
     textBox: chosen.zone.textBox,
     ctaBox: chosen.zone.ctaBox,
     panelBox: chosen.zone.panelBox,
@@ -388,6 +442,7 @@ export function evaluateLayoutGuard(input: LayoutGuardInput): LayoutGuardResult 
     maxOverlapRatio: chosen.maxOverlapRatio,
     rawContrastRatio: Number(chosen.rawContrastRatio.toFixed(2)),
     effectiveContrastRatio: Number(chosen.effectiveContrastRatio.toFixed(2)),
+    mutedContrastRatio: Number(chosen.mutedContrastRatio.toFixed(2)),
     ctaContrastRatio: Number(chosen.ctaContrastRatio.toFixed(2)),
     wcagAaPass: chosen.wcagAaPass,
     scrimApplied: chosen.scrimApplied,

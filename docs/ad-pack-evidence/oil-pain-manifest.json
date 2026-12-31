@@ -8,8 +8,8 @@
     "productName": "Eucalyptus oil",
     "usdPerCredit": 0.01,
     "formatsCount": 3,
-    "anglesCount": 3,
-    "creativeCount": 9,
+    "anglesCount": 1,
+    "creativeCount": 3,
     "items": [
       {
         "id": "base-photo",
@@ -27,7 +27,7 @@
       },
       {
         "id": "copy-variants",
-        "label": "Ad copy variants (3 angles)",
+        "label": "Ad copy variants (1 angles)",
         "detail": "Pain, Outcome and Proof copy templates (EN / PL), no LLM API call",
         "credits": 0,
         "usd": 0
@@ -54,9 +54,9 @@
       "zone": "top-left",
       "status": "ok",
       "overlapPct": 0,
-      "contrast": "4.88:1",
+      "contrast": "12.97:1",
       "wcagAaPass": true,
-      "scrimApplied": false
+      "scrimApplied": true
     },
     {
       "format": "4:5",
@@ -65,9 +65,9 @@
       "zone": "top-left",
       "status": "relocated",
       "overlapPct": 0,
-      "contrast": "5.89:1",
+      "contrast": "12.01:1",
       "wcagAaPass": true,
-      "scrimApplied": false
+      "scrimApplied": true
     },
     {
       "format": "9:16",
@@ -76,9 +76,9 @@
       "zone": "top-left",
       "status": "warning",
       "overlapPct": 35,
-      "contrast": "7.87:1",
+      "contrast": "12.12:1",
       "wcagAaPass": true,
-      "scrimApplied": false
+      "scrimApplied": true
     }
   ]
 }

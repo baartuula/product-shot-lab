@@ -4,10 +4,10 @@ import {
   buildAllCopyVariants,
   buildCandidateZones,
   calculatePackCost,
+  computeCopyTextLayout,
   computeImagePlacement,
   evaluateLayoutGuard,
   getPreset,
-  wrapText,
   type AdAngleId,
   type AdCopy,
   type AdFormatId,
@@ -21,32 +21,47 @@ import {
   type ZoneId,
 } from '../lib/ad-pack/index.ts';
 
-function measureRectRgb(
+function measureZoneTileRgbs(
   ctx: CanvasRenderingContext2D,
   rect: Rect,
   scale: number,
   maxW: number,
   maxH: number,
-): Rgb {
-  const x = Math.max(0, Math.min(maxW - 1, Math.floor(rect.x * scale)));
-  const y = Math.max(0, Math.min(maxH - 1, Math.floor(rect.y * scale)));
-  const w = Math.max(1, Math.min(maxW - x, Math.floor(rect.width * scale)));
-  const h = Math.max(1, Math.min(maxH - y, Math.floor(rect.height * scale)));
-  const imgData = ctx.getImageData(x, y, w, h).data;
+): Rgb[] {
+  const x0 = Math.max(0, Math.min(maxW - 1, Math.floor(rect.x * scale)));
+  const y0 = Math.max(0, Math.min(maxH - 1, Math.floor(rect.y * scale)));
+  const w = Math.max(1, Math.min(maxW - x0, Math.floor(rect.width * scale)));
+  const h = Math.max(1, Math.min(maxH - y0, Math.floor(rect.height * scale)));
+  const imgData = ctx.getImageData(x0, y0, w, h).data;
 
-  let r = 0;
-  let g = 0;
-  let b = 0;
-  let count = 0;
-  const stride = 16;
-  for (let i = 0; i < imgData.length; i += stride) {
-    r += imgData[i]!;
-    g += imgData[i + 1]!;
-    b += imgData[i + 2]!;
-    count += 1;
+  const cols = 4;
+  const rows = 3;
+  const tiles: Rgb[] = [];
+  for (let row = 0; row < rows; row += 1) {
+    const ty0 = Math.floor((row * h) / rows);
+    const ty1 = Math.max(ty0 + 1, Math.floor(((row + 1) * h) / rows));
+    for (let col = 0; col < cols; col += 1) {
+      const tx0 = Math.floor((col * w) / cols);
+      const tx1 = Math.max(tx0 + 1, Math.floor(((col + 1) * w) / cols));
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let count = 0;
+      for (let y = ty0; y < ty1; y += 2) {
+        for (let x = tx0; x < tx1; x += 2) {
+          const idx = (y * w + x) * 4;
+          r += imgData[idx]!;
+          g += imgData[idx + 1]!;
+          b += imgData[idx + 2]!;
+          count += 1;
+        }
+      }
+      if (count > 0) {
+        tiles.push({ r: Math.round(r / count), g: Math.round(g / count), b: Math.round(b / count) });
+      }
+    }
   }
-  if (count === 0) return { r: 64, g: 56, b: 50 };
-  return { r: Math.round(r / count), g: Math.round(g / count), b: Math.round(b / count) };
+  return tiles.length > 0 ? tiles : [{ r: 64, g: 56, b: 50 }];
 }
 
 function drawRoundedRect(
@@ -74,10 +89,16 @@ function drawCreativeToCanvas(
   backdropHex: string,
   copy: AdCopy,
   showBoxes: boolean,
+  productMaskVerified: boolean,
 ): LayoutGuardResult {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) {
-    return evaluateLayoutGuard({ format, productBox: placement.productBox, backdropHex });
+    return evaluateLayoutGuard({
+      format,
+      productBox: placement.productBox,
+      backdropHex,
+      productMaskVerified,
+    });
   }
 
   const scale = canvas.width / format.width;
@@ -97,11 +118,11 @@ function drawCreativeToCanvas(
     placement.drawRect.height * scale,
   );
 
-  // 2. Measure real pixel backgrounds behind every candidate safe zone
+  // 2. Measure local tile backgrounds behind every candidate safe zone
   const zones = buildCandidateZones(format);
-  const zoneBackgrounds: Partial<Record<ZoneId, Rgb>> = {};
+  const zoneBackgrounds: Partial<Record<ZoneId, Rgb[]>> = {};
   for (const z of zones) {
-    zoneBackgrounds[z.id] = measureRectRgb(ctx, z.textBox, scale, canvas.width, canvas.height);
+    zoneBackgrounds[z.id] = measureZoneTileRgbs(ctx, z.textBox, scale, canvas.width, canvas.height);
   }
 
   // 3. Evaluate Layout Guard
@@ -111,6 +132,7 @@ function drawCreativeToCanvas(
     backdropHex,
     zoneBackgrounds,
     allowScrim: true,
+    productMaskVerified,
   });
 
   // 4. Draw scrim if needed for WCAG AA
@@ -129,14 +151,19 @@ function drawCreativeToCanvas(
     ctx.restore();
   }
 
-  // 5. Typography
-  const isNarrow = guard.textBox.width < 520;
-  const headlineSize = isNarrow ? 36 : 46;
-  const bodySize = isNarrow ? 21 : 25;
-  const headlineChars = Math.max(14, Math.floor(guard.textBox.width / (headlineSize * 0.54)));
-  const bodyChars = Math.max(22, Math.floor(guard.textBox.width / (bodySize * 0.52)));
-  const headlineLines = wrapText(copy.headline, headlineChars, isNarrow ? 3 : 2);
-  const bodyLines = wrapText(copy.body, bodyChars, isNarrow ? 3 : 2);
+  // 5. Typography clipped strictly inside textBox and above CTA
+  const layout = computeCopyTextLayout(copy, guard.textBox, guard.ctaBox);
+  const maxTextW = Math.max(1, guard.textBox.width * scale);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(
+    layout.clipBox.x * scale,
+    layout.clipBox.y * scale,
+    layout.clipBox.width * scale,
+    layout.clipBox.height * scale,
+  );
+  ctx.clip();
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
@@ -146,24 +173,32 @@ function drawCreativeToCanvas(
   ctx.fillText(
     `${copy.badge} - ${format.id}`,
     guard.textBox.x * scale,
-    (guard.textBox.y + 14) * scale,
+    layout.badgeY * scale,
+    maxTextW,
   );
 
   ctx.fillStyle = guard.textColor;
-  ctx.font = `700 ${Math.round(headlineSize * scale)}px Archivo, Arial, sans-serif`;
-  const headlineStartY = guard.textBox.y + 54;
-  const headlineStep = Math.round(headlineSize * 1.1);
-  headlineLines.forEach((line, idx) => {
-    ctx.fillText(line, guard.textBox.x * scale, (headlineStartY + idx * headlineStep) * scale);
+  ctx.font = `700 ${Math.round(layout.headlineSize * scale)}px Archivo, Arial, sans-serif`;
+  layout.headlineLines.forEach((line, idx) => {
+    ctx.fillText(
+      line,
+      guard.textBox.x * scale,
+      (layout.headlineStartY + idx * layout.headlineStep) * scale,
+      maxTextW,
+    );
   });
 
   ctx.fillStyle = guard.mutedColor;
-  ctx.font = `400 ${Math.round(bodySize * scale)}px Archivo, Arial, sans-serif`;
-  const bodyStartY = headlineStartY + headlineLines.length * headlineStep + 8;
-  const bodyStep = Math.round(bodySize * 1.25);
-  bodyLines.forEach((line, idx) => {
-    ctx.fillText(line, guard.textBox.x * scale, (bodyStartY + idx * bodyStep) * scale);
+  ctx.font = `400 ${Math.round(layout.bodySize * scale)}px Archivo, Arial, sans-serif`;
+  layout.bodyLines.forEach((line, idx) => {
+    ctx.fillText(
+      line,
+      guard.textBox.x * scale,
+      (layout.bodyStartY + idx * layout.bodyStep) * scale,
+      maxTextW,
+    );
   });
+  ctx.restore();
 
   // 6. CTA button
   drawRoundedRect(
@@ -356,6 +391,7 @@ function initAdPack(root: HTMLElement) {
         preset.backdropHex,
         activeCopy,
         showBoxes,
+        !customImage,
       );
 
       const badge = card.querySelector<HTMLElement>('[data-guard-badge]');
@@ -366,7 +402,11 @@ function initAdPack(root: HTMLElement) {
       const zoneEl = card.querySelector('[data-guard-zone]');
       if (zoneEl) zoneEl.textContent = guard.selectedZone;
       const overlapEl = card.querySelector('[data-guard-overlap]');
-      if (overlapEl) overlapEl.textContent = `${Math.round(guard.maxOverlapRatio * 100)}%`;
+      if (overlapEl) {
+        overlapEl.textContent = guard.productMaskVerified
+          ? `${Math.round(guard.maxOverlapRatio * 100)}%`
+          : 'Unverified';
+      }
       const contrastEl = card.querySelector('[data-guard-contrast]');
       if (contrastEl) contrastEl.textContent = `${guard.effectiveContrastRatio.toFixed(1)}:1`;
       const summaryEl = card.querySelector('[data-guard-summary]');
@@ -395,7 +435,16 @@ function initAdPack(root: HTMLElement) {
     const offscreen = document.createElement('canvas');
     offscreen.width = format.width;
     offscreen.height = format.height;
-    drawCreativeToCanvas(offscreen, img, format, placement, preset.backdropHex, copy, showBoxes);
+    drawCreativeToCanvas(
+      offscreen,
+      img,
+      format,
+      placement,
+      preset.backdropHex,
+      copy,
+      showBoxes,
+      !customImage,
+    );
 
     const link = document.createElement('a');
     link.download = `${preset.id}-${angle}-${format.id.replace(':', 'x')}.png`;

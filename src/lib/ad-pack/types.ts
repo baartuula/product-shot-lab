@@ -31,6 +31,9 @@ export interface Rgb {
   b: number;
 }
 
+/** Single RGB or a grid of local tile RGBs sampled across a zone. */
+export type ZoneBackground = Rgb | Rgb[];
+
 export interface AdFormatSpec {
   id: AdFormatId;
   label: string;
@@ -101,8 +104,10 @@ export interface LayoutGuardInput {
   format: AdFormatSpec;
   productBox: Rect;
   backdropHex: string;
-  zoneBackgrounds?: Partial<Record<ZoneId, Rgb>>;
+  zoneBackgrounds?: Partial<Record<ZoneId, ZoneBackground>>;
   allowScrim?: boolean;
+  /** False for custom uploads without a verified product mask/bounding box. */
+  productMaskVerified?: boolean;
   /** Optional override for the preferred zone (defaults to format.preferredZone). */
   preferredZone?: ZoneId;
   /** Maximum allowed overlap ratio before triggering relocation/warning (default 0.01). */
@@ -110,10 +115,11 @@ export interface LayoutGuardInput {
 }
 
 export interface LayoutGuardResult {
-  status: 'ok' | 'relocated' | 'warning';
+  status: 'ok' | 'relocated' | 'unverified' | 'warning';
   preferredZone: ZoneId;
   selectedZone: ZoneId;
   relocated: boolean;
+  productMaskVerified: boolean;
   textBox: Rect;
   ctaBox: Rect;
   panelBox: Rect;
@@ -123,6 +129,7 @@ export interface LayoutGuardResult {
   maxOverlapRatio: number;
   rawContrastRatio: number;
   effectiveContrastRatio: number;
+  mutedContrastRatio: number;
   ctaContrastRatio: number;
   wcagAaPass: boolean;
   scrimApplied: boolean;

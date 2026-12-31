@@ -8,8 +8,8 @@
     "productName": "Ground coffee",
     "usdPerCredit": 0.01,
     "formatsCount": 3,
-    "anglesCount": 3,
-    "creativeCount": 9,
+    "anglesCount": 1,
+    "creativeCount": 3,
     "items": [
       {
         "id": "base-photo",
@@ -27,7 +27,7 @@
       },
       {
         "id": "copy-variants",
-        "label": "Ad copy variants (3 angles)",
+        "label": "Ad copy variants (1 angles)",
         "detail": "Pain, Outcome and Proof copy templates (EN / PL), no LLM API call",
         "credits": 0,
         "usd": 0
@@ -54,7 +54,7 @@
       "zone": "top-left",
       "status": "ok",
       "overlapPct": 0,
-      "contrast": "15.67:1",
+      "contrast": "12.29:1",
       "wcagAaPass": true,
       "scrimApplied": true
     },
@@ -65,7 +65,7 @@
       "zone": "top-bar",
       "status": "ok",
       "overlapPct": 0,
-      "contrast": "8.88:1",
+      "contrast": "7.07:1",
       "wcagAaPass": true,
       "scrimApplied": false
     },
@@ -76,7 +76,7 @@
       "zone": "top-bar",
       "status": "ok",
       "overlapPct": 0,
-      "contrast": "8.88:1",
+      "contrast": "7.07:1",
       "wcagAaPass": true,
       "scrimApplied": false
     }

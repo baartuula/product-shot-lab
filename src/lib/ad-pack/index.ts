@@ -15,6 +15,7 @@ import type {
   NormalizedRect,
   PackCostBreakdown,
   Rgb,
+  ZoneBackground,
   ZoneId,
 } from './types.ts';
 
@@ -49,7 +50,8 @@ export interface BuildAdPackOptions {
   customSourceWidth?: number;
   customSourceHeight?: number;
   customProductBox?: NormalizedRect;
-  zoneBackgroundsByFormat?: Partial<Record<AdFormatId, Partial<Record<ZoneId, Rgb>>>>;
+  productMaskVerified?: boolean;
+  zoneBackgroundsByFormat?: Partial<Record<AdFormatId, Partial<Record<ZoneId, ZoneBackground>>>>;
 }
 
 export function buildAdPackPlan(options: BuildAdPackOptions): AdPackPlan {
@@ -75,6 +77,7 @@ export function buildAdPackPlan(options: BuildAdPackOptions): AdPackPlan {
       backdropHex: preset.backdropHex,
       zoneBackgrounds: options.zoneBackgroundsByFormat?.[format.id] ?? fallbackZoneBgs,
       allowScrim: true,
+      productMaskVerified: options.productMaskVerified ?? true,
     });
     return { format, placement, guard, copyByAngle };
   });

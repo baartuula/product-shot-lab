@@ -37,32 +37,47 @@ function parseArgs(argv) {
   return args;
 }
 
-async function sampleRectAverageRgb(rawBuffer, imgW, imgH, channels, rect) {
+function measureZoneTileRgbs(rawBuffer, imgW, imgH, channels, rect) {
   const x0 = Math.max(0, Math.min(imgW - 1, Math.floor(rect.x)));
   const y0 = Math.max(0, Math.min(imgH - 1, Math.floor(rect.y)));
   const x1 = Math.max(x0 + 1, Math.min(imgW, Math.floor(rect.x + rect.width)));
   const y1 = Math.max(y0 + 1, Math.min(imgH, Math.floor(rect.y + rect.height)));
+  const w = x1 - x0;
+  const h = y1 - y0;
 
-  let rSum = 0;
-  let gSum = 0;
-  let bSum = 0;
-  let count = 0;
+  const cols = 4;
+  const rows = 3;
+  const tiles = [];
   const step = 4;
-  for (let y = y0; y < y1; y += step) {
-    for (let x = x0; x < x1; x += step) {
-      const idx = (y * imgW + x) * channels;
-      rSum += rawBuffer[idx];
-      gSum += rawBuffer[idx + 1];
-      bSum += rawBuffer[idx + 2];
-      count += 1;
+  for (let row = 0; row < rows; row += 1) {
+    const ty0 = y0 + Math.floor((row * h) / rows);
+    const ty1 = Math.max(ty0 + 1, y0 + Math.floor(((row + 1) * h) / rows));
+    for (let col = 0; col < cols; col += 1) {
+      const tx0 = x0 + Math.floor((col * w) / cols);
+      const tx1 = Math.max(tx0 + 1, x0 + Math.floor(((col + 1) * w) / cols));
+      let rSum = 0;
+      let gSum = 0;
+      let bSum = 0;
+      let count = 0;
+      for (let y = ty0; y < ty1; y += step) {
+        for (let x = tx0; x < tx1; x += step) {
+          const idx = (y * imgW + x) * channels;
+          rSum += rawBuffer[idx];
+          gSum += rawBuffer[idx + 1];
+          bSum += rawBuffer[idx + 2];
+          count += 1;
+        }
+      }
+      if (count > 0) {
+        tiles.push({
+          r: Math.round(rSum / count),
+          g: Math.round(gSum / count),
+          b: Math.round(bSum / count),
+        });
+      }
     }
   }
-  if (count === 0) return { r: 64, g: 56, b: 50 };
-  return {
-    r: Math.round(rSum / count),
-    g: Math.round(gSum / count),
-    b: Math.round(bSum / count),
-  };
+  return tiles.length > 0 ? tiles : [{ r: 64, g: 56, b: 50 }];
 }
 
 async function renderBaseCanvas(sourcePath, format, placement, backdropHex) {
@@ -114,7 +129,7 @@ async function main() {
     const zones = buildCandidateZones(format);
     const zoneBackgrounds = {};
     for (const z of zones) {
-      zoneBackgrounds[z.id] = await sampleRectAverageRgb(rawData, info.width, info.height, info.channels, z.textBox);
+      zoneBackgrounds[z.id] = measureZoneTileRgbs(rawData, info.width, info.height, info.channels, z.textBox);
     }
 
     const guard = evaluateLayoutGuard({
@@ -153,6 +168,8 @@ async function main() {
     basePhotoCredits: preset.baseCredits,
     basePhotoSeconds: preset.baseSeconds,
     mode: 'offline-reuse',
+    formatsCount: summary.length,
+    anglesCount: 1,
   });
 
   const manifestPath = resolve(outDir, `${preset.id}-${angle}-manifest.json`);

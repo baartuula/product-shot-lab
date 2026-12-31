@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   AD_ANGLES,
@@ -8,6 +9,7 @@ import {
   buildAdPackPlan,
   buildAllCopyVariants,
   calculatePackCost,
+  computeCopyTextLayout,
   computeImagePlacement,
   contrastRatio,
   evaluateLayoutGuard,
@@ -16,6 +18,7 @@ import {
   overlapRatio,
   renderAdOverlaySvg,
   WCAG_AA_NORMAL,
+  wrapText,
 } from '../src/lib/ad-pack/index.ts';
 
 test('collision math: intersectionArea and overlapRatio handle disjoint, partial and full overlap', () => {
@@ -206,5 +209,142 @@ test('ad-pack plan: builds 3 formats x 3 angles with plain hyphens and valid SVG
       assert.match(svg, new RegExp(`width="${fmt.format.width}" height="${fmt.format.height}"`));
       assert.doesNotMatch(svg, /[\u2010-\u2015\u2212]/, 'only plain hyphens');
     }
+  }
+});
+
+test('regression: mutedColor contrast governs wcagAaPass and scrim activation', () => {
+  const format = AD_FORMAT_MAP['9:16'];
+  const productBox = { x: 100, y: 760, width: 880, height: 780 };
+  // #706d69 gives white >= 4.5:1 (~5.08:1) while muted #ede4dc drops below 4.5:1 (~4.03:1).
+  const borderline = hexToRgb('#706d69');
+  assert.ok(contrastRatio({ r: 255, g: 255, b: 255 }, borderline) >= WCAG_AA_NORMAL);
+  assert.ok(contrastRatio(hexToRgb('#ede4dc'), borderline) < WCAG_AA_NORMAL);
+
+  const noScrim = evaluateLayoutGuard({
+    format,
+    productBox,
+    backdropHex: '#706d69',
+    zoneBackgrounds: { 'top-bar': [borderline] },
+    allowScrim: false,
+  });
+  assert.equal(noScrim.wcagAaPass, false);
+  assert.equal(noScrim.status, 'warning');
+  assert.ok(noScrim.mutedContrastRatio < WCAG_AA_NORMAL);
+
+  const withScrim = evaluateLayoutGuard({
+    format,
+    productBox,
+    backdropHex: '#706d69',
+    zoneBackgrounds: { 'top-bar': [borderline] },
+    allowScrim: true,
+  });
+  assert.equal(withScrim.scrimApplied, true);
+  assert.equal(withScrim.wcagAaPass, true);
+  assert.ok(withScrim.mutedContrastRatio >= WCAG_AA_NORMAL);
+  assert.ok(withScrim.effectiveContrastRatio >= WCAG_AA_NORMAL);
+});
+
+test('regression: bright local tile under white text triggers uniform scrim even when zone average is dark', () => {
+  const format = AD_FORMAT_MAP['9:16'];
+  const productBox = { x: 100, y: 760, width: 880, height: 780 };
+  // 11 very dark tiles + 1 bright sunlit band tile: average is dark, but local bright band breaks white text contrast.
+  const darkTile = { r: 25, g: 22, b: 20 };
+  const brightBand = { r: 235, g: 225, b: 210 };
+  const tiles = [...Array.from({ length: 11 }, () => darkTile), brightBand];
+
+  const guarded = evaluateLayoutGuard({
+    format,
+    productBox,
+    backdropHex: '#191614',
+    zoneBackgrounds: { 'top-bar': tiles },
+    allowScrim: true,
+  });
+  assert.equal(guarded.scrimApplied, true);
+  assert.ok(guarded.scrimColor !== null);
+  assert.equal(guarded.wcagAaPass, true);
+  assert.ok(guarded.effectiveContrastRatio >= WCAG_AA_NORMAL);
+  assert.ok(guarded.mutedContrastRatio >= WCAG_AA_NORMAL);
+});
+
+test('regression: long unspaced token wraps cleanly and never collides with CTA button', () => {
+  const longToken = 'W'.repeat(100);
+  const wrapped = wrapText(longToken, 16, 3);
+  assert.equal(wrapped.length, 3);
+  for (const line of wrapped) {
+    assert.ok(line.length <= 16, `line exceeded budget: ${line.length}`);
+  }
+
+  const textBox = { x: 80, y: 80, width: 340, height: 220 };
+  const ctaBox = { x: 80, y: 312, width: 300, height: 68 };
+  const layout = computeCopyTextLayout(
+    {
+      angle: 'pain',
+      angleLabel: 'Angle 1 - Pain',
+      badge: 'PAIN',
+      headline: longToken,
+      body: longToken,
+      cta: 'Shop now',
+    },
+    textBox,
+    ctaBox,
+  );
+  assert.ok(layout.lastLineBottomY <= textBox.y + textBox.height, 'stays within textBox height');
+  assert.ok(layout.lastLineBottomY < ctaBox.y, 'never overlaps CTA button');
+  assert.ok(layout.clipBox.y + layout.clipBox.height <= ctaBox.y - 12, 'clip box leaves CTA clearance');
+});
+
+test('regression: custom upload without verified product mask returns unverified, never green ok', () => {
+  const format = AD_FORMAT_MAP['1:1'];
+  const productBox = { x: 560, y: 120, width: 420, height: 760 };
+  const result = evaluateLayoutGuard({
+    format,
+    productBox,
+    backdropHex: '#25352d',
+    preferredZone: 'top-left',
+    productMaskVerified: false,
+  });
+
+  assert.equal(result.status, 'unverified');
+  assert.equal(result.productMaskVerified, false);
+  assert.match(result.summary, /Custom upload - verify product clearance manually/);
+});
+
+test('regression: exact 1% overlap boundary stays ok while >1% triggers relocation', () => {
+  const format = AD_FORMAT_MAP['4:5'];
+  // top-bar textBox is x=84..996 (width 912), y=88..212 (height 124).
+  // Overlap only the right edge of textBox (far from ctaBox on the left: x=84..384):
+  // 9.12 px width = exactly 1.0% of textBox area; 10 px width = 1.096% > 1.0%.
+  const exactOnePercent = evaluateLayoutGuard({
+    format,
+    productBox: { x: 996 - 9.12, y: 88, width: 60, height: 124 },
+    backdropHex: '#25352d',
+    preferredZone: 'top-bar',
+    maxAllowedOverlap: 0.01,
+  });
+  assert.equal(exactOnePercent.status, 'ok');
+  assert.equal(exactOnePercent.selectedZone, 'top-bar');
+  assert.ok(Math.abs(exactOnePercent.maxOverlapRatio - 0.01) < 1e-6);
+
+  const aboveLimit = evaluateLayoutGuard({
+    format,
+    productBox: { x: 996 - 10, y: 88, width: 60, height: 124 },
+    backdropHex: '#25352d',
+    preferredZone: 'top-bar',
+    maxAllowedOverlap: 0.01,
+  });
+  assert.equal(aboveLimit.status, 'relocated');
+  assert.notEqual(aboveLimit.selectedZone, 'top-bar');
+});
+
+test('regression: preset base credits and seconds match src/data/work.ts verbatim', () => {
+  const workSource = readFileSync('src/data/work.ts', 'utf8');
+  for (const preset of AD_PRODUCT_PRESETS) {
+    const pattern = new RegExp(
+      `id:\\s*'${preset.id}'[\\s\\S]*?job:\\s*\\{\\s*credits:\\s*'([0-9.]+)',\\s*seconds:\\s*'([0-9.]+)'`,
+    );
+    const match = pattern.exec(workSource);
+    assert.ok(match, `missing ${preset.id} job entry in src/data/work.ts`);
+    assert.equal(preset.baseCredits, Number(match[1]), `${preset.id} credits mismatch`);
+    assert.equal(preset.baseSeconds, Number(match[2]), `${preset.id} seconds mismatch`);
   }
 });

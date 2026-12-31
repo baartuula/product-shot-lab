@@ -2310,6 +2310,10 @@ input.local-slider:focus-visible ~ .local-knob {
   background: #fef3c7;
   color: #78350f;
 }
+.adpack-badge.status-unverified {
+  background: #efe9e2;
+  color: #3d332c;
+}
 .adpack-badge.status-warning {
   background: #fde8e8;
   color: #9b1c1c;
