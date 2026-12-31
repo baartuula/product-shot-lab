@@ -1,32 +1,63 @@
 ---
 // 3-4 video models on one shot. Evening.astro shows it only when src/data/shot-comparison.ts has models.
+// One button for all films, and nothing is downloaded before it is pressed. See src/scripts/steam.ts.
+import { getImage } from 'astro:assets';
 import type { ShotComparison } from '../data/types';
-import ClipPlayer from './ClipPlayer.astro';
 import Licence from './Licence.astro';
 
 interface Props {
   comparison: ShotComparison;
 }
-const { shot, models } = Astro.props.comparison;
+const { shot, judged, models, notes } = Astro.props.comparison;
+const films = await Promise.all(models.map(async (model) => ({ ...model, still: (await getImage({ src: model.poster, format: 'webp', width: Math.min(960, model.poster.width) })).src })));
 const scores = [['Pitcher pattern', 'pattern'], ['Hand', 'hand'], ['Water', 'water'], ['Background', 'background']] as const;
+const columns = ['Time', 'Cost', ...scores.map(([label]) => label), 'Licence'];
 ---
 
-<div class="shot-models">
-  <h3>One shot, {models.length} video models.</h3>
-  <p class="evening-text">{shot} One try per model is an example, not a ranking.</p>
-  <div class="model-grid">
-    {models.map((model) => (
-      <article class="card" data-model={model.id}>
-        <ClipPlayer name={model.name} alt={model.alt} files={[model]} />
+<div class="shot-models" data-together>
+  <h3 id="shot-models-title">One shot, {models.length} video models.</h3>
+  <p class="evening-text">{shot}</p>
+  <div class="model-films" data-together-films>
+    {films.map((model) => (
+      <article data-model={model.id}>
+        <p class="sr">Film from {model.name}: {model.alt}.</p>
+        <video muted playsinline preload="none" width={model.poster.width} height={model.poster.height} poster={model.still} data-src={model.src} aria-hidden="true" tabindex="-1"></video>
         <h4>{model.name}</h4>
+        <p class="small">AI-generated video</p>
+        {model.warning && <p class="model-warning">{model.warning}</p>}
         <p>{model.note}</p>
-        <dl class="brief">
-          <div><dt>Time</dt><dd>{model.time}</dd></div>
-          <div><dt>Cost</dt><dd>{model.cost}</dd></div>
-          {scores.map(([label, key]) => <div><dt>{label}</dt><dd>{model.scores[key]}/5</dd></div>)}
-          <div><dt>Licence</dt><dd><Licence tool={{ ...model, use: '' }} /></dd></div>
-        </dl>
       </article>
     ))}
   </div>
+  <noscript>
+    <p class="steam-links">{models.map((model) => <a class="tap" href={model.src}>Watch the {model.name} film (MP4)</a>)}</p>
+  </noscript>
+  <button class="button" type="button" hidden><span data-steam-word>Play</span> all {models.length} films</button>
+  <p class="small" role="status"></p>
+
+  <p class="evening-text" id="shot-models-judged">{judged}</p>
+  {/* The roles keep it a table for screen readers when CSS stacks the cells. */}
+  <table class="model-table" role="table" aria-labelledby="shot-models-title" aria-describedby="shot-models-judged">
+    <thead role="rowgroup">
+      <tr role="row"><th role="columnheader" scope="col">Model</th>{columns.map((name) => <th role="columnheader" scope="col">{name}</th>)}</tr>
+    </thead>
+    <tbody role="rowgroup">
+      {models.map((model) => (
+        <tr role="row">
+          <th role="rowheader" scope="row">{model.name}</th>
+          <td role="cell" data-label="Time">{model.time}</td>
+          <td role="cell" data-label="Cost">{model.cost}</td>
+          {scores.map(([label, key]) => <td role="cell" data-label={label} data-score={key}>{model.scores[key]}/5</td>)}
+          <td role="cell" data-label="Licence"><Licence tool={{ ...model, use: '' }} /></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="small">
+    {notes.map((note) => <li>{note}</li>)}
+  </ul>
 </div>
+
+<script>
+  import '../scripts/steam';
+</script>

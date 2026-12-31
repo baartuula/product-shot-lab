@@ -41,7 +41,7 @@ Buduje obie wersje strony, włącza je na portach 47321 i 47322 i testuje przy 1
 - `hero-1440.png`, `hero-390.png`, `hero-660.png` (390x660, telefon z paskami przeglądarki): pierwszy ekran,
 - `local-1440.png`, `local-390.png`, `local-oil-*.png`: porównanie chmury i MacBooka,
 - `local-film-1440.png`, `local-film-390.png`: dwa filmy z parą, plakaty,
-- `evening-320.png` do `evening-1920.png`: reklama "An evening at home", `shot-models-*.png`: porównanie modeli wideo na danych próbnych,
+- `evening-320.png` do `evening-1920.png`: reklama "An evening at home", `shot-models-*.png`: porównanie modeli wideo,
 - `series-320.png` do `series-1440.png`: sekcja z serią,
 - `strona-1440.png`, `strona-390.png`: cała strona,
 - `strona-probna-*.png`: ta sama strona z próbnymi filmami przy wszystkich czterech produktach, dwoma dodatkowymi produktami bez filmu, muzyką i bez grafu wideo,
@@ -135,7 +135,11 @@ ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 2 -pix_fmt yuv42
 | Koszty: 833.96 kredytu, w tym 422.42 na trzy odrzucone próby; ok. 4 USD przy 211 kredytach za 1 USD | `6-porownanie/koszty-reklamy.md` |
 | Czasy ujęć, napisy, dźwięk, powiększenie SeedVR2 | `5-realizm/montaz-raz-podchodzi/` |
 
-**Porównanie modeli wideo na jednym ujęciu** (`ShotComparison.astro`) czeka na wyniki: uzupełnij `src/data/shot-comparison.ts`, a pojawi się na końcu tej sekcji. Dopóki lista jest pusta, na stronie nic po nim nie ma. Wygląd widać w `dist-probne/`.
+**Porównanie modeli wideo na jednym ujęciu** to `ShotComparison.astro`, a dane są w `src/data/shot-comparison.ts` (źródła: `6-porownanie/wyniki.json`, `oceny-w-ciemno.md`, `plan.md`). Pusta lista `models` chowa całą część. Jeden przycisk włącza cztery filmy (`src/scripts/steam.ts`, ten sam co przy parze z chmury i MacBooka).
+
+Filmy `model-*.mp4` to `6-porownanie/slepe/` bez ponownego kodowania: A = `wan`, B = `ltx`, C = `happywan`, D = `kling`. Klatka tytułowa to klatka 72 (3,0 s) każdego filmu. Punkty dał Gemini, a Bartosz tylko wybrał film D. Kling jest tylko do porównania: regulamin twórcy zabrania użycia komercyjnego bez pisemnej zgody. Żadnego z tych czterech plików nie ma w reklamie (woda w reklamie to inny przebieg Wan 2.2 5B, seed 922).
+
+Na ekranie do 599 px reklama startuje w 1:1 (`narrow` w `src/data/evening.ts`), bo 16:9 zostawia tam duże czarne pasy.
 
 Całe sprawdzenie na MacBooku (czyste klony, build, testy, zrzuty i strona "przed i po") robi `bash scripts/evening-mac.sh <SHA>`.
 

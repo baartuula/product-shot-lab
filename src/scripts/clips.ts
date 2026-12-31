@@ -1,6 +1,6 @@
 // Films that start only after a press: the ad, the guide next to its result, and the model comparison.
 // Only one film plays on the page. The events are shared with films.ts and steam.ts:
-// `film:picked` stops the clips and the steam pair, `pair:start` stops the product films until `pair:stop`.
+// `film:picked` stops the clips and the groups from steam.ts, `pair:start` stops the product films until `pair:stop`.
 const START_LIMIT = 20_000;
 const WORDS = { still: 'Play', loading: 'Loading', playing: 'Pause' };
 
@@ -96,7 +96,9 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-clip]')) {
     sound.querySelector('[data-clip-sound-word]')!.textContent = loud ? 'on' : 'off';
   });
   for (const input of box.querySelectorAll('input')) input.addEventListener('change', change);
-  // Browsers restore form values on reload.
+  // On a phone the ad starts in the format that fills its frame. Only the title frame changes, no film is downloaded.
+  const narrow = box.querySelector<HTMLInputElement>('[data-narrow]');
+  if (narrow && matchMedia('(max-width: 599px)').matches) narrow.checked = true;
   if (files.length > 1) video.poster = picked().dataset.poster!;
 
   // The end, a media key or a phone call.

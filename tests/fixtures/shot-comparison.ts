@@ -10,7 +10,7 @@ const model = (n: number): ShotModel => ({
   name: `Sample model ${n}`,
   src: n % 2 ? film1 : film2,
   poster: n % 2 ? poster1 : poster2,
-  alt: `Sample clip ${n}.`,
+  alt: `Sample clip ${n}`,
   time: `${n} min`,
   cost: `${n} sample credits`,
   scores: { pattern: n, hand: 3, water: 5, background: 4 },
@@ -21,5 +21,7 @@ const model = (n: number): ShotModel => ({
 
 export const comparison: ShotComparison = {
   shot: 'Sample shot. Every model got the same photo and prompt.',
+  judged: 'Sample text about the judge.',
   models: [1, 2, 3, 4].map(model),
+  notes: ['Sample note.'],
 };

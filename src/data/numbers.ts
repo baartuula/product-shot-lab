@@ -31,6 +31,7 @@ export const licences = [
   { name: 'UMT5-XXL', use: 'reads the prompts for the Wan clips', licence: 'Apache 2.0' },
   { name: 'Wan 2.1 VAE', use: 'encodes and decodes the video frames', licence: 'Apache 2.0' },
   { name: 'Wan 2.2 5B and its VAE', use: 'made the test clip on the MacBook, and the phone and the water in the evening ad', licence: 'Apache 2.0' },
+  { name: 'HappyWan', use: 'made the two shots with the whole woman in the evening ad', licence: 'Alibaba Cloud terms', licenceUrl: 'https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0' },
   { name: 'SeedVR2', use: 'enlarged shots of the evening ad', licence: 'Apache 2.0' },
   { name: 'BiRefNet', use: 'cuts out the product', licence: 'MIT' },
   { name: 'TRELLIS.2', use: 'made the 3D shape of the pitchers', licence: 'MIT' },

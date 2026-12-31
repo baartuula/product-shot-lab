@@ -343,8 +343,8 @@ test('films are light, start before they are fully loaded, and the product films
     assert.ok(data.length < 6_000_000, `${f}: too heavy`);
     assert.ok(data.indexOf('moov') < data.indexOf('mdat'), `${f}: use -movflags +faststart`);
     assert.ok(data.includes('avc1'), `${f}: needs H.264 video`);
-    // The cloud and MacBook clips, and the motion guide with its result, have no sound on purpose.
-    if (!/(steam-(cloud|mac)|guide-and-result)\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
+    // The cloud and MacBook clips, the motion guide with its result and the four models have no sound on purpose.
+    if (!/(steam-(cloud|mac)|guide-and-result|model-(wan|ltx|happywan|kling))\./.test(f)) assert.ok(data.includes('mp4a'), `${f}: needs AAC sound`);
   }
 });
 
@@ -358,7 +358,7 @@ test('no single photo is too heavy', () => {
   for (const f of files('dist').filter((f) => /\.(avif|webp)$/.test(f))) assert.ok(statSync(`dist/${f}`).size < 700_000, f);
 });
 
-test('the evening ad: six versions, honest about the project, and no empty comparison', () => {
+test('the evening ad: six versions, honest about the project', () => {
   const section = pages.dist.querySelector('#evening');
   const text = section.text.replace(/\s+/g, ' ');
   const links = pages.dist.querySelectorAll('.evening > .clip [data-file]');
@@ -379,6 +379,33 @@ test('the evening ad: six versions, honest about the project, and no empty compa
   assert.equal((costs[0] + costs[1] + costs[2]).toFixed(2), costs[3].toFixed(2), 'the rows add up');
   assert.match(text, /Only Comfy credits, without subscriptions, work and electricity/);
   assert.equal(section.querySelectorAll('.ad-text [lang=sv]').length, 4);
-  assert.equal(pages.dist.querySelectorAll('.shot-models').length, 0);
+});
+
+test('four video models: numbers from the reports, who judged, and the limits', () => {
+  const box = pages.dist.querySelector('.shot-models');
+  const text = box.text.replace(/\s+/g, ' ');
+  // 6-porownanie/wyniki.json and oceny-w-ciemno.md: time, cost, then pattern, hand, water, background.
+  const report = {
+    'Wan 2.2 5B': ['31 min on a MacBook', '0 credits', 5, 5, 2, 5, 'Apache 2.0'],
+    'LTX-2.5 distilled': ['about 28 s, cloud', '4.14 credits', 5, 5, 5, 5, 'LTX-2.x Community License'],
+    HappyWan: ['about 216 s, cloud', '120.69 credits', 5, 5, 4, 5, 'Alibaba Cloud terms'],
+    'Kling 4.5 preview': ['about 218 s, cloud', '296.90 credits', 5, 5, 5, 5, 'Kling user policy: no commercial use without written consent'],
+  };
+  const rows = box.querySelectorAll('tbody tr').map((row) => [row.querySelector('th').text.trim(), row.querySelectorAll('td').map((td) => td.text.trim())]);
+  assert.deepEqual(rows, Object.entries(report).map(([name, cells]) => [name, cells.map((cell) => (typeof cell === 'number' ? `${cell}/5` : cell))]));
+  assert.deepEqual(box.querySelectorAll('thead th').slice(1).map((th) => th.text.trim()), box.querySelector('tbody tr').querySelectorAll('td').map((td) => td.getAttribute('data-label')));
+
+  const films = box.querySelectorAll('[data-model]');
+  assert.deepEqual(films.map((f) => f.getAttribute('data-model')), ['wan', 'ltx', 'happywan', 'kling']);
+  for (const film of films) {
+    assert.match(film.querySelector('video').getAttribute('data-src'), new RegExp(`/model-${film.getAttribute('data-model')}\\..*mp4$`));
+    assert.match(film.text, /AI-generated video/);
+    assert.equal(/Only for comparison, not used in the ad/.test(film.text), film.getAttribute('data-model') === 'kling');
+  }
+  assert.match(text, /the same photo and the same prompt.*one try, so this is an example, not a ranking/);
+  assert.match(text, /Gemini scored each film on its own, without the names of the models\. Bartosz gave no scores\./);
+  assert.match(text, /The times are not equal measurements/);
+  assert.match(text, /made in 1080p, which is part of the higher price/);
+  assert.match(text, /None of these four films is in the ad/);
   assert.equal(pages['dist-probne'].querySelectorAll('.shot-models [data-model]').length, 4);
 });

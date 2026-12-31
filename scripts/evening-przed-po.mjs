@@ -33,6 +33,7 @@ async function shoot(name) {
       await page.waitForTimeout(500);
       await page.screenshot({ path: join(WYNIKI, `${name}-${view}.png`) });
       if (await page.locator('#evening').count()) await page.locator('#evening').screenshot({ path: join(WYNIKI, `${name}-${view}-cala-sekcja.png`) });
+      if (await page.locator('.shot-models').count()) await page.locator('.shot-models').screenshot({ path: join(WYNIKI, `${name}-${view}-modele.png`) });
       await page.close();
     }
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, recordVideo: { dir: join(WYNIKI, 'nagranie'), size: { width: 1280, height: 800 } } });
@@ -54,6 +55,12 @@ async function shoot(name) {
       await guide.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
       await guide.locator('[data-clip-play]').click();
       await wait(5000);
+      const models = page.locator('.shot-models');
+      if (await models.count()) {
+        await models.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        await models.getByRole('button').click();
+        await wait(5000);
+      }
       const video = page.video();
       await page.close();
       await video.saveAs(join(WYNIKI, `${name}-film.webm`));
@@ -75,7 +82,8 @@ function makePage(before, after, shaBefore, shaAfter, results) {
 <h1>Nowa sekcja z reklamą "An evening at home"</h1><p>Pod galerią jest teraz reklama w trzech formatach i dwóch językach oraz krótki opis, jak powstała.</p>
 <h2>Klikanie po nowej sekcji (nagranie bez dźwięku)</h2><video controls src="${data(join(after, 'po-film.webm'), 'video/webm')}"></video>
 ${pair('Komputer: miejsce zaraz po galerii', 'komputer')}${pair('Telefon: miejsce zaraz po galerii', 'telefon')}
+<h2>Porównanie czterech modeli wideo (nowe): 1440 i 390</h2>${img(after, 'po-komputer-modele.png')}${img(after, 'po-telefon-modele.png')}
 <h2>Cała sekcja (nowe)</h2>${img(after, 'po-komputer-cala-sekcja.png')}${img(after, 'po-telefon-cala-sekcja.png')}
 <h2>Co sprawdzono</h2><p>${tests}</p>
-<h2>Czego nie sprawdzono</h2><ul><li>Prawdziwe Safari i iPhone.</li><li>Szwedzkie napisy przez osobę znającą język.</li><li>Licencja HappyWan: nie ma jej w materiałach.</li></ul></html>`);
+<h2>Czego nie sprawdzono</h2><ul><li>Prawdziwe Safari i iPhone.</li><li>Szwedzkie napisy przez osobę znającą język.</li><li>Dosłowna treść warunków HappyWan (znamy je ze streszczenia).</li></ul></html>`);
 }

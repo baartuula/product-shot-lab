@@ -9,7 +9,7 @@ const titles = import.meta.glob<ImageMetadata>('../assets/evening/title-*.webp',
 /** The value is part of the file name: `evening-9x16-sv.mp4` and `title-9x16-sv.webp`. */
 export const formats = [
   { value: '16x9', name: '16:9' },
-  { value: '1x1', name: '1:1' },
+  { value: '1x1', name: '1:1', narrow: true },
   { value: '9x16', name: '9:16' },
 ];
 /** The words on the screen are part of the picture, so every language is a file of its own. */

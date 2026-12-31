@@ -27,12 +27,15 @@ test.beforeEach(async ({ page }) => {
   test.skip(!canPlay, 'this browser cannot play H.264');
 });
 
-test('the ad starts with sound after a press, and only the chosen film is downloaded', async ({ page }) => {
+test('the ad starts with sound after a press, and only the chosen film is downloaded', async ({ page }, info) => {
   const problems = watch(page);
   const asked = await open(page);
   await page.waitForTimeout(500);
   expect(asked, 'nothing before Play').toEqual([]);
-  expect((await film(page)).poster).toContain('title-16x9-en');
+  // A wide film would leave most of the frame on a phone black.
+  const phone = info.project.name === '390';
+  await expect(ad(page).getByRole('radio', { name: phone ? '1:1' : '16:9' })).toBeChecked();
+  expect((await film(page)).poster).toContain(phone ? 'title-1x1-en' : 'title-16x9-en');
 
   await pick(page, '9:16');
   await pick(page, 'Svenska');
@@ -51,6 +54,7 @@ test('the ad starts with sound after a press, and only the chosen film is downlo
 
 test('a change of format or language goes on from the same moment and moves nothing', async ({ page }) => {
   const asked = await open(page);
+  await pick(page, '16:9');
   const place = () =>
     page.evaluate(() => {
       const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
@@ -74,6 +78,19 @@ test('a change of format or language goes on from the same moment and moves noth
     expect(await place(), `${name}: nothing moves`).toEqual(before);
   }
   expect(asked).toEqual(['evening-16x9-en', 'evening-1x1-en', 'evening-9x16-en', 'evening-9x16-sv', 'evening-16x9-sv']);
+});
+
+test('on a phone Play downloads only the square film, and nothing moves', async ({ page }, info) => {
+  test.skip(info.project.name !== '390', 'phone only');
+  const asked = await open(page);
+  const height = () => ad(page).locator('.clip-stage').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const before = await height();
+  await play(page).click();
+  await expect(play(page)).toHaveText('Pause the ad');
+  await expect.poll(async () => (await film(page)).at).toBeGreaterThan(0.2);
+  expect((await film(page)).shape).toBeCloseTo(1, 2);
+  expect(asked).toEqual(['evening-1x1-en']);
+  expect(await height()).toBe(before);
 });
 
 test('the keyboard is enough, and the sound button works', async ({ page }) => {
@@ -215,11 +232,91 @@ test('nothing sticks out, axe finds no problems, screenshots', async ({ page }, 
   expect(found).toEqual([]);
 });
 
-test('the model comparison shows up only when it has data', async ({ page }, info) => {
-  await page.goto('/');
-  await expect(page.locator('.shot-models')).toHaveCount(0);
+const models = (page: Page) => page.locator('.shot-models');
+const modelFilms = (page: Page) =>
+  models(page).locator('video').evaluateAll((all) => (all as HTMLVideoElement[]).map((v) => ({ plays: !v.paused, at: v.currentTime, muted: v.muted, src: v.hasAttribute('src') })));
+const modelPlays = async (page: Page) => (await modelFilms(page)).filter((f) => f.plays).length;
+const showModels = (page: Page) => models(page).locator('.model-films').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+
+test('four models: nothing is downloaded before Play, then one button starts and pauses all', async ({ page }) => {
+  const problems = watch(page);
+  const asked = new Set<string>();
+  page.on('request', (r) => {
+    const file = /\/(model-\w+)\.[^/]*mp4/.exec(r.url());
+    if (file) asked.add(file[1]!);
+  });
+  await open(page);
+  await showModels(page);
+  await page.waitForTimeout(500);
+  expect([...asked]).toEqual([]);
+  expect((await modelFilms(page)).map((f) => f.src)).toEqual([false, false, false, false]);
+
+  const button = models(page).getByRole('button');
+  await expect(button).toHaveText('Play all 4 films');
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveText('Pause all 4 films');
+  await expect.poll(async () => Math.min(...(await modelFilms(page)).map((f) => f.at))).toBeGreaterThan(0.3);
+  const now = await modelFilms(page);
+  expect(now.every((f) => f.plays && f.muted)).toBe(true);
+  const at = now.map((f) => f.at);
+  expect(Math.max(...at) - Math.min(...at), 'all show the same moment').toBeLessThan(0.3);
+  expect([...asked].sort()).toEqual(['model-happywan', 'model-kling', 'model-ltx', 'model-wan']);
+  await page.keyboard.press('Space');
+  await expect(button).toHaveText('Play all 4 films');
+  expect(await modelPlays(page)).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test('the four models and the other films stop each other', async ({ page }) => {
+  await open(page);
+  const press = (selector: string) => page.locator(selector).first().evaluate((el: HTMLElement) => el.click());
+  const steamPlays = () => page.locator('[data-steam] video').evaluateAll((all) => (all as HTMLVideoElement[]).filter((v) => !v.paused).length);
+  const startModels = async () => {
+    await showModels(page);
+    await press('.shot-models button');
+    await expect.poll(() => modelPlays(page)).toBe(4);
+  };
+  await play(page).click();
+  await expect(play(page)).toHaveText('Pause the ad');
+  await startModels();
+  expect((await film(page)).plays).toBe(false);
+
+  for (const other of ['.evening > .clip [data-clip-play]', '[data-steam] button', '[data-film] [data-play]']) {
+    await press(other);
+    await expect.poll(() => modelPlays(page), other).toBe(0);
+    await expect(models(page).getByRole('button')).toHaveText('Play all 4 films');
+    await startModels();
+    expect(await steamPlays(), other).toBe(0);
+    expect((await film(page)).plays, other).toBe(false);
+  }
+});
+
+test('when one model film does not load, none plays and there is a message', async ({ page }) => {
+  await page.route(/model-kling.*\.mp4/, (route) => route.abort());
+  await open(page);
+  await showModels(page);
+  await models(page).getByRole('button').click();
+  await expect(models(page).getByRole('status')).toHaveText('The films did not start. Press Play to try again.');
+  expect(await modelPlays(page)).toBe(0);
+});
+
+test('the model comparison fits every width, also with the test data', async ({ page }, info) => {
+  await open(page);
+  for (const width of info.project.name === '390' ? [320, 390, 768] : [1023, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await loadAll(page);
+    const seen = await models(page).evaluate((box) => {
+      const tops = [...box.querySelectorAll('video')].map((v) => Math.round(v.getBoundingClientRect().top));
+      return {
+        out: [...box.querySelectorAll('*')].filter((el) => el.checkVisibility() && !el.closest('.sr') && (el.getBoundingClientRect().right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0)).map((el) => `${el.tagName}.${el.className}`),
+        rows: new Set(tops).size,
+        small: [...box.querySelectorAll('a, button')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 43.99).map((el) => el.textContent),
+      };
+    });
+    expect(seen, `${width}`).toEqual({ out: [], rows: width < 1024 ? 2 : 1, small: [] });
+    await models(page).screenshot({ path: `${OUT}/shot-models-${width}.png` });
+  }
   await page.goto(TEST_DATA);
   await expect(page.locator('.shot-models [data-model]')).toHaveCount(4);
-  await loadAll(page);
-  await page.locator('.shot-models').screenshot({ path: `${OUT}/shot-models-${info.project.name}.png` });
 });

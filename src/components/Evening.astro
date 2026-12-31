@@ -54,7 +54,7 @@ const pickers = [
           <legend>{legend}</legend>
           {options.map((option, i) => (
             <label lang={option.value === 'sv' ? 'sv' : undefined}>
-              <input class="sr" type="radio" name={name} value={option.value} checked={i === 0} />
+              <input class="sr" type="radio" name={name} value={option.value} checked={i === 0} autocomplete="off" data-narrow={'narrow' in option || undefined} />
               {option.name}
             </label>
           ))}
@@ -158,8 +158,8 @@ const pickers = [
       {costs.map((row) => <div><dt>{row.what}</dt><dd>{row.credits} credits</dd></div>)}
     </dl>
     <p class="small">
-      Only Comfy credits, without subscriptions, work and electricity. Tests of other video models are not in this sum. The
-      music, 4.12 credits, is also part of the cost of the gallery films.
+      Only Comfy credits, without subscriptions, work and electricity. Tests of other video models, the comparison below
+      included, are not in this sum. The music, 4.12 credits, is also part of the cost of the gallery films.
     </p>
   </div>
 
