@@ -28,7 +28,7 @@ async function shoot(name) {
       });
       await page.waitForLoadState('networkidle');
       // To samo miejsce w obu wersjach: to, co stoi zaraz po galerii.
-      const next = page.locator('.work + section');
+      const next = page.locator('main > section').nth(1);
       await next.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
       await page.waitForTimeout(500);
       await page.screenshot({ path: join(WYNIKI, `${name}-${view}.png`) });

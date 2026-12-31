@@ -52,7 +52,7 @@ test('text follows the rules', () => {
   assert.doesNotMatch(text, /unchanged product|coming soon/i);
   assert.match(text, /Eight takes\. Four kept\./);
   assert.match(text, /last finished job for each of the four products/);
-  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, four of them used\./);
+  assert.match(text, /The four gallery films cost 46\.79 credits in total: 23\.46 for the steam clip in the coffee film, 6\.60 for the moving lemons and cloth in the pitchers film, and 16\.73 for 16 music tracks, five of them used \(one in the evening ad\)\./);
   assert.match(text.replace(/\s+/g, ' '), /A Python script made the sounds of the objects, and the final chord in the coffee film\./);
   const { 1: approval } = /approval = '([^']+)'/.exec(readFileSync('src/data/process.ts', 'utf8'));
   assert.equal(text.split(approval).length, 2, 'who approved the results is said once');
@@ -361,7 +361,7 @@ test('no single photo is too heavy', () => {
 test('the evening ad: six versions, honest about the project, and no empty comparison', () => {
   const section = pages.dist.querySelector('#evening');
   const text = section.text.replace(/\s+/g, ' ');
-  const links = section.querySelectorAll('.evening > .clip [data-file]');
+  const links = pages.dist.querySelectorAll('.evening > .clip [data-file]');
   assert.deepEqual(links.map((a) => a.getAttribute('data-file')), ['16x9-en', '16x9-sv', '1x1-en', '1x1-sv', '9x16-en', '9x16-sv']);
   for (const a of links) {
     const id = a.getAttribute('data-file');

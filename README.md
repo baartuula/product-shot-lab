@@ -137,7 +137,7 @@ ffmpeg -i film.mp4 -c:v libx264 -preset medium -b:v 2900k -pass 2 -pix_fmt yuv42
 
 **Porównanie modeli wideo na jednym ujęciu** (`ShotComparison.astro`) czeka na wyniki: uzupełnij `src/data/shot-comparison.ts`, a pojawi się na końcu tej sekcji. Dopóki lista jest pusta, na stronie nic po nim nie ma. Wygląd widać w `dist-probne/`.
 
-Zrzuty i film do strony "przed i po" robi `scripts/evening-przed-po.mjs`.
+Całe sprawdzenie na MacBooku (czyste klony, build, testy, zrzuty i strona "przed i po") robi `bash scripts/evening-mac.sh <SHA>`.
 
 ## Porównanie modeli
 
@@ -240,7 +240,7 @@ Amazon Berkeley Objects, (c) Amazon.com, CC BY 4.0, wszystkie zmienione. Źród�
 | Zlecenie butelki: limit 10 kredytów, 2 ujęcia | `portfolio/olejek/zgoda.md` |
 | Fragment scenariusza filmu kawy, plan 9 s | `wideo/dynamiczne/scenariusz.md` |
 | Cytat z oceny | `proba/oceny-lampka/astra-g1.txt` |
-| Muzyka: 16 utworów (4 + 2 + 7 + 3 ujęcia poprawek), na stronie 4; 16.73 kredytu za wszystkie próby (6.58 + 1.05 + 9.10); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersze 03:13, 08:44 i 09:00; wybór Bartosza: wiersz 10:07 |
+| Muzyka: 16 utworów (4 + 2 + 7 + 3 ujęcia poprawek), na stronie 5: cztery w filmach z galerii i `lampka-retro` w reklamie "An evening at home"; 16.73 kredytu za wszystkie próby (6.58 + 1.05 + 9.10); raporty nie dzielą kosztu na utwory | `noc/BUDZET.md`, wiersze 03:13, 08:44 i 09:00; wybór Bartosza: wiersz 10:07 |
 | Muzyka lampki, olejku i dzbanków: finał z samego utworu, skrypt dodał ciche dźwięki przedmiotów | `wideo/reszta/muzyka-3/ocena.md`, `noc/muzyka/mix_muzyka3.py` |
 | Film kawy: 6 s, render do 2.75 s | `portfolio/filmy/kawa.mp4`, `strona/film-kawa-zlecenie.md` |
 | Film kawy: ujęcie z parą 23.46 kredytu | `wideo/klip-1/raport.md` |
