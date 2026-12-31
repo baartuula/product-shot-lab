@@ -5,8 +5,10 @@ import json
 import uuid
 
 import pytest
+import redis
 
 from app import images
+from app.pipeline import folder
 from app.store import STREAM
 
 from .conftest import png
@@ -79,3 +81,45 @@ def test_bad_requests(api, add):
 def test_too_many_pixels(monkeypatch, add):
     monkeypatch.setattr(images, "MAX_PIXELS", 100)
     assert add(png()).status_code == 422
+
+
+def test_chunked_upload_is_stopped_before_parsing(api, store):
+    chunks = (b"x" * 1024 * 1024 for _ in range(17))
+    r = api.post("/jobs", content=chunks, headers={"Content-Type": "multipart/form-data; boundary=b"})
+    assert r.status_code == 413 and store.r.xlen(STREAM) == 0
+
+
+@pytest.mark.parametrize("error", [redis.ConnectionError, redis.TimeoutError])
+def test_queue_failure_is_503_and_leaves_no_photo(monkeypatch, add, store, settings, error):
+    def create(*_):
+        raise error
+    monkeypatch.setattr(store, "create", create)
+    assert add().status_code == 503
+    assert list((settings.data_dir / "jobs").iterdir()) == []
+
+
+def test_job_queued_in_spite_of_a_timeout_does_not_run(monkeypatch, add, store, settings, worker):
+    real = store.create
+
+    def create(*a):
+        real(*a)
+        raise redis.TimeoutError
+    monkeypatch.setattr(store, "create", create)
+    assert add().status_code == 503
+    assert worker.once(1)
+    job = store.job(store.r.zrange("psl:jobs", 0, 0)[0])
+    assert job["status"] == "failed" and "not accepted" in job["error"] and job["attempts"] == 0
+
+
+def test_report_does_not_need_its_file(monkeypatch, api, add, worker, settings):
+    job_id = add(png()).json()["id"]
+    real = images.write
+
+    def write(path, data):
+        if path.name == "report.json":
+            raise OSError("disk full")
+        real(path, data)
+    monkeypatch.setattr(images, "write", write)
+    worker.once()
+    assert not (folder(settings, job_id) / "report.json").exists()
+    assert api.get(f"/jobs/{job_id}/report").json()["job"]["status"] == "done"

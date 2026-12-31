@@ -26,6 +26,13 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
+def failed(saved: dict, error: str) -> dict:
+    """An attempt that ended without a verdict. When money may be out, or a picture was made, a person has to look."""
+    row = saved["row"]
+    look = row["reserved_credits"] or row["qa_reserved_usd"] or "picture" in saved
+    return {**saved, "state": "failed", "row": {**row, "time": now(), "error": error, "qa_status": "review" if look else None}}
+
+
 def job_key(job_id):
     return f"psl:job:{job_id}"
 
@@ -67,17 +74,19 @@ class Store:
         if not raw:
             return None
         return {**raw, "dry_run": raw["dry_run"] == "1", "deliveries": int(raw["deliveries"]),
-                "attempts": len(self.checked(job_id))}
+                "attempts": sum(a["state"] in ("checked", "failed") for a in self.attempts(job_id).values())}
 
     def attempts(self, job_id) -> dict[int, dict]:
         return {int(n): json.loads(a) for n, a in sorted(self.r.hgetall(attempts_key(job_id)).items(), key=lambda x: int(x[0]))}
 
-    def checked(self, job_id) -> list[dict]:
-        return [a["row"] for a in self.attempts(job_id).values() if a["state"] == "checked"]
+    def rows(self, job_id) -> list[dict]:
+        """Every attempt that was started, also a failed or interrupted one."""
+        return [{**a["row"], "state": a["state"], "verdict": a.get("verdict"),
+                 "cost_incomplete": bool(a["row"]["reserved_credits"] or a["row"]["qa_reserved_usd"])} for a in self.attempts(job_id).values()]
 
     def log(self, limit) -> list[dict]:
-        """One row per checked attempt of the newest jobs. It is read from the jobs, so a retry cannot add a row twice."""
-        rows = [row for job_id in self.r.zrevrange(INDEX, 0, limit - 1) for row in self.checked(job_id)]
+        """One row per attempt of the newest jobs. It is read from the jobs, so a retry cannot add a row twice."""
+        rows = [row for job_id in self.r.zrevrange(INDEX, 0, limit - 1) for row in self.rows(job_id)]
         return sorted(rows, key=lambda row: row["time"])
 
     # ----- worker side -----
@@ -96,14 +105,24 @@ class Store:
     def _begin(self, lease) -> Lease | None:
         def step(p, job):
             deliveries = int(job.get("deliveries", 0)) + 1
+            unfinished = {}
+            if deliveries > self.max_deliveries:
+                p.watch(attempts_key(lease.job_id))
+                unfinished = {n: a for n, a in ((n, json.loads(a)) for n, a in p.hgetall(attempts_key(lease.job_id)).items())
+                              if a["state"] not in ("checked", "failed")}
             p.multi()
             if not job or job["status"] in ("done", "failed"):
                 self._drop(p, lease)
                 return None
             p.hset(job_key(lease.job_id), mapping={"lease": lease.token, "deliveries": deliveries, "status": "running"})
             if deliveries > self.max_deliveries:
-                p.hset(job_key(lease.job_id), mapping={
-                    "status": "failed", "finished_at": now(), "error": f"given up after {self.max_deliveries} deliveries"})
+                error = f"given up after {self.max_deliveries} deliveries"
+                p.hset(job_key(lease.job_id), mapping={"status": "failed", "finished_at": now(), "error": error})
+                for n, a in unfinished.items():  # there is at most one
+                    a = failed(a, error)
+                    p.hset(attempts_key(lease.job_id), n, json.dumps(a))
+                    if a["row"]["qa_status"]:
+                        p.hset(job_key(lease.job_id), "qa_status", a["row"]["qa_status"])
                 self._drop(p, lease)
                 return None
             return lease
@@ -148,8 +167,9 @@ class Store:
         self._fenced(lease, write)
 
     # ----- money, live mode only -----
-    def reserve(self, slot, credits, limit):
-        """Counts the full reserve before a paid job is sent. The same slot is never counted twice."""
+    def reserve(self, job_id, attempt, credits, limit, job_limit):
+        """Counts the full reserve before a paid job is sent. The same attempt is never counted twice."""
+        slot = f"{job_id}:{attempt}"
         with self.r.pipeline(transaction=True) as p:
             while True:
                 try:
@@ -157,8 +177,10 @@ class Store:
                     used = {k: float(v) for k, v in p.hgetall(BUDGET).items()}
                     if slot in used:
                         return
-                    if sum(used.values()) + credits > limit:
-                        raise BudgetExceeded(f"credit limit: {sum(used.values()):.2f} used + {credits:.2f} reserve is over {limit:.2f}")
+                    mine = sum(v for k, v in used.items() if k.startswith(f"{job_id}:"))
+                    for what, total, most in (("service", sum(used.values()), limit), ("job", mine, job_limit)):
+                        if total + credits > most:
+                            raise BudgetExceeded(f"credit limit of the {what}: {total:.2f} used + {credits:.2f} reserve is over {most:.2f}")
                     p.multi()
                     p.hset(BUDGET, slot, credits)
                     p.execute()
@@ -166,5 +188,5 @@ class Store:
                 except redis.WatchError:
                     continue
 
-    def settle(self, slot, credits):
-        self.r.hset(BUDGET, slot, credits)
+    def settle(self, job_id, attempt, credits):
+        self.r.hset(BUDGET, f"{job_id}:{attempt}", credits)

@@ -138,12 +138,15 @@ def test_job_that_kills_workers_is_given_up(monkeypatch, add, store, settings, w
 
 
 def test_budget(store):
-    store.reserve("a:1", 12, 20)
-    store.reserve("a:1", 12, 20)  # the same slot again: counted once
-    with pytest.raises(BudgetExceeded):
-        store.reserve("b:1", 12, 20)
-    store.settle("a:1", 5)
-    store.reserve("b:1", 12, 20)
+    store.reserve("a", 1, 12, 20, 24)
+    store.reserve("a", 1, 12, 20, 24)  # the same attempt again: counted once
+    with pytest.raises(BudgetExceeded, match="service"):
+        store.reserve("b", 1, 12, 20, 24)
+    store.settle("a", 1, 5)
+    store.reserve("b", 1, 12, 20, 24)
+    with pytest.raises(BudgetExceeded, match="job"):
+        store.reserve("a", 2, 12, 100, 16)
+    store.reserve("a", 2, 12, 100, 17)
 
 
 def test_killed_worker_with_real_redis(tmp_path, settings):

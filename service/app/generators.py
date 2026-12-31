@@ -33,7 +33,7 @@ class Task:
     scene: str
     original: bytes
     original_sha256: str  # of the uploaded bytes
-    progress: dict  # what an earlier worker already did for this attempt
+    progress: dict  # what an earlier worker already did for this attempt; "reserved" and "credits" hold its cost
     save: Callable[[dict], None]  # stores progress; raises LeaseLost when the job has another owner
 
 
@@ -51,6 +51,7 @@ class Picture:
 
 class SavedPictures:
     """Dry run. A known shop photo gets the pictures that were really made from it, any other photo gets a placeholder."""
+    about = {}  # known only when the picture is chosen
 
     def __init__(self, folder: Path, step_seconds=0.0):
         self.folder, self.step_seconds = Path(folder) / "pictures", step_seconds
@@ -103,14 +104,17 @@ def build_graph(base: dict, asset_id, file_name, scene, seed, tag) -> dict:
 
 
 class ComfyCloud:
-    """Live. Pays for one picture per attempt, at most once, also when the worker dies halfway."""
+    """Live. Sends one paid job per attempt, at most once, also when the worker dies halfway."""
+    about = MODEL
 
     def __init__(self, client: Client, store: Store, settings: Settings, now=time.time, sleep=time.sleep):
         self.client, self.store, self.s, self.now, self.sleep = client, store, settings, now, sleep
         self.base = json.loads((Path(__file__).parent / "workflow.json").read_text())
 
     def generate(self, task: Task) -> Picture:
-        slot, p = f"{task.job_id}:{task.attempt}", dict(task.progress)
+        p = dict(task.progress)
+        if "failed" in p:  # an earlier worker already knew the end
+            raise GenerationFailed(p["failed"])
         if "graph" not in p:
             asset = self.client.upload(task.original, f"{task.job_id}.png", "image/png")
             tag = f"psl-{task.job_id}-{task.attempt}"
@@ -118,35 +122,42 @@ class ComfyCloud:
                  "tag": tag, "idem": str(uuid.uuid5(uuid.NAMESPACE_URL, tag))}
             task.save(p)
         if "comfy_job" not in p:
-            p = self._submit(task, slot, p)
+            p = self._submit(task, p)
         done = self._wait(task, p)
         ms = (done.get("metrics") or {}).get("execution_ms")
         credits = None
         if isinstance(ms, (int, float)) and ms > 0:  # otherwise the cost is unknown and the full reserve stays counted
             credits = round(ms / 1000 * self.s.credits_per_gpu_second * self.s.cost_margin, 3)
-            self.store.settle(slot, credits)
+            self.store.settle(task.job_id, task.attempt, credits)
+            p = {**p, "reserved": 0.0, "credits": credits}
+            task.save(p)  # now, because the download below can still fail
         if done["status"] != "succeeded":
-            raise GenerationFailed(self.client.clean(f"Comfy job {p['comfy_job']} ended as {done['status']}: {done.get('error')}"))
+            self._fail(task, p, self.client.clean(f"Comfy job {p['comfy_job']} ended as {done['status']}: {done.get('error')}"))
         outputs = {o["node_id"]: o["id"] for o in done.get("outputs") or []}
         if "11" not in outputs:
-            raise GenerationFailed(f"Comfy job {p['comfy_job']} has no picture")
+            self._fail(task, p, f"Comfy job {p['comfy_job']} has no picture")
         return Picture(self.client.download(outputs["11"]), **MODEL, estimated_credits=credits, spent_credits=credits,
                        note="Cost worked out from GPU time, not from the bill." if credits else "Cost unknown, the full reserve is counted.")
 
-    def _submit(self, task, slot, p):
+    @staticmethod
+    def _fail(task, p, reason, **cost):
+        task.save({**p, **cost, "failed": reason})
+        raise GenerationFailed(reason)
+
+    def _submit(self, task, p):
         again = "sent" in p
         job = None
         if again:
             job = self.client.find_by_tag(p["tag"], looks=1)
             if not job and self.now() - p["sent"] > KEY_LIFETIME:
-                raise GenerationFailed(f"an old request ({p['tag']}) has no visible job and its key has expired, so it was not sent again")
+                self._fail(task, p, f"an old request ({p['tag']}) has no visible job and its key has expired, so it was not sent again")
         if not job:
             try:
-                self.store.reserve(slot, self.s.reserve_credits, self.s.live_credit_limit)
+                self.store.reserve(task.job_id, task.attempt, self.s.reserve_credits, self.s.live_credit_limit, self.s.job_credit_limit)
             except BudgetExceeded as e:
-                raise GenerationFailed(str(e)) from None
+                self._fail(task, p, str(e))
             if not again:
-                p = {**p, "sent": self.now()}
+                p = {**p, "sent": self.now(), "reserved": self.s.reserve_credits}
                 task.save(p)  # written before the request: after a crash we know that something may have been paid for
             try:
                 job = self.client.submit(p["graph"], p["idem"], unclear=again)
@@ -155,8 +166,8 @@ class ComfyCloud:
                 if not job:
                     raise  # accepted but not visible yet: the next delivery looks again
             except ApiError as e:
-                self.store.settle(slot, 0)
-                raise GenerationFailed(f"Comfy refused the job, nothing was charged: {e}") from None
+                self.store.settle(task.job_id, task.attempt, 0)
+                self._fail(task, p, f"Comfy refused the job, nothing was charged: {e}", reserved=0.0, credits=0.0)
         p = {**p, "comfy_job": job}
         task.save(p)
         return p
@@ -189,6 +200,6 @@ class ComfyCloud:
                 except ApiError:
                     pass  # try again after the next look
             if t - (heard if cancel_since is None else cancel_since) > PATIENCE:
-                raise GenerationFailed(f"Comfy job {job} did not finish and may still be running (last status: {j['status']}). "
-                                       "Its full reserve stays counted. Check it on the Comfy website.")
+                self._fail(task, p, f"Comfy job {job} did not finish and may still be running (last status: {j['status']}). "
+                                    "Its full reserve stays counted. Check it on the Comfy website.")
             self.sleep(2)

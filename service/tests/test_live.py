@@ -1,5 +1,6 @@
 """The paid clients against a fake server in memory. Nothing here proves that the real services accept these requests."""
 import base64
+import csv
 import io
 import json
 
@@ -14,10 +15,12 @@ from app import images
 from app.comfy import Client, Unknown
 from app.generators import ComfyCloud, GenerationFailed, Task
 from app.models import Defect, Verdict
+from app.pipeline import Pipeline
 from app.qa import ClaudeQa, RecordedQa, consistent
 from app.worker import live_pipeline
 
 from .conftest import png
+from .test_queue import Crash, expire
 
 KEY = "comfy-test-key"
 
@@ -198,3 +201,136 @@ def test_live_needs_everything(store, settings):
     assert live_pipeline(store, settings.model_copy(update=full)) is not None
     for name in full:
         assert live_pipeline(store, settings.model_copy(update={**full, name: getattr(settings, name)})) is None
+
+
+# ----- paid jobs from the API to the log -----
+
+class FakeClaude:
+    """Answers with the given steps, one per call: a verdict, an HTTP status, or an exception. The last step repeats."""
+
+    def __init__(self, *steps):
+        self.steps, self.calls = steps, 0
+
+    def __call__(self, r):
+        step = self.steps[min(self.calls, len(self.steps) - 1)]
+        self.calls += 1
+        if isinstance(step, int):
+            return httpx2.Response(step, json={"type": "error", "error": {"type": "e", "message": "m"}})
+        if isinstance(step, type):
+            raise step("fake")
+        return httpx2.Response(200, json={
+            "id": "msg", "type": "message", "role": "assistant", "model": "claude-opus-5-6", "stop_reason": "end_turn", "stop_sequence": None,
+            "content": [{"type": "text", "text": step.model_dump_json()}], "usage": {"input_tokens": 10000, "output_tokens": 500}})
+
+
+@pytest.fixture
+def paid(monkeypatch, comfy, api, add, worker, store, settings):
+    monkeypatch.setattr(images, "VIEW_SIDE", 64)
+    settings.live_enabled, settings.live_credit_limit = True, 100
+    server, generator = comfy
+
+    def run(*steps, deliveries=1):
+        """Returns the job, its report, its log rows as JSON and as CSV, and the fake vision model."""
+        model = FakeClaude(*steps)
+        client = anthropic.Anthropic(api_key="test", http_client=httpx2.Client(transport=httpx2.MockTransport(model)))
+        worker.live = Pipeline(store, settings, generator, ClaudeQa(client, settings.qa_model))
+        job_id = add(png(), dry_run="false").json()["id"]
+        for i in range(deliveries):
+            if i:
+                expire(store)
+            try:
+                worker.once(1)
+            except Crash:
+                pass
+        report = api.get(f"/jobs/{job_id}/report").json()
+        rows = api.get("/log.json").json()
+        assert rows == [{k: v for k, v in a.items() if k != "verdict"} for a in report["attempts"]]
+        return report["job"], report, rows, list(csv.DictReader(io.StringIO(api.get("/log.csv").text))), model
+    return run
+
+
+COST = round(18 * 0.274 * 1.1, 3)
+
+
+def test_paid_job(paid):
+    job, report, rows, _, model = paid(answer("reject", "major"), answer("pass"))
+    assert (job["status"], job["qa_status"], job["attempts"], model.calls) == ("done", "pass", 2, 2)
+    assert (report["spent_credits"], report["qa_cost_usd"]) == (2 * COST, 0.1)
+    assert (report["cost_incomplete"], report["reserved_credits"], report["qa_reserved_usd"]) == (False, 0, 0)
+
+
+@pytest.mark.parametrize("metrics, spent, reserved, qa", [({"execution_ms": 18000}, COST, 0, None), (None, None, 12, "review")])
+def test_failed_paid_attempt_is_in_the_log(comfy, paid, metrics, spent, reserved, qa):
+    comfy[0].status, comfy[0].metrics = "failed", metrics
+    job, report, rows, table, model = paid(answer("pass"))
+    assert (job["status"], job["qa_status"], job["attempts"], model.calls) == ("failed", qa, 1, 0)
+    row = rows[0]
+    assert (row["state"], row["spent_credits"], row["reserved_credits"], row["qa_status"]) == ("failed", spent, reserved, qa)
+    assert row["cost_incomplete"] is report["cost_incomplete"] is (spent is None)
+    assert row["model"] == "FLUX 3 Image Klein" and "ended as failed" in row["error"]
+    assert (table[0]["state"], table[0]["spent_credits"], table[0]["cost_incomplete"]) == ("failed", "" if spent is None else str(spent), str(spent is None))
+
+
+def test_unknown_cost_is_not_zero(comfy, paid):
+    comfy[0].metrics = None
+    job, report, rows, table, _ = paid(answer("pass"))
+    assert job["status"] == "done" and rows[0]["spent_credits"] is None and table[0]["spent_credits"] == ""
+    assert (report["spent_credits"], report["cost_incomplete"], report["reserved_credits"]) == (0, True, 12)
+
+
+def test_given_up_job_keeps_its_cost_in_the_log(comfy, paid, settings):
+    comfy[0].lose_answers = 999
+    comfy[1].client.find_by_tag = lambda *_, **__: None  # accepted or not? nobody can tell
+    job, report, rows, _, _ = paid(answer("pass"), deliveries=settings.max_deliveries + 1)
+    assert (job["status"], job["qa_status"]) == ("failed", "review") and "given up" in rows[0]["error"]
+    assert (rows[0]["state"], rows[0]["spent_credits"], rows[0]["reserved_credits"], report["cost_incomplete"]) == ("failed", None, 12, True)
+    assert len(comfy[0].jobs) == 1
+
+
+def test_cost_is_kept_when_the_download_fails(comfy, paid, settings, monkeypatch):
+    def download(_):
+        raise httpx.ReadTimeout("lost")
+    monkeypatch.setattr(comfy[1].client, "download", download)
+    job, _, rows, _, _ = paid(answer("pass"), deliveries=settings.max_deliveries + 1)
+    assert job["status"] == "failed" and (rows[0]["state"], rows[0]["spent_credits"], rows[0]["cost_incomplete"]) == ("failed", COST, False)
+
+
+def test_interrupted_qa_goes_to_review_and_is_not_paid_twice(paid, store, monkeypatch):
+    seen, real = [], ClaudeQa.check
+
+    def check(self, *a):
+        seen.append(store.rows(store.r.zrange("psl:jobs", 0, 0)[0])[0])  # what a crash now would leave behind
+        real(self, *a)
+        raise Crash
+    monkeypatch.setattr(ClaudeQa, "check", check)
+    job, report, rows, _, model = paid(answer("pass"), deliveries=2)
+    assert (seen[0]["state"], seen[0]["qa_reserved_usd"], seen[0]["qa_cost_usd"]) == ("checking", 0.5, None)
+    assert model.calls == 1 and (job["status"], job["qa_status"], job["deliveries"]) == ("done", "review", 2)
+    assert (rows[0]["qa_cost_usd"], rows[0]["qa_reserved_usd"], rows[0]["qa_calls"], report["cost_incomplete"]) == (None, 0.5, 1, True)
+
+
+@pytest.mark.parametrize("step", [500, httpx2.ReadTimeout])
+def test_unclear_qa_call_goes_to_review(paid, step):
+    job, report, rows, _, model = paid(step)
+    assert (job["status"], job["qa_status"], model.calls) == ("done", "review", 1)
+    assert rows[0]["qa_cost_usd"] is None and report["qa_reserved_usd"] == 0.5
+
+
+def test_refused_qa_call_is_repeated_and_counted(comfy, paid):
+    job, report, rows, _, model = paid(429, 529, answer("pass"), deliveries=3)
+    assert (job["status"], job["qa_status"], model.calls, rows[0]["qa_calls"]) == ("done", "pass", 3, 3)
+    assert (rows[0]["qa_cost_usd"], report["cost_incomplete"], len(comfy[0].jobs)) == (0.05, False, 1)
+
+
+def test_job_limits(comfy, paid, settings):
+    settings.job_qa_usd_limit = 0.52
+    job, _, rows, _, model = paid(answer("reject", "major"))
+    assert (job["status"], job["qa_status"], model.calls) == ("done", "review", 1)
+    assert [r["qa_calls"] for r in rows] == [1, 0] and rows[1]["qa_cost_usd"] == 0
+
+
+def test_job_credit_limit(comfy, paid, settings):
+    settings.job_credit_limit = 13
+    job, report, rows, _, _ = paid(answer("reject", "major"))
+    assert job["status"] == "failed" and "credit limit of the job" in job["error"]
+    assert (len(comfy[0].submits), len(rows), rows[1]["spent_credits"], report["spent_credits"]) == (1, 2, 0, COST)

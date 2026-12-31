@@ -2,7 +2,7 @@
 
 Shop photo in, checked advertising picture out. A small FastAPI service with a Redis queue, workers that survive a crash, and a quality gate: a vision model compares every generated picture with the shop photo, and a rejected picture is made again with a new seed.
 
-**It runs in dry run by default: saved pictures, recorded verdicts, no keys, no network, no cost.** The paid clients exist in the code but have not been run from this service. [What has and has not been checked](#what-has-and-has-not-been-checked) says exactly what that means.
+**It runs in dry run by default: saved pictures, recorded verdicts, no keys, no calls to a model provider, no cost.** The API, the workers and Redis still talk to each other over the local network, and the first Docker build downloads packages. The paid clients exist in the code but have not been run from this service. [What has and has not been checked](#what-has-and-has-not-been-checked) says exactly what that means.
 
 ## A picture the gate has to stop
 
@@ -10,13 +10,13 @@ Shop photo in, checked advertising picture out. A small FastAPI service with a R
 
 Left: the shop photo. Middle: a real result from FLUX 3 Image Klein (seed 4101). It looks fine at this size. Right: the knob enlarged, shop photo above, result below. The logo is garbled. A shop cannot publish that, and nobody notices it in a thumbnail. That is why the gate looks at enlarged quarters.
 
-`GET /jobs/{id}/report` for this product, shortened to its first attempt:
+`GET /jobs/{id}/report` for this product, shortened to its first attempt and its main fields:
 
 ```json
 {
-  "attempt": 1, "seed": 4101, "qa_status": "reject",
+  "attempt": 1, "state": "checked", "seed": 4101, "qa_status": "reject",
   "model": "FLUX 3 Image Klein", "license": "FLUX Kommunity License v1.0",
-  "estimated_cost_credits": 4.91, "spent_credits": 0.0,
+  "estimated_cost_credits": 4.91, "spent_credits": 0.0, "cost_incomplete": false,
   "qa_model": "mock: recorded verdict",
   "verdict": {
     "status": "reject",
@@ -85,9 +85,9 @@ API docs: http://localhost:8000/docs. More workers: `WORKERS=4 docker compose up
 | `POST /jobs` | `photo` (JPEG, PNG, WebP, up to 15 MB), `scene`, `dry_run` (default `true`) |
 | `GET /jobs/{id}` | `queued`, `running`, `done` or `failed`, with the verdict and the number of attempts |
 | `GET /jobs/{id}/result` | the picture, if the verdict is `pass` or `review` (also in the `X-QA-Status` header); 409 after a final `reject` |
-| `GET /jobs/{id}/report` | every attempt with its verdict, defects, seed, model, licence and cost |
-| `GET /jobs/{id}/attempts/{n}/picture` | any checked attempt, also a rejected one |
-| `GET /log.json`, `GET /log.csv` | one row per attempt over all jobs: time, model and version, licence, seed, verdict, attempt, estimated cost |
+| `GET /jobs/{id}/report` | every attempt with its state, verdict, defects, seed, model, licence and cost, and the sums |
+| `GET /jobs/{id}/attempts/{n}/picture` | any finished attempt that has a picture, also a rejected one |
+| `GET /log.json`, `GET /log.csv` | one row per attempt, also a failed or unfinished one: time, state, model and version, licence, seed, verdict, cost, error. Covers the newest 100 jobs; `?jobs=1000` is the most. Older jobs stay readable through their own report |
 
 Three photos in `fixtures/pictures/` have saved results: `tea-box` (pass), `pitchers` (reject, then review), `dutch-oven` (reject three times). In a dry run the scene text is stored but does not change the picture. The dutch oven has only one saved picture, so attempts 2 and 3 show it again; the report says so and gives both the requested seed and the recorded one. Any other photo gets a placeholder that can never be more than `review`.
 
@@ -98,8 +98,18 @@ Delivery is at least once, the effect is once.
 - **Nothing is lost.** A job leaves the Redis stream only in the transaction that writes its final state. If a worker dies, its lease runs out (30 s without a heartbeat) and another worker takes the job. Redis writes each change to disk before it answers.
 - **Nothing is done twice.** Every step is saved per attempt, so the next worker continues after the last saved step. Every write checks the lease, so a worker that was only stalled cannot overwrite its replacement.
 - **Nothing loops forever.** A job that fails its worker five times is marked `failed`.
-- **Live generation is paid at most once per attempt.** The request is recorded before it is sent and always carries the same idempotency key. After a lost answer the worker looks for the job before it sends anything again, and never resends after 23 hours, because Comfy forgets the key after 24. The full reserve of 12 credits counts against the limit until the real GPU time is known.
-- One exception: if a worker dies during a live QA call, that call is made again and paid again.
+
+`report.json` in the job folder is only a copy and can be missing after a crash. The API builds the report from Redis.
+
+## Money in live mode
+
+What the code is built to do. It has been tested against fake servers only, never against a real bill.
+
+- **Generation: at most one paid job per attempt.** The request is recorded before it is sent and always carries the same idempotency key, so this relies on Comfy honouring that key. After a lost answer the worker looks for the job before it sends anything again, and never resends after 23 hours, because Comfy forgets the key after 24.
+- **QA: an uncertain call is not repeated.** 0.50 USD is recorded as reserved before each call. If the worker dies during the call, the connection breaks or the server answers with a fault, the call may have been charged, so the picture goes to a person as `review`. Only a call that was clearly turned away (HTTP 4xx or 529) is made again, after the lease, and `qa_calls` counts it.
+- **An unknown cost is `null`, never 0.** The sums in the report hold known costs only. `cost_incomplete: true` says that something is missing, and `reserved_credits` and `qa_reserved_usd` say how much is locked for it.
+- **Failed attempts stay in the report and the log** with their cost and error. When one may have cost an unknown amount, or left a picture that nobody checked, its `qa_status` is `review`: a person has to look.
+- **Limits.** Comfy credits: `LIVE_CREDIT_LIMIT` for the whole service and `JOB_CREDIT_LIMIT` (24) for one job. QA: `JOB_QA_USD_LIMIT` (1 USD) for one job; there is no QA limit for the whole service. A new step starts only if its full reserve still fits. The reserves are estimates, and credits are worked out from GPU time, not read from the bill.
 
 ## The quality gate
 
@@ -137,7 +147,7 @@ Checked at the publishers on 31 December 2026. This is not legal advice.
 | Qwen-Image-Edit-2511-Lightning | 4-step LoRA from the benchmark | Apache 2.0 | Yes, under Apache 2.0 | [model card](https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning) |
 | BiRefNet v1 | segmentation | MIT | Yes, under MIT | [licence](https://github.com/ZhengPeng7/BiRefNet/blob/main/LICENSE), [weights](https://huggingface.co/ZhengPeng7/BiRefNet) |
 
-**FLUX 3 Image Klein:** the publisher confirms the licence name, but the licence text is behind a login, so its conditions could not be checked again for this README. Earlier notes of this project say: commercial use of pictures is allowed below USD 5 million of yearly revenue, building the model into a product needs a separate licence, and pictures have to be reviewed before publication. Separately, the publisher's [licensing page](https://bfl.ai/licensing) says that creating assets for clients needs a commercial licence. Read the licence before you use live mode for a client.
+**FLUX 3 Image Klein:** the publisher confirms the licence name, but the licence text is behind a login, so its conditions are not confirmed and this README does not repeat them. The publisher's [licensing page](https://bfl.ai/licensing) says that creating assets for clients needs a commercial licence. Read the licence before you use live mode for a client.
 
 The licences of training data were not checked for any model.
 
@@ -146,27 +156,27 @@ The licences of training data were not checked for any model.
 | | |
 |---|---|
 | API, retries, report, log | tested in dry run |
-| Crash recovery | tested at every save point with a simulated Redis, and with a real Redis and a real `kill -9` |
+| Crash recovery | dry run: tested at every save point with a simulated Redis, and with a real Redis and a real `kill -9`. Paid steps: lost answers and interrupted calls, against fake servers |
 | Vision model (Claude) | **only against a fake server.** No real verdict has ever been made by this service, so its accuracy is unknown |
 | Recorded verdicts | written from reviews by AI assistants and an OCR script, not by this gate |
 | Comfy Cloud client | ported from the batch script that made the saved pictures; here **only against a fake server** |
 | `app/workflow.json` | **never run.** It is the graph of that script without the 3D layout input |
 | Docker | the compose file matches the Compose schema. **Containers have not been run yet**; `scripts/smoke.py` does that |
 
-Limits: the API has no login and compose opens it only on this computer. Jobs and pictures are kept until you delete the volumes. The credit limit covers Comfy, not the vision model.
+Limits: the API has no login and compose opens it only on this computer. Jobs and pictures are kept until you delete the volumes.
 
 ## Tests
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest                            # no network; the kill -9 test needs redis-server on PATH, otherwise it is skipped
+pytest                            # no connection leaves this computer; the kill -9 test needs redis-server on PATH, otherwise it is skipped
 python3 scripts/smoke.py          # needs Docker: up, jobs, report, killed worker, Redis restart, down
 ```
 
 ## Live mode
 
-Real calls that cost money. All four settings are needed, see `.env.example`: `LIVE_ENABLED=true`, `LIVE_CREDIT_LIMIT` (Comfy credits for the whole service), `COMFY_CLOUD_API_KEY`, `ANTHROPIC_API_KEY`. Then send `dry_run=false`. The default vision model is Claude Opus 5.6, which needs 30-day data retention at Anthropic.
+Real calls that cost money. All four settings are needed, see `.env.example`, which also has the limits for one job: `LIVE_ENABLED=true`, `LIVE_CREDIT_LIMIT` (Comfy credits for the whole service), `COMFY_CLOUD_API_KEY`, `ANTHROPIC_API_KEY`. Then send `dry_run=false`. The default vision model is Claude Opus 5.6, which needs 30-day data retention at Anthropic.
 
 ## Picture credits
 

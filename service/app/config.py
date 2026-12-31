@@ -24,7 +24,9 @@ class Settings(BaseSettings):
 
     # Live mode: real, paid calls. All of these are needed at once.
     live_enabled: bool = False
-    live_credit_limit: float = Field(0, ge=0)  # total for the whole service, not per job
+    live_credit_limit: float = Field(0, ge=0)  # Comfy credits, total for the whole service
+    job_credit_limit: float = Field(24, ge=0)  # Comfy credits for one job, all attempts together
+    job_qa_usd_limit: float = Field(1.0, ge=0)  # USD for the vision model, one job, all attempts together
     comfy_base_url: str = "https://cloud.comfy.org"
     comfy_cloud_api_key: SecretStr = SecretStr("")
     anthropic_api_key: SecretStr = SecretStr("")
@@ -34,6 +36,7 @@ class Settings(BaseSettings):
     credits_per_gpu_second: float = 0.274
     cost_margin: float = 1.1
     reserve_credits: float = 12.0
+    qa_reserve_usd: float = 0.5  # estimate of the most one check can cost: 16,000 output tokens and five pictures at Opus prices
     max_running_seconds: float = 36
     max_queue_seconds: float = 900
 

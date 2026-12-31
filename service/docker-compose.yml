@@ -49,6 +49,8 @@ services:
     environment:
       <<: *env
       LIVE_CREDIT_LIMIT: ${LIVE_CREDIT_LIMIT:-0}
+      JOB_CREDIT_LIMIT: ${JOB_CREDIT_LIMIT:-24}
+      JOB_QA_USD_LIMIT: ${JOB_QA_USD_LIMIT:-1}
       COMFY_CLOUD_API_KEY: ${COMFY_CLOUD_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     stop_grace_period: 30s
