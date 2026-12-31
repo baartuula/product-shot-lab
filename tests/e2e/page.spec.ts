@@ -119,6 +119,8 @@ test('menu links lead to their sections', async ({ page }, info) => {
   for (const name of LINKS) {
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     if (info.project.name === '390') await page.getByText('Menu', { exact: true }).last().click();
+    // The wide header has room for this link from 1680 px.
+    else await page.setViewportSize(name === 'Ad pack' ? { width: 1680, height: 1050 } : { width: 1440, height: 900 });
     const link = page.getByRole('navigation').getByRole('link', { name, exact: true });
     const target = (await link.getAttribute('href'))!;
     await link.click();

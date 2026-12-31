@@ -59,7 +59,7 @@ test('the header stays readable wherever the edge stands', async ({ page }) => {
   await expect(page.getByRole('banner').getByRole('link', { name: 'Product Shot Lab' })).toHaveCount(1);
   const sizes = phone()
     ? [[390, 844], [320, 568], [360, 640], [430, 932], [768, 1024], [844, 390]]
-    : [[1440, 900], [1024, 768], [1920, 1080]];
+    : [[1440, 900], [1024, 768], [1679, 1050], [1680, 1050], [1920, 1080]];
   for (const [width, height] of sizes as [number, number][]) {
     await page.setViewportSize({ width, height });
     // The copies lie exactly under the real words.

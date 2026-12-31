@@ -3,7 +3,7 @@ import { OUT, watch } from './helpers';
 
 const SETS = [['oil', 'Eucalyptus oil'], ['coffee', 'Ground coffee'], ['pitchers', 'Two pitchers'], ['lamp', 'Brass desk lamp']] as const;
 const phone = () => test.info().project.name === '390';
-const label = (page: Page, name: string) => page.locator('.picker label', { hasText: name });
+const label = (page: Page, name: string) => page.locator('.benchmark .picker label', { hasText: name });
 
 async function shows(page: Page, id: string) {
   for (const [other] of SETS) await expect(page.locator(`[data-set=${other}]`)).toBeVisible({ visible: other === id });
@@ -19,7 +19,7 @@ const ready = (page: Page, id: string) =>
 
 async function open(page: Page) {
   await page.goto('/');
-  await page.locator('.picker').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.locator('.benchmark .picker').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
 // The shop photos are left out: Work, higher up the page, uses the same files, so a hidden one can come from memory.

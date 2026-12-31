@@ -283,11 +283,17 @@ html.intro .handle {
   display: flex;
 }
 .nav-wide a {
-  /* Six links have to fit to the right of the ad shot. */
+  /* The links have to fit to the right of the ad shot. */
   margin-left: clamp(18px, 5.2cqw - 44px, 28px);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
+}
+/* The seventh link has room from 1680 px. Below that the first words would lie on the dark part of the ad shot. */
+@media (max-width: 1679px) {
+  .nav-wide a[href='#ad-pack'] {
+    display: none;
+  }
 }
 @media (max-width: 1199px) {
   .nav-wide a[href='#numbers'] {
