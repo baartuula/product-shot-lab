@@ -98,10 +98,11 @@ test.describe('Eval Dashboard (/eval/)', () => {
     const violations = await page.evaluate(async () => {
       // @ts-ignore axe is injected globally
       const res = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
-      return res.violations.map((v: { id: string; impact: string; nodes: unknown[] }) => ({
+      return res.violations.map((v: { id: string; impact: string; nodes: { target: string[] }[] }) => ({
         id: v.id,
         impact: v.impact,
         count: v.nodes.length,
+        targets: v.nodes.map((n) => n.target.join(' ')),
       }));
     });
     expect(violations).toEqual([]);

@@ -1,15 +1,16 @@
 /* Eval Dashboard - editorial Operate-mode UI aligned with Product Shot Lab */
 
 .eval-page {
+  --muted: #4a4039;
   --surface: #f8f5f1;
   --surface-strong: #f0eae2;
-  --pass: #1b6b3a;
-  --pass-bg: #ebf6ef;
+  --pass: #145a2f;
+  --pass-bg: #eef7f1;
   --pass-line: #b7dfc5;
-  --fail: #b51d18;
+  --fail: #9e1713;
   --fail-bg: #fdf0ef;
   --fail-line: #f1bebc;
-  --warn: #8a5112;
+  --warn: #73420d;
   --warn-bg: #fdf5e8;
   --warn-line: #e9cfa4;
   min-height: 100svh;
@@ -122,7 +123,6 @@
   align-items: center;
   gap: 10px;
   margin-bottom: -1px;
-  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
 
 .eval-tab:hover {
@@ -428,7 +428,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .filter-toggle:hover {
